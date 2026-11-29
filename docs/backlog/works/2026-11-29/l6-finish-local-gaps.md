@@ -75,7 +75,8 @@ Finish the locally decidable L6 work listed in the 2026-11-05 checkpoint:
 ### 2.4 Tests and build configuration
 
 - Added `VaultKdfMigratorTest` covering a full v1 → v2 migration, preservation of
-  delivery metadata and workflow drafts, and a partially migrated snapshot.
+  delivery metadata and workflow drafts, a partially migrated snapshot, and
+  rollback after a simulated write failure.
 - Added `RotateRecoverySecretUseCaseTest` covering a successful rotation and a
   wrong-password rejection before any backend call.
 - Enabled `unitTests.isReturnDefaultValues = true` so Android stubs used by
