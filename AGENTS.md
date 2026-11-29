@@ -7,11 +7,11 @@ Default mode: implement pragmatically, validate changes, and keep durable docs a
 ## Repository Map
 
 - Shary Android application (this repository):
-  `C:\Users\marsu\AndroidStudioProjects\sharydemo`
+  `C:\Users\marsu\workspace-repos\main_work\shary-project\shary-app`
 - Shary project workspace:
-  `C:\main_work\shary-project`
+  `C:\Users\marsu\workspace-repos\main_work\shary-project`
 - Shary Firebase backend:
-  `C:\main_work\shary-project\shary-backend`
+  `C:\Users\marsu\workspace-repos\main_work\shary-project\shary-backend`
 - When work changes Android/backend contracts, inspect and update both owning
   repositories rather than copying backend implementation into this repo.
 

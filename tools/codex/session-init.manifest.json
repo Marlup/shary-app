@@ -1,12 +1,12 @@
 {
     "manifest_version":  1,
     "policy_version":  "2026-07-18.1",
-    "generated_at_utc":  "2026-07-23T18:43:52.4089874Z",
+    "generated_at_utc":  "2026-11-29T14:08:47.6300500Z",
     "required_files":  [
                            {
                                "path":  "AGENTS.md",
                                "role":  "canonical_policy",
-                               "sha256":  "abe011b8f045ab8e7aaad7d41fc09d30367f2c20963e5219387edfd17a2c9da3"
+                               "sha256":  "f31217eb49061cdedef3eec4c3eecbf632b427df112923c0f95f6aa3338556b2"
                            },
                            {
                                "path":  "CODEX.md",

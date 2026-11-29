@@ -161,7 +161,7 @@ git diff -- app/src/main/java/com/shary/app/ui/screens/request/RequestScreen.kt
 1. Start with the domain interface and application rule, then inspect the
    implementation.
 2. Check the active architecture/security document.
-3. Inspect `C:\main_work\shary-project\shary-backend` when a shared contract
+3. Inspect `C:\Users\marsu\workspace-repos\main_work\shary-project\shary-backend` when a shared contract
    changes.
 4. Keep secrets out of all files and preserve offline local behavior.
 

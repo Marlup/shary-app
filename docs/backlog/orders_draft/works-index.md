@@ -6,6 +6,12 @@
    Direct backup of the instruction to finish the current rank-1 L6 work. See
    [[docs/backlog/orders_draft/2026-11-29/raw-order-finish-l6.md]].
 
+2. **Raw order backup - consolidate Shary repositories**
+   Direct backup of the instruction to place the Android and backend parts under
+   one `Shary-project` folder in `workspace-repos`, including the choice to use
+   the existing container and name the Android folder `shary-app`. See
+   [[docs/backlog/orders_draft/2026-11-29/raw-order-consolidate-shary-repositories.md]].
+
 ## 2026-11-05
 
 1. **Raw order backup - register state and prioritize Lines**

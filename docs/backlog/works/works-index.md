@@ -13,6 +13,14 @@
    queue item 1. See
    [[docs/backlog/works/2026-11-29/l6-finish-local-gaps.md]].
 
+2. **Consolidate Shary repositories under one project container**
+   Found the existing `workspace-repos\main_work\shary-project` container with
+   the backend, frontend, and web widget, and moved the Android repository into
+   it as `shary-app`. Updated the canonical repository paths and regenerated the
+   session-init manifest. Verified the moved Git history, the old path removal,
+   and `:app:compileDebugKotlin` from the new location. See
+   [[docs/backlog/works/2026-11-29/consolidate-shary-repositories.md]].
+
 ## 2026-11-05
 
 1. **Current state registered + local-first Line focus order**
