@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.MessageDigest
 import java.util.Base64
@@ -128,6 +129,38 @@ class VaultKdfMigratorTest {
                 vaultKdfVersion = VaultKdfPolicy.V2_600K
             )
         }
+    }
+
+    @Test
+    fun failedWriteRestoresTheOriginalSnapshotsAndCredentials() = runBlocking {
+        val oldField = field("wifi", "secret", "home", "tag", VaultKdfPolicy.LEGACY)
+        val fields = FakeDataStore(FieldList.newBuilder().addFields(oldField).build())
+        val requests = FakeDataStore(RequestList.getDefaultInstance()).apply {
+            failOnUpdate = true
+        }
+        val oldBlob = byteArrayOf(1, 2, 3)
+        val store = credentialsStore(oldBlob)
+        val migrator = VaultKdfMigratorImpl(
+            crypto(byteArrayOf(4, 5, 6)),
+            vault,
+            store,
+            fields,
+            requests
+        )
+
+        val result = runCatching {
+            migrator.migrate(
+                context,
+                email,
+                safePassword,
+                VaultKdfPolicy.LEGACY,
+                VaultKdfPolicy.V2_600K
+            )
+        }
+
+        assertTrue(result.isFailure)
+        assertEquals(oldField, fields.state.value.fieldsList.single())
+        verify { store.writeCredentials(context, oldBlob) }
     }
 
     @Test
@@ -265,9 +298,14 @@ class VaultKdfMigratorTest {
 
     private class FakeDataStore<T>(initial: T) : DataStore<T> {
         val state = MutableStateFlow(initial)
+        var failOnUpdate = false
         override val data: Flow<T> = state
 
         override suspend fun updateData(transform: suspend (T) -> T): T {
+            if (failOnUpdate) {
+                failOnUpdate = false
+                throw IllegalStateException("simulated write failure")
+            }
             val next = transform(state.value)
             state.value = next
             return next
