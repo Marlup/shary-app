@@ -151,6 +151,17 @@ flowchart TD
     MERGE -->|WRITES| REPOS[field, contact, request, tag, settings repositories]
 ```
 
+## Cloud Account Deletion
+
+```mermaid
+flowchart TD
+    SETTINGS[screen.settings] -->|TRIGGERS| DELETE[settings.account.delete]
+    DELETE -->|GUARDED_BY explicit confirmation| DIALOG[delete cloud account dialog]
+    DIALOG -->|CONFIRMS| ERASE[CloudService.eraseUserIdentity]
+    ERASE -->|DELETES| CLOUD[identity, relay, MCP records, Firebase Auth]
+    ERASE -->|CLEARS| SESSION[credentials and runtime session]
+```
+
 ## MCP Field Policy
 
 ```mermaid
@@ -217,6 +228,14 @@ flowchart TD
 | `settings.vault.import` | `GUARDED_BY` | `vault.passphrase` | Non-empty passphrase and successful decryption | `SettingsViewModel`, `VaultBackupCipher` |
 | `settings.vault.preview` | `CONFIRMS` | `vault.merge` | User reviews counts and confirms | `SettingsScreen` |
 | `settings.vault.merge` | `WRITES` | `local.repositories` | Additive; duplicate keys/emails/request IDs/tags skipped; credentials and MCP state excluded | `VaultBackupManager` |
+| `settings.account.delete` | `GUARDED_BY` | `account.delete.confirmation` | Explicit destructive confirmation; export guidance; Play subscription warning | `SettingsScreen` |
+| `settings.account.delete` | `TRIGGERS` | `cloud.identity.erase` | Verified-email token; no old signing key required | `CloudService`, `SettingsViewModel` |
+| `cloud.identity.erase` | `DELETES` | `identity/relay/mcp/auth` | Idempotent; deletes owner records and Firebase Auth user | `V2 /identity/erase` |
+| `cloud.identity.erase` | `CLEARS` | `credentials/session` | After successful erase; local vault files remain | `AuthenticationService` |
+| `settings.recovery.secret.show` | `READS` | `local.credentials` | Requires an active session; no network call | `SettingsScreen`, `SettingsViewModel` |
+| `settings.recovery.secret.copy` | `WRITES` | `clipboard` | User-initiated; secret copied to the clipboard | `SettingsScreen` |
+| `cloud.identity.recover` | `ROTATES` | `identity` | Recovery secret plus new-key signature; nonce single-use; no vault decryption | `V2 /identity/recover` |
+| `web.delete_account` | `TRIGGERS` | `cloud.identity.erase` | Public page at `/delete-account`; verified-email Auth; explicit DELETE confirmation | `hosting/delete-account` |
 | `summary.fields.send` | `GUARDED_BY` | `device.authentication` | Selection contains sensitive field | `SummaryFieldScreen` |
 | `summary.recipients` | `READS` | `selected.contacts` | Every selected recipient is disclosed | `SummaryFieldScreen`, `SummaryRequestScreen` |
 | `summary.cloud.send` | `GUARDED_BY` | `cloud.delivery.claim` | Cloud ready and no active or terminal ordinary send | `CloudDeliveryController` |

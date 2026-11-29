@@ -153,17 +153,16 @@ confirmed. L7 will publish it on the trust page.
 |---|---|---|---|
 | Access | Local data is visible in the app; no full export | No single export of all local data | L2/L3 |
 | Rectification | Fields/contacts editable locally | No email/identity change flow | L2/L6 |
-| Erasure | Local delete exists; cloud delete requires the old signing key | No in-app account deletion; lost-key erasure missing | L6/L3 |
+| Erasure | Local delete; email-verified cloud erase endpoint and in-app deletion flow | Public web deletion link still missing | L6/L3 |
 | Portability | Encrypted `.sharyvault` export/import covers fields, contacts, requests, tags, and safe settings | Credentials and MCP state are excluded by design; passphrase loss is unrecoverable | L2/L3 |
 | Restriction | None | No UI or support procedure | L2 |
 | Objection | None | No support procedure for legitimate-interest processing | L2 |
 | Automated decisions | MCP writes are approval-gated | No solely automated decision with legal effect | L6/L8 |
 
-The current erasure gap is the most serious: a user who loses the device or
-password cannot delete the cloud identity because `/v2/identity/delete` requires
-a signature from the lost key. Option C (email-verified erase plus offline-secret
-rotate) is the selected design in the 2026-08-30 account-recovery note and must
-be implemented before the L2 gate.
+Erasure is now possible without the old key: `/v2/identity/erase` uses a
+verified-email token, and Settings exposes a confirmed deletion flow. The
+remaining gap is a public web deletion link for users who cannot sign in.
+Offline-secret rotation is still pending.
 
 ## 8. Android Auto Backup finding
 
@@ -219,7 +218,8 @@ consequence. See [cross-line.md](../cross-line.md).
 3. No published Privacy Policy or ROPA; only drafts.
 4. Encrypted export/import exists; a structured access export for GDPR requests
    still needs a documented support path.
-5. No in-app account deletion; lost-key erasure missing.
+5. In-app cloud-account deletion exists; the public web deletion link for users
+   who cannot sign in is still missing.
 6. Android backup is disabled; the explicit encrypted export/import path is
    still missing.
 7. Log, support, and backup retention periods undefined.

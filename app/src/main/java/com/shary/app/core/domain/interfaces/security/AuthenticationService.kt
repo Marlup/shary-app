@@ -21,6 +21,8 @@ interface AuthenticationService {
     fun getLocalKeyByPurpose(purpose: Purpose): ByteArray?
     fun addLocalKeyByPurpose(purpose: Purpose, value: ByteArray)
 
+    fun getRecoverySecretB64(): String = ""
+
     fun isSignatureActive(context: Context): Boolean
     fun isCredentialsActive(context: Context): Boolean
 

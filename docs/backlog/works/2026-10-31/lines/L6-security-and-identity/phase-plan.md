@@ -24,6 +24,10 @@ Work items:
 5. Record the ADR, including residual risk and migration impact.
 6. Add tests for authentication rate limiting and lockout.
 
+**Applied 2026-11-05:** ADR accepted; passphrase policy, vault KDF versioning
+with 600k for new registrations, and HKDF envelope v2. Existing-user KDF
+migration and independent review remain.
+
 Exit gate: L6-V1, L6-V2, L6-V11.
 
 Evidence: EV-L6-01, EV-L6-02.
@@ -46,6 +50,10 @@ Work items:
 3. Ensure old keys and grants stop working immediately.
 4. Add end-to-end tests for the lost-key path and revocation.
 5. Document the user-facing behavior for L2 and L3.
+
+**Applied 2026-11-05:** email-verified erase, the public web deletion page,
+durable Auth-delete retries, and the recovery verifier/endpoint. The recovery
+rotation UI and secret regeneration remain.
 
 Exit gate: L6-V3, L6-V4.
 
@@ -71,6 +79,12 @@ Work items:
 3. Enable App Check where required.
 4. Review IAM roles and secret storage; rotate any stale secret.
 5. Add concurrency tests at the quota boundary.
+
+**Applied 2026-11-05:** rate-limit counters, upload deduplication, rotation
+nonce consumption, and decision finalization are transactional; concurrency
+tests use optimistic conflicts and two-thread barriers. App Check client/backend
+code is present behind `off`/`monitor`/`enforce`; Firebase Console registration,
+device testing, enforcement, and the IAM/secrets review remain.
 
 Exit gate: L6-V5, L6-V6, L6-V7.
 

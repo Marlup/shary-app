@@ -32,6 +32,12 @@ interface CloudService {
     suspend fun uploadUser(email: String): String
     suspend fun rotateUserIdentity(payload: RotateIdentityV2Payload): Boolean
     suspend fun deleteUser(email: String): Boolean
+
+    /**
+     * Email-verified cloud-account erasure that does not require the old signing
+     * key. Deletes the cloud identity, relay data, and MCP records.
+     */
+    suspend fun eraseUserIdentity(email: String): Boolean
     suspend fun getPubKey(emailHash: String): String
 
     // >>> NUEVO: autenticación anónima Firebase <<<

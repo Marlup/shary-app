@@ -22,6 +22,7 @@ import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -51,6 +52,8 @@ class CryptographyManagerImpl(
 
     private var cachedUserEmail: String? = null
     private var cachedIdentity: Identity? = null
+    private var recoverySecret: ByteArray? = null
+    private val recoveryRandom = SecureRandom()
 
     // Tamaños fijos de AES-GCM
     private companion object {
@@ -59,6 +62,8 @@ class CryptographyManagerImpl(
         private const val CREDENTIALS_WRAP_ALIAS = "com.shary.app.credentials.wrap.v1"
         private const val CREDENTIALS_WRAP_TRANSFORMATION = "AES/GCM/NoPadding"
         private val CREDENTIALS_WRAP_MAGIC = byteArrayOf('S'.code.toByte(), 'C'.code.toByte(), 'V'.code.toByte(), '3'.code.toByte())
+        private const val ENVELOPE_HKDF_INFO = "shary:envelope:v2"
+        private val ENVELOPE_V2_MAGIC = byteArrayOf('S'.code.toByte(), 'H'.code.toByte(), 'V'.code.toByte(), '2'.code.toByte())
     }
 
     // =====================================================================================
@@ -80,6 +85,8 @@ class CryptographyManagerImpl(
         cachedIdentity?.clearSensitiveMaterial()
         cachedIdentity = null
         cachedUserEmail = null
+        recoverySecret?.fill(0)
+        recoverySecret = null
     }
 
     /**
@@ -326,17 +333,22 @@ class CryptographyManagerImpl(
         // Build my static X25519 key pair from stored seed
         val myKex = X25519KeyPair.fromSeed(id.getKexSeed())
 
-        // ECDH → 32-byte shared key
+        // ECDH → 32-byte shared key, then HKDF before AES-GCM (envelope v2)
         val sharedKey = myKex.ecdh(peerKexPublic)
+        val aesKey = kd.hkdf.expand(
+            sharedKey,
+            info = ENVELOPE_HKDF_INFO.encodeToByteArray(),
+            len = 32
+        )
+        val (iv, body, tag) = cipher.encrypt(aesKey, plain, aad)
 
-        // AES-GCM encrypt
-        val (iv, body, tag) = cipher.encrypt(sharedKey, plain, aad)
-
-        // Pack into one byte array: iv || body || tag
-        return ByteArray(iv.size + body.size + tag.size).apply {
-            System.arraycopy(iv, 0, this, 0, iv.size)
-            System.arraycopy(body, 0, this, iv.size, body.size)
-            System.arraycopy(tag, 0, this, iv.size + body.size, tag.size)
+        // Pack: magic || iv || body || tag
+        return ByteArray(ENVELOPE_V2_MAGIC.size + iv.size + body.size + tag.size).apply {
+            System.arraycopy(ENVELOPE_V2_MAGIC, 0, this, 0, ENVELOPE_V2_MAGIC.size)
+            val offset = ENVELOPE_V2_MAGIC.size
+            System.arraycopy(iv, 0, this, offset, iv.size)
+            System.arraycopy(body, 0, this, offset + iv.size, body.size)
+            System.arraycopy(tag, 0, this, offset + iv.size + body.size, tag.size)
         }
     }
 
@@ -348,23 +360,65 @@ class CryptographyManagerImpl(
     ): ByteArray {
         val id = requireNotNull(cachedIdentity) { "Keys not initialized" }
 
+        val isV2 = encrypted.size >= ENVELOPE_V2_MAGIC.size &&
+            encrypted.copyOfRange(0, ENVELOPE_V2_MAGIC.size).contentEquals(ENVELOPE_V2_MAGIC)
+        val payload = if (isV2) {
+            encrypted.copyOfRange(ENVELOPE_V2_MAGIC.size, encrypted.size)
+        } else {
+            encrypted
+        }
+        require(payload.size >= 12 + 16) { "Cipher blob too short" }
+
         // Split iv/body/tag
-        val iv = encrypted.copyOfRange(0, 12)
-        val tag = encrypted.copyOfRange(encrypted.size - 16, encrypted.size)
-        val body = encrypted.copyOfRange(12, encrypted.size - 16)
+        val iv = payload.copyOfRange(0, 12)
+        val tag = payload.copyOfRange(payload.size - 16, payload.size)
+        val body = payload.copyOfRange(12, payload.size - 16)
 
         // My static key pair from seed
         val myKex = X25519KeyPair.fromSeed(id.getKexSeed())
 
         // ECDH shared key
         val sharedKey = myKex.ecdh(peerKexPublic)
+        val aesKey = if (isV2) {
+            kd.hkdf.expand(sharedKey, info = ENVELOPE_HKDF_INFO.encodeToByteArray(), len = 32)
+        } else {
+            sharedKey
+        }
 
         // AES-GCM decrypt
-        return cipher.decrypt(sharedKey, iv, body, tag, aad)
+        return cipher.decrypt(aesKey, iv, body, tag, aad)
     }
 
     override fun deriveLocalKey(email: String, password: CharArray, purpose: String): ByteArray {
         return localVault.deriveLocalKey(email, password, purpose)
+    }
+
+    override fun setVaultKdfVersion(version: Int) {
+        localVault.vaultKdfVersion = version
+    }
+
+    override fun getVaultKdfVersion(): Int = localVault.vaultKdfVersion
+
+    override fun generateRecoverySecret(): ByteArray {
+        val secret = ByteArray(32).also(recoveryRandom::nextBytes)
+        recoverySecret?.fill(0)
+        recoverySecret = secret.copyOf()
+        return secret
+    }
+
+    override fun setRecoverySecret(secret: ByteArray) {
+        recoverySecret?.fill(0)
+        recoverySecret = secret.copyOf()
+    }
+
+    override fun getRecoverySecret(): ByteArray? = recoverySecret?.copyOf()
+
+    override fun recoveryVerifierB64(): String {
+        val secret = recoverySecret ?: return ""
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update("shary:recovery:v1:".toByteArray(StandardCharsets.UTF_8))
+        digest.update(secret)
+        return java.util.Base64.getEncoder().encodeToString(digest.digest())
     }
 
     // =====================================================================================

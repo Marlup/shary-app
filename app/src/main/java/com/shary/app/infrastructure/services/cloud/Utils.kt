@@ -1,10 +1,13 @@
 package com.shary.app.infrastructure.services.cloud
 
+import com.google.android.gms.tasks.Tasks
+import com.google.firebase.appcheck.FirebaseAppCheck
 import com.shary.app.core.domain.types.enums.StatusDataSentDb
 import okhttp3.Headers.Companion.toHeaders
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.TimeUnit
 
 object Utils {
 
@@ -15,6 +18,16 @@ object Utils {
         }
         if (!requestId.isNullOrBlank()) {
             headers[Constants.HEADER_X_REQUEST_ID] = requestId
+        }
+        runCatching {
+            val token = Tasks.await(
+                FirebaseAppCheck.getInstance().getAppCheckToken(false),
+                5,
+                TimeUnit.SECONDS
+            ).token
+            if (token.isNotBlank()) {
+                headers[Constants.HEADER_X_FIREBASE_APP_CHECK] = token
+            }
         }
         return headers
     }

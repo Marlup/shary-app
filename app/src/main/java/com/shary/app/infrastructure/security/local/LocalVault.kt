@@ -2,6 +2,7 @@ package com.shary.app.infrastructure.security.local
 
 import android.util.Base64
 import android.util.Log
+import com.shary.app.core.domain.security.VaultKdfPolicy
 import com.shary.app.core.domain.types.valueobjects.Purpose
 import com.shary.app.infrastructure.security.messageCipher.AesGcmCipher
 import com.shary.app.infrastructure.security.derivation.KeyDerivation
@@ -28,14 +29,19 @@ class LocalVault(
         const val TAG_LEN = 16
     }
 
+    var vaultKdfVersion: Int = VaultKdfPolicy.LEGACY
+        set(value) {
+            field = VaultKdfPolicy.normalize(value)
+        }
+
     /** Derive a per‑purpose local key from email+password. */
     fun deriveLocalKey(
         email: String,
         password: CharArray,
         purpose: String = Purpose.Key.code
     ): ByteArray {
-        val master = kd.masterSeed(email, password, appId)
-        return kd.hkdf.expand(master, info = "shary:local:$purpose".toByteArray(), len = 32)
+        val master = kd.vaultMasterSeed(email, password, appId, vaultKdfVersion)
+        return kd.localSeed(master, purpose)
     }
 
     // -------------------- Binary helpers (bytes <-> bytes) --------------------

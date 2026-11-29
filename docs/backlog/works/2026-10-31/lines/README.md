@@ -204,7 +204,7 @@ docs/backlog/works/2026-10-31/
 | L3 | In progress | P1 gap review drafted; abogado review pending | L3-V1, L3-V2, L3-V3 | 2027-01-15 |
 | L4 | In progress | P1 tier/price/economics frozen for planning | L4-V1, L4-V2 | 2027-01-15 |
 | L5 | In progress | P1 runbook ready; console actions pending | L5-V1, L5-V2, L5-V3, L5-V13 | 2027-01-31 |
-| L6 | In progress | P1 identity ADR proposed | L6-V1, L6-V2, L6-V11 | 2027-02-15 |
+| L6 | In progress | P1 identity ADR accepted; erasure, concurrency, KDF/HKDF, recovery endpoint, App Check code, and web page applied | L6-V2, L6-V4, L6-V6, L6-V8 | 2027-02-15 |
 | L7 | In progress | P1 search/RFQ/policy drafts ready | L7-V1, L7-V2 | 2027-02-28 |
 | L8 | In progress | P1 support/analytics/growth workbook ready | L8-V1, L8-V2 | 2027-02-28 |
 
@@ -223,6 +223,30 @@ The execution log, findings, and external action register are in
 [[docs/backlog/works/2026-10-31/phase-1-execution.md]]. Deferred infrastructure
 and external steps, costs, and triggers are in
 [[docs/backlog/works/2026-10-31/deferred-actions.md]].
+
+### Focus order (2026-11-05)
+
+Local-first order, with external/paid work last:
+
+1. **L6 Security & Identity** — local code/tests; highest risk and unblocks
+   erasure and rights.
+2. **L4 Monetization & Entitlements** — local code with fake billing; Play
+   products only at the external gate.
+3. **L2 Privacy & Data Governance** — local ROPA/DPIA/policy drafting; abogado
+   only at publication.
+4. **L3 Consumer Contracts & Store Compliance** — local deletion UI/Data Safety/
+   Spanish drafts; abogado/Play only at submission.
+5. **L5 Reliability & Continuity** — local drill scripts/evidence; GCP mutation
+   deferred by policy.
+6. **L8 Support, Growth & Analytics** — local support/counter/dashboard prep;
+   mailboxes/interviews later.
+7. **L7 Trust, Brand & Risk** — free searches now, but filing/insurance/review
+   are third-party.
+8. **L1 Entity & Payments** — entirely external legal/tax/bank work; keep
+   deferred until launch.
+
+Registered in
+[[docs/backlog/works/2026-11-05/current-state-and-line-focus-order.md]].
 
 Overall launch-critical target: 2027-03-20, subject to L1-L5 gates. L6-L8
 close in parallel; the L6 pen-test and L7 trademark filing must be scheduled by

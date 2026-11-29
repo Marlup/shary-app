@@ -11,6 +11,7 @@ import com.shary.app.core.domain.interfaces.security.AuthenticationService
 import com.shary.app.core.domain.interfaces.security.CryptographyManager
 import com.shary.app.core.domain.interfaces.security.FieldCodec
 import com.shary.app.core.domain.models.stableLegacyRequestId
+import com.shary.app.core.domain.security.PassphrasePolicy
 import com.shary.app.core.domain.types.valueobjects.Purpose
 import com.shary.app.infrastructure.security.helper.SecurityUtils
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,9 @@ class ChangePasswordAndRewrapDataKeyUseCase @Inject constructor(
     ) {
         val auth = authenticationService.state.value
         val email = auth.email.ifBlank { throw IllegalStateException("No active user session.") }
+
+        val policy = PassphrasePolicy.evaluate(newPassword)
+        require(policy.isValid) { policy.message ?: "The new passphrase is too weak." }
 
         val oldKek = deriveSafePassword(email, oldPassword)
         val newKek = deriveSafePassword(email, newPassword)

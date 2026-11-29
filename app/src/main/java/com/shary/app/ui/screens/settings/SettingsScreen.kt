@@ -35,8 +35,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +53,7 @@ import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.theme.SurfaceMid
 import com.shary.app.ui.theme.TextMuted
 import com.shary.app.ui.theme.Violet50
+import com.shary.app.viewmodels.configuration.AccountDeletionUiState
 import com.shary.app.viewmodels.configuration.SettingsViewModel
 import com.shary.app.viewmodels.configuration.VaultTransferMode
 import com.shary.app.viewmodels.configuration.VaultTransferUiState
@@ -61,6 +66,10 @@ fun SettingsScreen(navController: NavHostController) {
     val userViewModel: UserViewModel = hiltViewModel()
     val settings by settingsViewModel.settings.collectAsState()
     val transfer by settingsViewModel.vaultTransfer.collectAsState()
+    val accountDeletion by settingsViewModel.accountDeletion.collectAsState()
+    val recoverySecret by settingsViewModel.recoverySecret.collectAsState()
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
@@ -200,6 +209,100 @@ fun SettingsScreen(navController: NavHostController) {
                 shape = RoundedCornerShape(14.dp),
                 color = SurfaceMid
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Recovery secret",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = "A 32-byte secret can authorize cloud identity rotation " +
+                            "if you lose your device. It does not decrypt your vault. " +
+                            "Store it in a password manager. Accounts created before " +
+                            "this feature may not have one.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (recoverySecret.isBlank()) {
+                        SharySoftButton(
+                            text = "Show recovery secret",
+                            onClick = settingsViewModel::revealRecoverySecret
+                        )
+                    } else {
+                        SelectionContainer {
+                            Text(
+                                text = recoverySecret,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = FontFamily.Monospace
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SharySoftButton(
+                                text = "Copy",
+                                onClick = {
+                                    clipboardManager.setText(AnnotatedString(recoverySecret))
+                                }
+                            )
+                            SharySoftButton(
+                                text = "Hide",
+                                onClick = settingsViewModel::hideRecoverySecret
+                            )
+                        }
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = SurfaceMid
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Delete cloud account",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = "Erase the cloud identity, relay data, MCP grants, and " +
+                            "Firebase sign-in. Export your vault first. The local vault " +
+                            "stays on this device but becomes inaccessible after sign-out.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    SharySoftButton(
+                        text = "Delete cloud account",
+                        onClick = settingsViewModel::beginAccountDeletion,
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                    accountDeletion.message?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    accountDeletion.error?.let { error ->
+                        Text(
+                            text = error,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = SurfaceMid
+            ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier
@@ -319,6 +422,68 @@ fun SettingsScreen(navController: NavHostController) {
         state = transfer,
         onDismiss = settingsViewModel::cancelTransfer,
         onConfirm = settingsViewModel::confirmImport
+    )
+
+    DeleteCloudAccountDialog(
+        state = accountDeletion,
+        onDismiss = settingsViewModel::cancelAccountDeletion,
+        onConfirm = { settingsViewModel.confirmAccountDeletion(context) }
+    )
+}
+
+@Composable
+private fun DeleteCloudAccountDialog(
+    state: AccountDeletionUiState,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    if (!state.isConfirming) return
+
+    AlertDialog(
+        onDismissRequest = { if (!state.isBusy) onDismiss() },
+        title = { Text("Delete cloud account?") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "This permanently deletes the cloud identity, relay data, MCP " +
+                        "grants/devices, and Firebase sign-in. It cannot be undone."
+                )
+                Text(
+                    "Export your vault first. The local vault remains on this device " +
+                        "but will be inaccessible after sign-out. Cancel any active " +
+                        "Google Play subscription separately.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                state.error?.let { error ->
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (state.isBusy) {
+                    Text(
+                        text = "Deleting cloud account...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !state.isBusy) {
+                Text("Delete", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !state.isBusy) {
+                Text("Cancel")
+            }
+        }
     )
 }
 

@@ -25,11 +25,13 @@ object Constants {
     const val FIREBASE_ENDPOINT_PING = "/ping"
     const val CLOUD_SCHEMA_VERSION = 1
     const val HEADER_X_REQUEST_ID = "X-Request-Id"
+    const val HEADER_X_FIREBASE_APP_CHECK = "X-Firebase-AppCheck"
 
     // ---------------- V2 IDENTITY CONTRACT ----------------
     const val FIREBASE_ENDPOINT_V2_REGISTER_IDENTITY = "/v2/identity/register"
     const val FIREBASE_ENDPOINT_V2_ROTATE_IDENTITY = "/v2/identity/rotate"
     const val FIREBASE_ENDPOINT_V2_DELETE_IDENTITY = "/v2/identity/delete"
+    const val FIREBASE_ENDPOINT_V2_ERASE_IDENTITY = "/v2/identity/erase"
     const val FIREBASE_ENDPOINT_V2_GET_PUB_KEY = "/v2/identity/pubkey"
 
     const val ENFORCE_VERIFIED_EMAIL_FOR_IDENTITY = true

@@ -1,6 +1,6 @@
 # L6 Phase 1 — Identity Architecture Decision Record
 
-Status: Proposed (needs founder approval and independent review)
+Status: Accepted (founder direction); independent review pending
 Date: 2026-10-31
 Owner: Founder (single-owner project)
 Line: [L6 — Security & Identity](../README.md)
@@ -117,7 +117,8 @@ Use a platform passkey as the primary credential.
 
 ## 5. Decision
 
-Adopt **Option B** for launch:
+Adopt **Option B** for launch. **Accepted 2026-11-05** by founder direction;
+independent review remains required.
 
 1. Raise PBKDF2 to 600k for new registrations, with a KDF version and an
    on-login migration for existing users.
@@ -125,6 +126,8 @@ Adopt **Option B** for launch:
 3. Add a passphrase policy and a weak-password warning.
 4. Add an offline recovery secret/keypair at registration.
 5. Add email-verified cloud-identity erase that does not require the old key.
+   **Applied 2026-11-05:** backend `/v2/identity/erase` and Android Settings
+   deletion flow; the public web deletion link is still pending.
 6. Add recovery-secret-authorized rotation, while keeping the old-key path for
    normal rotation.
 7. Disable Android cloud backup/device transfer for all Shary data, or exclude
@@ -165,12 +168,21 @@ security posture and the trust page.
 4. Never silently break an existing vault; keep the old derivation path until
    the migration succeeds.
 
+**Applied 2026-11-05:** added vault KDF versioning and a separate 600k v2
+derivation for new registrations. Identity derivation remains on the legacy
+200k path so existing public keys do not change. Existing-user vault migration
+is still pending.
+
 ### 7.2 HKDF for ECDH
 
 1. Add an envelope version to the sealed payload.
 2. Derive the AES key as `HKDF(shared_secret, info="shary:envelope:v2")`.
 3. Decrypt old envelopes with the legacy direct-key path.
 4. Test cross-version send/receive.
+
+**Applied 2026-11-05:** new envelopes use `SHV2` + HKDF
+`shary:envelope:v2`; legacy envelopes still decrypt with the raw ECDH key.
+Cross-version tests pass.
 
 ### 7.3 Recovery secret
 
@@ -181,15 +193,29 @@ security posture and the trust page.
 4. Allow the user to regenerate it with the current password and old secret.
 5. Use it only for rotation, not for reading vault content.
 
+**Applied 2026-11-05:** a 32-byte symmetric secret is generated at registration,
+stored only inside the encrypted credentials blob, and registered server-side as
+a domain-separated SHA-256 verifier. `POST /v2/identity/recover` verifies the
+secret plus a new-key signature and rotates in a transaction. The Settings card
+can show/copy the secret. The “lost password/new device” UI and secret
+regeneration remain pending.
+
 ### 7.4 Email-verified erase
 
-1. Add `/v2/identity/erase` requiring a Firebase ID token with a verified email.
-2. Rate-limit and log the request with a hashed actor key.
-3. Delete `identities_v2`, MCP grants, devices, and agent profiles tied to the
-   owner; schedule dependent records for deletion.
-4. Retain only the minimum legal/security record, pseudonymized, with a defined
-   period.
-5. Return a confirmation and record the completion evidence.
+1. Applied: `/v2/identity/erase` requires a Firebase ID token with a verified
+   email and `{"confirm":"erase"}`.
+2. Applied: rate-limited (5/60s) and logged with a hashed actor key.
+3. Applied: deletes `identities_v2`, relay payloads/requests/decisions/nonces,
+   MCP grants/devices/operations/agent profiles/refresh tokens/codes/invitations,
+   and the Firebase Auth user.
+4. Remaining: define any minimum legal/security record and its period.
+5. Applied: Android Settings has a confirmation dialog and calls the endpoint.
+   Applied: a public web deletion page exists in `firebase/hosting/delete-account`
+   and is wired to the erase endpoint through Hosting rewrites. Remaining:
+   deploy the page and add the support fallback for users who lost email access.
+6. Applied: failed Firebase Auth deletion is queued in
+   `identity_erase_retries_v1` and retried by the cleanup scheduler with capped
+   exponential backoff; `user-not-found` counts as success.
 
 ### 7.5 Android backup
 
@@ -212,6 +238,16 @@ security posture and the trust page.
 - Erase deletes MCP grants/devices and leaves no orphaned records.
 - Android backup configuration check.
 - Rate-limit and concurrency tests for erase/rotate.
+
+**Applied 2026-11-05:** rate-limit counters, upload deduplication, rotation
+nonce consumption, and decision finalization are transactional. Added
+`tests/test_concurrency_safety.py` with optimistic-conflict retry coverage for
+all four paths.
+
+**Applied 2026-11-05:** passphrase policy, vault KDF v2 (new registrations),
+HKDF envelope v2, recovery verifier/recovery endpoint, App Check modes,
+erasure retry/outbox, and the web deletion page. The backend suite passes 60
+tests; the Android full JVM suite and lint pass.
 
 ## 8. Consequences
 
@@ -236,29 +272,40 @@ The reviewer scope and RFP are in
 [phase-1-independent-review-rfp.md](phase-1-independent-review-rfp.md). Do not
 send or book until the L6 implementation is testable.
 
-## 10. Open questions
+## 10. Decisions and remaining questions
 
-1. Is PBKDF2 600k enough, or should the app move to Argon2id? Android support
-   and library risk need review.
-2. Should the recovery secret be a keypair or a symmetric verifier?
-3. How is the recovery secret stored on the device without weakening it?
-4. Does email-verified erase need a cooling-off period to prevent malicious
+Resolved on 2026-11-05:
+
+1. PBKDF2 600k is used for new local vaults; identity derivation stays at the
+   legacy 200k so existing public keys remain stable. Argon2id remains a
+   post-launch review.
+2. The recovery secret is a 32-byte symmetric secret with a domain-separated
+   SHA-256 verifier. A recovery keypair remains a post-launch option.
+3. The secret is stored only inside the encrypted credentials blob; Settings can
+   show/copy it. The lost-password/new-device UI and regeneration still need
+   design.
+4. Erase deletes the Firebase Authentication user; failed deletion is retried.
+5. Android backup/device transfer remains disabled.
+
+Remaining:
+
+1. Does email-verified erase need a cooling-off period to prevent malicious
    deletion?
-5. Should erase also delete the Firebase Auth user, or only the Shary identity?
-6. What legal/security records must be retained after erase, and for how long?
-7. Is disabling Android backup acceptable for users who expect device restore?
-8. Does the app need a multi-device story before launch?
+2. What legal/security records must be retained after erase, and for how long?
+3. Existing-user vault KDF migration from v1 to v2.
+4. Recovery rotation UI and recovery-secret regeneration.
+5. Multi-device story before launch.
 
 ## 11. Validation mapping
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| L6-V1 Identity ADR | This document | Proposed |
-| L6-V2 Auth hardened | Not implemented | Pending |
-| L6-V3 Erasure when keys lost | Option B selected | Pending |
-| L6-V4 Key lifecycle | Not implemented | Pending |
-| L6-V5 Rate-limit/dedup atomicity | Not implemented | Pending |
-| L6-V6 App Check | Not implemented | Pending |
+| L6-V1 Identity ADR | This document; founder accepted; independent review pending | Accepted |
+| L6-V2 Auth hardened | Passphrase policy, KDF v2 for new vaults, transactional limits; identity KDF migration pending | Partial |
+| L6-V3 Erasure when keys lost | Backend + in-app + web page; deploy and support fallback pending | Partial |
+| L6-V4 Key lifecycle | Recovery verifier/endpoint + nonce; recovery UI and secret regeneration pending | Partial |
+| L6-V5 Rate-limit/dedup atomicity | Transactional rate limit, upload dedup, rotation nonce, and decision finalization; concurrency tests | Applied |
+| L6-V6 App Check | Client/backend code + tests; console registration and enforcement pending | Partial |
 | L6-V7 Least privilege/secrets | Partial | Pending |
 | L6-V8 Independent review | Not scheduled | Pending |
 | L6-V9 SCR re-audit | Not started | Pending |

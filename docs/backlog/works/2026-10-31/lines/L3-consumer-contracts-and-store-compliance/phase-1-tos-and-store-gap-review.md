@@ -18,9 +18,10 @@ before publication.
 - `docs/backlog/works/2026-08-30/ropa-draft.md`
 - Play Console Help, "Understanding Google Play's app account deletion
   requirements", retrieved 2026-10-31.
-- App behavior: no in-app account-deletion UI; encrypted vault export/import is
-  implemented; email sharing produces a readable JSON attachment; Android Auto
-  Backup is disabled.
+- App behavior: in-app cloud-account deletion is implemented; the public web
+  deletion link is still missing. Encrypted vault export/import is implemented;
+  email sharing produces a readable JSON attachment; Android Auto Backup is
+  disabled.
 - Backend behavior: `/v2/identity/delete` requires a signature from the current
   signing key; there is no email-verified erase path yet.
 
@@ -93,27 +94,23 @@ Open Data Safety questions:
 ## 5. Account deletion checklist
 
 Play requires both an in-app deletion path and a functional web link when the
-app allows account creation anywhere in the experience. The current app has
-neither.
+app allows account creation anywhere in the experience.
 
-Required work:
+Status:
 
-1. Add a Settings entry "Delete account and cloud data".
-2. Explain what is deleted: cloud identity, MCP grants/devices, decisions,
-   ciphertext, support records; what is retained for legal/tax reasons; what
-   stays on the device until the user deletes it.
-3. Require a strong confirmation; offer export before deletion.
-4. Cancel or explain the active subscription; Play subscriptions must be
-   cancelled in Play.
-5. Implement the lost-key path (email-verified erase) so a user without the old
-   signing key can still delete the cloud identity.
-6. Provide a web page at a stable URL that can submit a deletion request without
-   reinstalling the app.
-7. Record the request and completion evidence.
-8. Reflect the behavior in the Privacy Policy and Data Safety answers.
+1. Applied: Settings → "Delete cloud account" with confirmation.
+2. Applied: the dialog explains cloud identity, relay data, MCP records, local
+   vault retention, and Play subscription cancellation.
+3. Applied: explicit destructive confirmation and export guidance.
+4. Applied: active Play subscriptions are called out in the dialog.
+5. Applied: `/v2/identity/erase` supports email-verified erase without the old
+   signing key.
+6. Remaining: public web deletion page at a stable URL.
+7. Remaining: factor the deletion into the support/evidence register.
+8. Remaining: Privacy Policy and Data Safety wording.
 
-The current `/v2/identity/delete` endpoint is not sufficient: it requires a
-signature from the key the user may have lost.
+The older `/v2/identity/delete` signed-key path remains but is no longer the
+only deletion option.
 
 ## 6. Withdrawal and refund mechanics
 
@@ -175,7 +172,7 @@ Do not submit the store listing until:
 | L3-V3 Zero-knowledge disclosure | Section 2 rows 3-4 | Draft |
 | L3-V4 Complaint/ADR | Section 7 | Draft |
 | L3-V5 Data Safety | Section 4 | Draft |
-| L3-V6 Account deletion | Section 5 | Missing |
+| L3-V6 Account deletion | Section 5 | In-app done; web link pending |
 | L3-V7 Billing declaration | Existing flow | Pending |
 | L3-V8 Content rating | Not started | Pending |
 | L3-V9 Spanish consumer information | Section 8 | Pending |

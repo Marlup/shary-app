@@ -20,6 +20,7 @@ import com.shary.app.core.domain.interfaces.states.CloudState
 import com.shary.app.core.domain.models.UserDomain
 import com.shary.app.core.domain.types.valueobjects.DataPayload
 import com.shary.app.core.domain.types.valueobjects.DeleteIdentityV2Payload
+import com.shary.app.core.domain.types.valueobjects.EraseIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.IdentityProofPayload
 import com.shary.app.core.domain.types.valueobjects.RegisterIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.RotateIdentityV2Payload
@@ -31,6 +32,7 @@ import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_P
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_PING
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_REQUEST_DECISION
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_DELETE_IDENTITY
+import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_ERASE_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_GET_PUB_KEY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_REGISTER_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_ROTATE_IDENTITY
@@ -205,6 +207,37 @@ class CloudServiceImpl @Inject constructor(
         val canonicalEmail = normalizeUserEmail(safeEmail)
         ensureVerifiedIdentityForEmail(canonicalEmail)
         doDeleteIdentityV2(canonicalEmail)
+    }
+
+    override suspend fun eraseUserIdentity(email: String): Boolean = withContext(Dispatchers.IO) {
+        ensureAuth()
+        val canonicalEmail = normalizeUserEmail(safeGetUser(email))
+        ensureVerifiedIdentityForEmail(canonicalEmail)
+        if (!isCloudReachable()) throw IOException("Cloud service is not reachable")
+
+        val url = FIREBASE_MAIN_ENTRYPOINT + FIREBASE_ENDPOINT_V2_ERASE_IDENTITY
+        val request = buildPostRequest(
+            url,
+            Json.encodeToString(
+                EraseIdentityV2Payload.serializer(),
+                EraseIdentityV2Payload()
+            ),
+            authHeaders(newRequestId())
+        )
+
+        return@withContext try {
+            OkHttpClient().newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IdentityBackendRejectedException(
+                        "Identity erase rejected (HTTP ${response.code})."
+                    )
+                }
+                true
+            }
+        } catch (e: IOException) {
+            AppLogger.error("CloudServiceImpl", "event=erase_identity_v2_exception", e)
+            throw e
+        }
     }
 
     override suspend fun rotateUserIdentity(payload: RotateIdentityV2Payload): Boolean = withContext(Dispatchers.IO) {
@@ -877,7 +910,8 @@ class CloudServiceImpl @Inject constructor(
             proof = IdentityProofPayload(
                 verification_b64 = verification,
                 signature_b64 = signature
-            )
+            ),
+            recovery_verifier_b64 = cryptographyManager.recoveryVerifierB64()
         )
 
         val url = FIREBASE_MAIN_ENTRYPOINT + FIREBASE_ENDPOINT_V2_REGISTER_IDENTITY

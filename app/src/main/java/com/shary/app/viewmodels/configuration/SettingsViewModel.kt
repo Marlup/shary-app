@@ -1,10 +1,14 @@
 package com.shary.app.viewmodels.configuration
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shary.app.application.backup.VaultBackupManager
 import com.shary.app.core.domain.interfaces.repositories.SettingsRepository
+import com.shary.app.core.domain.interfaces.security.AuthenticationService
+import com.shary.app.core.domain.interfaces.services.CloudService
+import com.shary.app.core.domain.security.PassphrasePolicy
 import com.shary.app.core.domain.types.valueobjects.AppSettings
 import com.shary.app.core.domain.types.valueobjects.VaultBackupPreview
 import com.shary.app.infrastructure.security.backup.VaultBackupFormatException
@@ -36,11 +40,20 @@ data class VaultTransferUiState(
     val error: String? = null
 )
 
+data class AccountDeletionUiState(
+    val isConfirming: Boolean = false,
+    val isBusy: Boolean = false,
+    val message: String? = null,
+    val error: String? = null
+)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val vaultBackupManager: VaultBackupManager,
-    private val vaultBackupFileService: VaultBackupFileService
+    private val vaultBackupFileService: VaultBackupFileService,
+    private val cloudService: CloudService,
+    private val authenticationService: AuthenticationService
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(
@@ -51,6 +64,20 @@ class SettingsViewModel @Inject constructor(
 
     private val _vaultTransfer = MutableStateFlow(VaultTransferUiState())
     val vaultTransfer: StateFlow<VaultTransferUiState> = _vaultTransfer.asStateFlow()
+
+    private val _accountDeletion = MutableStateFlow(AccountDeletionUiState())
+    val accountDeletion: StateFlow<AccountDeletionUiState> = _accountDeletion.asStateFlow()
+
+    private val _recoverySecret = MutableStateFlow("")
+    val recoverySecret: StateFlow<String> = _recoverySecret.asStateFlow()
+
+    fun revealRecoverySecret() {
+        _recoverySecret.value = authenticationService.getRecoverySecretB64()
+    }
+
+    fun hideRecoverySecret() {
+        _recoverySecret.value = ""
+    }
 
     fun setRememberEmailAtLogin(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setRememberEmailAtLogin(enabled) }
@@ -124,9 +151,9 @@ class SettingsViewModel @Inject constructor(
 
     fun validateExportPassphrase(): Boolean {
         val state = _vaultTransfer.value
+        val policy = PassphrasePolicy.evaluate(state.passphrase)
         val error = when {
-            state.passphrase.length < MIN_PASSPHRASE_LENGTH ->
-                "Use a passphrase of at least $MIN_PASSPHRASE_LENGTH characters."
+            !policy.isValid -> policy.message
             state.passphrase != state.confirmPassphrase ->
                 "The passphrases do not match."
             else -> null
@@ -230,6 +257,54 @@ class SettingsViewModel @Inject constructor(
     fun cancelTransfer() {
         if (_vaultTransfer.value.isBusy) return
         _vaultTransfer.value = VaultTransferUiState()
+    }
+
+    fun beginAccountDeletion() {
+        _accountDeletion.value = AccountDeletionUiState(isConfirming = true)
+    }
+
+    fun cancelAccountDeletion() {
+        if (_accountDeletion.value.isBusy) return
+        _accountDeletion.value = AccountDeletionUiState()
+    }
+
+    fun confirmAccountDeletion(context: Context) {
+        val state = _accountDeletion.value
+        if (state.isBusy) return
+        val email = authenticationService.state.value.email.trim()
+        if (email.isEmpty()) {
+            _accountDeletion.value = state.copy(
+                isConfirming = false,
+                error = "No signed-in cloud account was found."
+            )
+            return
+        }
+
+        _accountDeletion.value = state.copy(isBusy = true, error = null)
+        viewModelScope.launch {
+            try {
+                cloudService.eraseUserIdentity(email)
+                val signOutResult = runCatching { authenticationService.signOut(context) }
+                _accountDeletion.value = AccountDeletionUiState(
+                    message = if (signOutResult.isSuccess) {
+                        "Cloud account erased. The local vault remains on this device."
+                    } else {
+                        "Cloud account erased, but local sign-out cleanup failed. " +
+                            "Sign out manually."
+                    }
+                )
+            } catch (error: Exception) {
+                _accountDeletion.value = _accountDeletion.value.copy(
+                    isBusy = false,
+                    isConfirming = false,
+                    error = error.message ?: "Cloud account deletion failed."
+                )
+            }
+        }
+    }
+
+    fun dismissAccountDeletionMessage() {
+        _accountDeletion.value = AccountDeletionUiState()
     }
 
     private fun vaultErrorMessage(error: Throwable): String = when (error) {

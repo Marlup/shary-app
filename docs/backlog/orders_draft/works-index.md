@@ -1,5 +1,19 @@
 # Orders Draft Index
 
+## 2026-11-05
+
+1. **Raw order backup - register state and prioritize Lines**
+   Direct backup of the instruction to register the current state and define a local-first focus order across the eight Lines, prioritizing work with no third parties involved. See [[docs/backlog/orders_draft/2026-11-05/raw-order-register-state-and-prioritize.md]].
+
+2. **Raw order backup - continue L6**
+   Direct backup of the instruction to continue L6 and the resulting email-verified erasure endpoint, Android deletion flow, tests, and docs. See [[docs/backlog/orders_draft/2026-11-05/raw-order-continue-l6.md]].
+
+3. **Raw order backup - L6 concurrency Option B**
+   Direct backup of the instruction to apply Option B for backend concurrency: transactional rate limits, upload dedup, rotation nonces, and decision finalization. See [[docs/backlog/orders_draft/2026-11-05/raw-order-l6-concurrency-hardening.md]].
+
+4. **Raw order backup - L6 local and ADR-gated hardening**
+   Direct backup of the instruction to start all locally implementable and ADR-gated L6 items: passphrase policy, KDF v2, HKDF, recovery secret, erasure retry, App Check code, web deletion page, and policy drafts. See [[docs/backlog/orders_draft/2026-11-05/raw-order-l6-local-hardening.md]].
+
 ## 2026-11-02
 
 1. **Raw order backup - continue zero-cost work**

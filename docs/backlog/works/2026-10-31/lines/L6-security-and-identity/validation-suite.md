@@ -1,8 +1,8 @@
 # L6 — Validation Suite
 
-Status: Planned
+Status: In progress
 Owner: Founder (single-owner project)
-Last updated: 2026-10-31
+Last updated: 2026-11-05
 Scope reference: [README.md](README.md)
 Phase plan: [phase-plan.md](phase-plan.md)
 
@@ -28,6 +28,15 @@ without a test or external report does not pass.
 | L6-V10 | MCP grant revocation is proven | Automated test | Revoked grants cannot read or write; audit record is retained | EV-L6-10 | Backend contract; GDPR Art. 32 |
 | L6-V11 | Android backup policy is decided and applied | Document review + configuration check | Manifest and backup rules match the decision; plaintext data is not backed up unless explicitly accepted | EV-L6-11 | Android backup docs; GDPR Art. 32 |
 
+**Status 2026-11-05:** L6-V1 is accepted by founder direction (independent
+review pending). L6-V2 is partial (passphrase policy, KDF v2 for new
+vaults, and transactional limits; existing-user KDF migration pending). L6-V3 is
+partial (in-app and web erasure; deploy/support fallback pending). L6-V4 is
+partial (recovery verifier/endpoint; recovery UI pending). L6-V5 is applied
+locally with transactional enforcement and two-thread conflict tests; the
+100-parallel load evidence is still pending. L6-V6 has App Check client/backend
+code and tests; console registration and enforcement are pending.
+
 ## 3. Test and drill matrix
 
 | ID | Type | Procedure | Expected result |
@@ -47,11 +56,11 @@ without a test or external report does not pass.
 | Evidence ID | Artifact | Location | Owner | Date | Review cadence |
 |---|---|---|---|---|---|
 | EV-L6-01 | Identity ADR and threat model | External secure folder | Founder | Pending | On architecture change |
-| EV-L6-02 | Authentication test results | CI plus external folder | Founder | Pending | Each release |
+| EV-L6-02 | Authentication test results (passphrase, KDF v2, concurrency) | CI plus external folder | Founder | 2026-11-05 (local) | Each release |
 | EV-L6-03 | Erasure E2E test record | External secure folder | Founder | Pending | Each release |
 | EV-L6-04 | Rotation/revocation test record | CI plus external folder | Founder | Pending | Each release |
-| EV-L6-05 | Concurrency test results | CI plus external folder | Founder | Pending | Each release |
-| EV-L6-06 | App Check configuration and test | External secure folder | Founder | Pending | Quarterly |
+| EV-L6-05 | Concurrency test results (rate limit, upload dedup, rotation, decision) | `firebase/functions/tests` plus external folder | Founder | 2026-11-05 (local) | Each release |
+| EV-L6-06 | App Check configuration and test | `firebase/functions/tests`, `app/src/test`, plus external folder | Founder | 2026-11-05 (local code); console pending | Quarterly |
 | EV-L6-07 | IAM and secrets review | External secure folder | Founder | Pending | Quarterly |
 | EV-L6-08 | Independent review report and closure | External secure folder | Founder | Pending | Annual |
 | EV-L6-09 | SCR re-audit scorecard | External secure folder | Founder | Pending | Annual |

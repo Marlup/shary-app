@@ -15,6 +15,7 @@ import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.core.domain.interfaces.repositories.FieldRepository
 import com.shary.app.core.domain.interfaces.repositories.FieldValueHistoryRepository
 import com.shary.app.core.domain.interfaces.security.AuthenticationService
+import com.shary.app.core.domain.security.PassphrasePolicy
 import com.shary.app.core.domain.interfaces.services.CacheService
 import com.shary.app.core.domain.interfaces.services.CloudService
 import com.shary.app.core.domain.types.enums.SearchFieldBy
@@ -746,6 +747,11 @@ class FieldViewModel @Inject constructor(
         }
         if (newPassword.isBlank()) {
             _events.tryEmit(FieldEvent.Error(IllegalArgumentException("New password is required.")))
+            return
+        }
+        val policy = PassphrasePolicy.evaluate(newPassword)
+        if (!policy.isValid) {
+            _events.tryEmit(FieldEvent.Error(IllegalArgumentException(policy.message)))
             return
         }
         if (newPassword != repeatNewPassword) {

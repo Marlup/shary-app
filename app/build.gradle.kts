@@ -179,6 +179,8 @@ dependencies {
     implementation(libs.google.firebase.auth)
     implementation(libs.google.firebase.firestore)
     implementation(libs.google.firebase.analytics)
+    implementation(libs.firebase.appcheck.debug)
+    implementation(libs.firebase.appcheck.playintegrity)
     // FIX: Changed from implementation(libs.firebase.functions.ktx) to correct camelCase for TOML flat key
     //implementation(libs.firebaseFunctionsKtx)
 

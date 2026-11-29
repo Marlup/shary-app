@@ -1,5 +1,19 @@
 # Works Index
 
+## 2026-11-05
+
+1. **Current state registered + local-first Line focus order**
+   Recorded the repository state (`feature/vault-export-import`, commit `b0c07d2`, pushed to `shary-app`), the status of all eight Lines, and the remaining gaps. Defined a local-first focus order: L6 Security & Identity, L4 Monetization & Entitlements, L2 Privacy & Data Governance, L3 Consumer Contracts & Store Compliance, L5 Reliability & Continuity, L8 Support/Growth/Analytics, L7 Trust/Brand/Risk, L1 Entity & Payments. Lines that need no third party come first; legal, Play, GCP, trademark, insurance, reviewer, and interview work stays deferred. See [[docs/backlog/works/2026-11-05/current-state-and-line-focus-order.md]].
+
+2. **L6 email-verified account erasure**
+   Added backend `POST /v2/identity/erase` requiring a verified-email Firebase token and explicit confirmation; it deletes identity, relay, MCP owner records, and Firebase Auth, with idempotency and a 5/60s rate limit. Added Android Settings → Delete cloud account with destructive confirmation and session clearing. All 24 backend tests and the full Android JVM suite pass; a public web deletion link and offline recovery rotation remain. See [[docs/backlog/works/2026-11-05/l6-account-erasure.md]].
+
+3. **L6 backend concurrency hardening (Option B)**
+   Converted rate-limit counters, upload deduplication, identity-rotation nonce consumption, and request-decision finalization to Firestore transactions. Upload dedup now uses a deterministic verification-derived document ID with a legacy live-document compatibility query; expired documents can be replaced. Added an optimistic-conflict fake and two-thread tests for all four paths. Backend suite passes 41 tests; the concurrency suite is stable across five runs. No Android, GCP, or deployment changes. Plan source: [[docs/backlog/works/2026-10-31/lines/L6-security-and-identity/phase-1-identity-adr.md#7.6 Tests]] -> rate-limit/concurrency tests. See [[docs/backlog/works/2026-11-05/l6-backend-concurrency-hardening.md]].
+
+4. **L6 local and ADR-gated hardening batch**
+   Added a 12-character passphrase policy, vault KDF versioning with 600k PBKDF2 for new local vaults while freezing identity derivation, HKDF envelope v2 with legacy decrypt, recovery-secret generation/storage/verifier plus a `/v2/identity/recover` endpoint, erasure Auth-delete retry/outbox, App Check client/backend code behind off/monitor/enforce, a public web deletion page with Hosting rewrites, and Privacy Policy/Data Safety deletion drafts. Backend suite passes 60 tests; Android compile, full JVM tests, and lint pass. Existing-user KDF migration, recovery UI, App Check console enforcement, and deployment remain. Plan source: [[docs/backlog/works/2026-10-31/lines/L6-security-and-identity/phase-1-identity-adr.md#7. Implementation outline]] -> sections 7.1–7.6. See [[docs/backlog/works/2026-11-05/l6-local-and-adr-hardening.md]].
+
 ## 2026-11-02
 
 1. **Zero-cost continuation: readiness checker, reviewer RFP, trademark record**

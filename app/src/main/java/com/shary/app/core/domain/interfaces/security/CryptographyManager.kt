@@ -2,6 +2,7 @@ package com.shary.app.core.domain.interfaces.security
 
 import android.content.Context
 import com.shary.app.core.domain.interfaces.states.Identity
+import com.shary.app.core.domain.security.VaultKdfPolicy
 import com.shary.app.core.domain.types.valueobjects.Purpose
 import com.shary.app.core.domain.types.valueobjects.Sealed
 import org.json.JSONObject
@@ -129,4 +130,19 @@ interface CryptographyManager {
         password: CharArray,
         purpose: String = Purpose.Key.code
     ): ByteArray
+
+    /** Select the local-vault KDF version before deriving keys. */
+    fun setVaultKdfVersion(version: Int) {}
+
+    fun getVaultKdfVersion(): Int = VaultKdfPolicy.LEGACY
+
+    /** 32-byte recovery secret. Generated once for a new registration. */
+    fun generateRecoverySecret(): ByteArray = ByteArray(0)
+
+    fun setRecoverySecret(secret: ByteArray) {}
+
+    fun getRecoverySecret(): ByteArray? = null
+
+    /** SHA-256 verifier sent to the backend; the backend never stores the secret. */
+    fun recoveryVerifierB64(): String = ""
 }

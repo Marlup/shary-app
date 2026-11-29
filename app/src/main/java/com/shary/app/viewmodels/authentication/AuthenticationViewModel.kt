@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shary.app.core.domain.interfaces.security.AuthenticationService
+import com.shary.app.core.domain.security.PassphrasePolicy
 import com.shary.app.core.domain.interfaces.services.CloudService
 import com.shary.app.core.domain.interfaces.viewmodels.AuthenticationEvent
 import com.shary.app.application.session.SessionDataCoordinator
@@ -306,11 +307,12 @@ class AuthenticationViewModel @Inject constructor(
 
     private fun validateSignup(username: String, email: String, password: String, confirm: String): String? {
         AppLogger.debug("AuthenticationViewModel", "event=validate_signup")
+        val policy = PassphrasePolicy.evaluate(password)
         return when {
             username.isBlank() -> "Username required"
             email.isBlank() -> "Email required"
             !email.contains("@") -> "Invalid email"
-            password.length < 8 -> "Password must be at least 8 chars"
+            !policy.isValid -> policy.message
             password != confirm -> "Passwords don’t match"
             else -> null
         }

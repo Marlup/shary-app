@@ -1,6 +1,7 @@
 package com.shary.app.infrastructure.security.auth
 
 import android.content.Context
+import android.util.Base64
 import com.shary.app.core.domain.interfaces.persistance.CredentialsStore
 import com.shary.app.core.domain.interfaces.security.AuthenticationService
 import com.shary.app.core.domain.interfaces.security.CryptographyManager
@@ -8,6 +9,7 @@ import com.shary.app.core.domain.interfaces.services.CacheService
 import com.shary.app.core.domain.interfaces.services.ClipboardService
 import com.shary.app.core.domain.interfaces.services.CloudService
 import com.shary.app.core.domain.interfaces.states.AuthState
+import com.shary.app.core.domain.security.VaultKdfPolicy
 import com.shary.app.core.domain.types.valueobjects.Purpose
 import com.shary.app.infrastructure.security.helper.SecurityUtils
 import com.shary.app.infrastructure.security.helper.SecurityUtils.base64Encode
@@ -65,6 +67,9 @@ class AuthenticationServiceImpl @Inject constructor(
     override fun getSafePassword(): String = state.value.safePassword
     override fun setSafePassword(value: String) { _state.value.safePassword = value }
 
+    override fun getRecoverySecretB64(): String =
+        crypto.getRecoverySecret()?.let { base64Encode(it) } ?: ""
+
     override fun getLocalKeyByPurpose(purpose: Purpose): ByteArray? =
         state.value.localKeys[purpose.code]
     override fun addLocalKeyByPurpose(purpose: Purpose, value: ByteArray) {
@@ -93,6 +98,7 @@ class AuthenticationServiceImpl @Inject constructor(
         val result = runCatching {
             val canonicalEmail = normalizeEmail(email)
             val safePassword = computeSafePassword(canonicalEmail, password)
+            crypto.setVaultKdfVersion(VaultKdfPolicy.V2_600K)
             AppLogger.info("AuthenticationServiceImpl", "event=signup_start email=${AppLogger.emailHint(canonicalEmail)}")
             val isEmailVerified = ensureFirebaseEmailSignupAndVerification(canonicalEmail, password)
             cloud.cloudState.value = cloud.cloudState.value.copy(
@@ -102,7 +108,13 @@ class AuthenticationServiceImpl @Inject constructor(
 
             // Initialize keys locally
             crypto.initializeKeysWithUser(context, canonicalEmail, safePassword)
+            crypto.generateRecoverySecret()
             crypto.saveSignature(context, username, canonicalEmail, safePassword)
+
+            // Persist the recovery secret before sending its verifier to the cloud.
+            cacheCredentials(username, canonicalEmail, safePassword)
+            persistCredentials(context)
+            writeVaultKdfVersion(context, canonicalEmail, VaultKdfPolicy.V2_600K)
 
             // --- CLOUD REGISTRATION ---
             val cloudReachable = cloud.sendPing()
@@ -157,6 +169,7 @@ class AuthenticationServiceImpl @Inject constructor(
         val result = runCatching {
             val canonicalEmail = normalizeEmail(email)
             val safePassword = computeSafePassword(canonicalEmail, password)
+            crypto.setVaultKdfVersion(readVaultKdfVersion(context, canonicalEmail))
             ensureFirebaseVerifiedSignIn(canonicalEmail, password)
             cloud.cloudState.value = cloud.cloudState.value.copy(
                 email = canonicalEmail,
@@ -229,6 +242,9 @@ class AuthenticationServiceImpl @Inject constructor(
             put("user_username", s.username)
             put("version", 3)
             put("ts", SecurityUtils.getCurrentUtcTimestamp())
+            crypto.getRecoverySecret()?.let { secret ->
+                put("recovery_secret_b64", base64Encode(secret))
+            }
         }
         val bytes = crypto.encryptCredentialsByDerivation(
             s.email,
@@ -274,6 +290,12 @@ class AuthenticationServiceImpl @Inject constructor(
             throw SecurityException("Invalid credentials")
         }
         AppLogger.debug("AuthenticationServiceImpl", "event=load_credentials_start")
+        val recoverySecretB64 = data.optString("recovery_secret_b64", "")
+        if (recoverySecretB64.isNotBlank()) {
+            runCatching {
+                crypto.setRecoverySecret(Base64.decode(recoverySecretB64, Base64.NO_WRAP))
+            }
+        }
         val username = data.optString("user_username");
         val storedEmail = normalizeEmail(data.optString("user_email"));
         cacheCredentials(
@@ -329,6 +351,23 @@ class AuthenticationServiceImpl @Inject constructor(
     }
 
     private fun normalizeEmail(email: String): String = email.trim().lowercase()
+
+    private fun vaultKdfPreferences(context: Context) =
+        context.getSharedPreferences("shary_security", Context.MODE_PRIVATE)
+
+    private fun vaultKdfKey(email: String) = "vault_kdf_version:${normalizeEmail(email)}"
+
+    private fun readVaultKdfVersion(context: Context, email: String): Int =
+        VaultKdfPolicy.normalize(
+            vaultKdfPreferences(context).getInt(vaultKdfKey(email), VaultKdfPolicy.LEGACY)
+        )
+
+    private fun writeVaultKdfVersion(context: Context, email: String, version: Int) {
+        vaultKdfPreferences(context)
+            .edit()
+            .putInt(vaultKdfKey(email), VaultKdfPolicy.normalize(version))
+            .apply()
+    }
 
     private suspend fun ensureFirebaseEmailSignupAndVerification(email: String, password: String): Boolean {
         val normalized = normalizeEmail(email)

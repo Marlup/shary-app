@@ -120,7 +120,8 @@ Settings is where the app exposes:
 - active MCP grant list,
 - revoke actions,
 - recent MCP audit activity,
-- encrypted vault export/import.
+- encrypted vault export/import,
+- cloud account deletion.
 
 Relevant code:
 
@@ -277,6 +278,17 @@ longer the supported product entry point.
 6. Existing keys, emails, request IDs, and tag names are kept; credentials, MCP
    tokens/grants, connector state, and workflow drafts are never exported.
 
+### F. Cloud account deletion
+
+1. Settings → Delete cloud account opens a destructive confirmation.
+2. The dialog warns that cloud identity, relay data, MCP records, and Firebase
+   sign-in are erased; the local vault remains but becomes inaccessible.
+3. The app calls `/v2/identity/erase` with the verified-email Firebase token and
+   an explicit `confirm=erase` body.
+4. The backend deletes identity, relay, MCP, and Firebase Auth records.
+5. The app clears credentials and runtime session. A public web deletion link is
+   still required for users who cannot sign in.
+
 ## 5. Capabilities by surface
 
 ### Local user-facing capabilities
@@ -348,6 +360,25 @@ augmentation layer, not the root of usability.
 - Wi-Fi-only sync option.
 - Expiry defaults for cloud items.
 - Visible cloud-disabled reasons instead of silent failure.
+
+### Identity and erasure hardening
+
+- Identity keys remain on the legacy password-derived derivation so existing
+  public keys stay stable.
+- New local vaults use a separate v2 vault KDF at PBKDF2 600k; existing vaults
+  keep their recorded v1 derivation until a migration runs.
+- A 12-character passphrase policy with a common-value block applies to
+  sign-up, password change, and vault export.
+- Relay envelopes use HKDF-SHA256 (`shary:envelope:v2`) behind an `SHV2`
+  marker; legacy envelopes still decrypt with the direct ECDH key.
+- A 32-byte recovery secret is stored only in the encrypted credentials blob;
+  the backend stores a domain-separated SHA-256 verifier. The Settings card can
+  show/copy it, and `/v2/identity/recover` can rotate the identity. The recovery
+  UI for a new device is not yet implemented.
+- App Check support is present behind an `off`/`monitor`/`enforce` server mode;
+  production remains `off` until console setup.
+- Failed Firebase Auth deletion on account erase is queued and retried by the
+  cleanup scheduler.
 
 ## 7. Current product boundary and non-goals
 
