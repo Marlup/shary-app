@@ -131,6 +131,32 @@ interface CryptographyManager {
         purpose: String = Purpose.Key.code
     ): ByteArray
 
+    /** Derive a local-vault key for an explicit KDF version. */
+    fun deriveLocalKey(
+        email: String,
+        password: CharArray,
+        purpose: String,
+        vaultKdfVersion: Int
+    ): ByteArray = deriveLocalKey(email, password, purpose)
+
+    fun encryptCredentialsByDerivation(
+        email: String,
+        p: String,
+        purpose: String,
+        json: JSONObject,
+        aad: ByteArray?,
+        vaultKdfVersion: Int
+    ): ByteArray = encryptCredentialsByDerivation(email, p, purpose, json, aad)
+
+    fun decryptCredentialsByDerivation(
+        email: String,
+        p: String,
+        purpose: String,
+        encrypted: ByteArray,
+        aad: ByteArray?,
+        vaultKdfVersion: Int
+    ): JSONObject = decryptCredentialsByDerivation(email, p, purpose, encrypted, aad)
+
     /** Select the local-vault KDF version before deriving keys. */
     fun setVaultKdfVersion(version: Int) {}
 

@@ -32,6 +32,8 @@ object Constants {
     const val FIREBASE_ENDPOINT_V2_ROTATE_IDENTITY = "/v2/identity/rotate"
     const val FIREBASE_ENDPOINT_V2_DELETE_IDENTITY = "/v2/identity/delete"
     const val FIREBASE_ENDPOINT_V2_ERASE_IDENTITY = "/v2/identity/erase"
+    const val FIREBASE_ENDPOINT_V2_RECOVER_IDENTITY = "/v2/identity/recover"
+    const val FIREBASE_ENDPOINT_V2_IDENTITY_CHALLENGE = "/v2/identity/challenge"
     const val FIREBASE_ENDPOINT_V2_GET_PUB_KEY = "/v2/identity/pubkey"
 
     const val ENFORCE_VERIFIED_EMAIL_FOR_IDENTITY = true

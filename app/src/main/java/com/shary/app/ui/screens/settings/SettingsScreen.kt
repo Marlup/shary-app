@@ -54,6 +54,7 @@ import com.shary.app.ui.theme.SurfaceMid
 import com.shary.app.ui.theme.TextMuted
 import com.shary.app.ui.theme.Violet50
 import com.shary.app.viewmodels.configuration.AccountDeletionUiState
+import com.shary.app.viewmodels.configuration.RecoveryRotationUiState
 import com.shary.app.viewmodels.configuration.SettingsViewModel
 import com.shary.app.viewmodels.configuration.VaultTransferMode
 import com.shary.app.viewmodels.configuration.VaultTransferUiState
@@ -68,6 +69,7 @@ fun SettingsScreen(navController: NavHostController) {
     val transfer by settingsViewModel.vaultTransfer.collectAsState()
     val accountDeletion by settingsViewModel.accountDeletion.collectAsState()
     val recoverySecret by settingsViewModel.recoverySecret.collectAsState()
+    val recoveryRotation by settingsViewModel.recoveryRotation.collectAsState()
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
 
@@ -252,6 +254,17 @@ fun SettingsScreen(navController: NavHostController) {
                                 onClick = settingsViewModel::hideRecoverySecret
                             )
                         }
+                        SharySoftButton(
+                            text = "Rotate recovery secret",
+                            onClick = settingsViewModel::beginRecoveryRotation
+                        )
+                    }
+                    recoveryRotation.message?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -428,6 +441,79 @@ fun SettingsScreen(navController: NavHostController) {
         state = accountDeletion,
         onDismiss = settingsViewModel::cancelAccountDeletion,
         onConfirm = { settingsViewModel.confirmAccountDeletion(context) }
+    )
+
+    RecoveryRotationDialog(
+        state = recoveryRotation,
+        onPasswordChange = settingsViewModel::updateRecoveryRotationPassword,
+        onSecretChange = settingsViewModel::updateRecoveryRotationSecret,
+        onDismiss = settingsViewModel::cancelRecoveryRotation,
+        onConfirm = { settingsViewModel.confirmRecoveryRotation(context) }
+    )
+}
+
+@Composable
+private fun RecoveryRotationDialog(
+    state: RecoveryRotationUiState,
+    onPasswordChange: (String) -> Unit,
+    onSecretChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    if (!state.isConfirming) return
+
+    AlertDialog(
+        onDismissRequest = { if (!state.isBusy) onDismiss() },
+        title = { Text("Rotate recovery secret?") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "Enter the current password and the existing recovery secret. " +
+                        "The old secret stops working immediately and a new one is " +
+                        "shown in Settings."
+                )
+                OutlinedTextField(
+                    value = state.currentPassword,
+                    onValueChange = onPasswordChange,
+                    label = { Text("Current password") },
+                    singleLine = true,
+                    enabled = !state.isBusy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = state.currentSecret,
+                    onValueChange = onSecretChange,
+                    label = { Text("Current recovery secret") },
+                    singleLine = true,
+                    enabled = !state.isBusy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                state.error?.let { error ->
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !state.isBusy) {
+                Text(if (state.isBusy) "Rotating…" else "Rotate")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !state.isBusy) {
+                Text("Cancel")
+            }
+        }
     )
 }
 

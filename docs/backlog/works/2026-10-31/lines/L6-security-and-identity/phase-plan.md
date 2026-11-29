@@ -52,8 +52,10 @@ Work items:
 5. Document the user-facing behavior for L2 and L3.
 
 **Applied 2026-11-05:** email-verified erase, the public web deletion page,
-durable Auth-delete retries, and the recovery verifier/endpoint. The recovery
-rotation UI and secret regeneration remain.
+durable Auth-delete retries, and the recovery verifier/endpoint.
+**Applied 2026-11-29:** existing-user vault KDF v1 → v2 migration,
+recovery-secret rotation UI, and secret regeneration. The destructive
+lost-password/new-device reset and password-change identity rotation remain.
 
 Exit gate: L6-V3, L6-V4.
 

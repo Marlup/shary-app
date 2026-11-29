@@ -7,6 +7,7 @@ import com.shary.app.core.domain.models.UserDomain
 import com.shary.app.core.domain.types.enums.CloudPayloadDecision
 import com.shary.app.core.domain.types.enums.StatusDataSentDb
 import com.shary.app.core.domain.types.valueobjects.DataPayload
+import com.shary.app.core.domain.types.valueobjects.RecoverIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.RotateIdentityV2Payload
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -31,6 +32,8 @@ interface CloudService {
     
     suspend fun uploadUser(email: String): String
     suspend fun rotateUserIdentity(payload: RotateIdentityV2Payload): Boolean
+    suspend fun requestIdentityChallenge(email: String): String
+    suspend fun recoverIdentity(payload: RecoverIdentityV2Payload): Boolean
     suspend fun deleteUser(email: String): Boolean
 
     /**

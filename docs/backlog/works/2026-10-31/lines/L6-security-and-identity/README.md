@@ -1,8 +1,8 @@
 # L6 — Security & Identity
 
-Status: In progress (ADR accepted; Phase 1–3 local hardening applied; deployment and review pending)
+Status: In progress (ADR accepted; Phase 1–3 local hardening applied, KDF migration and recovery rotation UI included; deployment and review pending)
 Owner: Founder (single-owner project)
-Last updated: 2026-11-05
+Last updated: 2026-11-29
 Parent index: [[docs/backlog/works/2026-10-31/lines/README.md]]
 Cross-line register: [[docs/backlog/works/2026-10-31/lines/cross-line.md]]
 Validation suite: [validation-suite.md](validation-suite.md)
@@ -54,9 +54,13 @@ The 2026-08-30 audit scored Shary 4.3/9 overall (Fragile). The dominant
 findings for this Line are:
 
 - password-derived identity remains the highest-risk design choice; new local
-  vaults use v2 600k, but identity keys remain on the legacy 200k derivation;
+  vaults use v2 600k with an applied existing-user migration, but identity keys
+  remain on the legacy 200k derivation;
 - cloud identity erasure works through a verified-email token and a web page;
   deployment and the lost-email support fallback are pending;
+- recovery-secret rotation works from an unlocked session; the destructive
+  lost-password/new-device reset and password-change identity rotation are
+  pending;
 - rate-limit, upload-dedup, rotation-nonce, and decision logic were not atomic;
   they are now transactionally enforced and tested;
 - App Check client/backend code exists behind a mode flag; console enforcement
@@ -72,8 +76,9 @@ L6 is viable when:
 
 1. the identity ADR is approved and the authentication path is hardened;
 2. email-verified erase plus offline-secret rotate works end to end
-   (option C from the account-recovery analysis); erase and the recovery
-   verifier/endpoint are applied, the recovery UI is pending;
+   (option C from the account-recovery analysis); erase, the recovery
+   verifier/endpoint, and signed-in secret rotation are applied; the destructive
+   lost-password reset is pending;
 3. rate limits and deduplication hold under concurrency (applied 2026-11-05);
 4. an independent review finds no critical issue, and high findings are closed;
 5. the SCR re-audit reaches at least 7;

@@ -38,9 +38,10 @@ class LocalVault(
     fun deriveLocalKey(
         email: String,
         password: CharArray,
-        purpose: String = Purpose.Key.code
+        purpose: String = Purpose.Key.code,
+        version: Int = vaultKdfVersion
     ): ByteArray {
-        val master = kd.vaultMasterSeed(email, password, appId, vaultKdfVersion)
+        val master = kd.vaultMasterSeed(email, password, appId, version)
         return kd.localSeed(master, purpose)
     }
 
@@ -155,9 +156,10 @@ class LocalVault(
         e: String,
         p: CharArray,
         purpose: String,
-        aad: ByteArray?
+        aad: ByteArray?,
+        version: Int
     ): ByteArray {
-        val key = deriveLocalKey(e, p, purpose)
+        val key = deriveLocalKey(e, p, purpose, version)
         val (iv, body, tag) = cipher.encrypt(key, plain, aad)
         return pack(iv, body, tag)
     }
@@ -167,10 +169,11 @@ class LocalVault(
         e: String,
         p: CharArray,
         purpose: String,
-        aad: ByteArray?
+        aad: ByteArray?,
+        version: Int
     ): ByteArray {
         val (iv, body, tag) = unpack(blob)
-        val key = deriveLocalKey(e, p, purpose)
+        val key = deriveLocalKey(e, p, purpose, version)
         return cipher.decrypt(key, iv, body, tag, aad)
     }
 
@@ -181,31 +184,47 @@ class LocalVault(
         e: String,
         p: CharArray,
         purpose: Purpose,
-        aad: ByteArray?
-    ): ByteArray = encryptGenericByDerivation(plain, e, p, purpose.code, aad)
+        aad: ByteArray?,
+        version: Int = vaultKdfVersion
+    ): ByteArray = encryptGenericByDerivation(plain, e, p, purpose.code, aad, version)
 
     fun decryptByDerivation(
         blob: ByteArray,
         e: String,
         p: CharArray,
         purpose: Purpose,
-        aad: ByteArray?
-    ): ByteArray = decryptGenericByDerivation(blob, e, p, purpose.code, aad)
+        aad: ByteArray?,
+        version: Int = vaultKdfVersion
+    ): ByteArray = decryptGenericByDerivation(blob, e, p, purpose.code, aad, version)
 
     // -------------------- Back‑compat String <-> Base64 wrappers --------------------
     // Note: these DO NOT use AAD to preserve legacy behavior.
 
-    private fun encryptToB64ByDerivation(plain: String, e: String, p: CharArray, purpose: String, aad: ByteArray?): String {
-        val key = deriveLocalKey(e, p, purpose)
+    private fun encryptToB64ByDerivation(
+        plain: String,
+        e: String,
+        p: CharArray,
+        purpose: String,
+        aad: ByteArray?,
+        version: Int
+    ): String {
+        val key = deriveLocalKey(e, p, purpose, version)
         val (iv, body, tag) = cipher.encrypt(key, plain.encodeToByteArray())
         val blob = pack(iv, body, tag)
         return Base64.encodeToString(blob, Base64.NO_WRAP)
     }
 
-    private fun decryptFromB64ByDerivation(b64: String, e: String, p: CharArray, purpose: String, aad: ByteArray?): String {
+    private fun decryptFromB64ByDerivation(
+        b64: String,
+        e: String,
+        p: CharArray,
+        purpose: String,
+        aad: ByteArray?,
+        version: Int
+    ): String {
         val blob = Base64.decode(b64, Base64.DEFAULT)
         val (iv, body, tag) = unpack(blob)
-        val key = deriveLocalKey(e, p, purpose)
+        val key = deriveLocalKey(e, p, purpose, version)
         return cipher.decrypt(key, iv, body, tag).decodeToString()
     }
 
@@ -216,16 +235,18 @@ class LocalVault(
         e: String,
         p: CharArray,
         purpose: String,
-        aad: ByteArray?
-    ): String = encryptToB64ByDerivation(plain, e, p, purpose, aad)
+        aad: ByteArray?,
+        version: Int = vaultKdfVersion
+    ): String = encryptToB64ByDerivation(plain, e, p, purpose, aad, version)
 
     fun decryptToStringByDerivation(
         b64: String,
         e: String,
         p: CharArray,
         purpose: String,
-        aad: ByteArray?
-    ): String = decryptFromB64ByDerivation(b64, e, p, purpose, aad)
+        aad: ByteArray?,
+        version: Int = vaultKdfVersion
+    ): String = decryptFromB64ByDerivation(b64, e, p, purpose, aad, version)
 
 
     /** Credenciales JSON: formatea a bytes/JSON aprovechando la API genérica. */
@@ -233,26 +254,30 @@ class LocalVault(
         e: String,
         safe: String,
         json: JSONObject,
-        aad: ByteArray? = e.encodeToByteArray()
+        aad: ByteArray? = e.encodeToByteArray(),
+        version: Int = vaultKdfVersion
     ): ByteArray = encryptGenericByDerivation(
         json.toString().encodeToByteArray(),
         e,
         safe.toCharArray(),
         Purpose.Credentials.code,
-        aad
+        aad,
+        version
     )
 
     fun decryptCredentialsByDerivation(
         e: String,
         safe: String,
         blob: ByteArray,
-        aad: ByteArray? = e.encodeToByteArray()
+        aad: ByteArray? = e.encodeToByteArray(),
+        version: Int = vaultKdfVersion
     ): JSONObject = JSONObject(
         decryptGenericByDerivation(
             blob,
             e,
             safe.toCharArray(),
             Purpose.Credentials.code,
-            aad
+            aad,
+            version
         ).decodeToString())
 }

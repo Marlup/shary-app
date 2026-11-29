@@ -33,6 +33,7 @@ interface AuthenticationService {
         password: String
     ): Result<Unit>
     suspend fun signIn(context: Context, email: String, password: String): Result<Any>
+    suspend fun persistCurrentCredentials(context: Context)
     suspend fun logoutForRelogin()
     suspend fun signOut(context: Context)
 }

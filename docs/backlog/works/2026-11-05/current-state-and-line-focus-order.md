@@ -19,14 +19,16 @@ prioritizing work that can be done now or locally with no third party involved.
 - Email-verified erasure, backend concurrency hardening, and the local L6
   hardening batch are implemented locally; none is deployed.
 - The local batch includes passphrase policy, KDF v2, HKDF envelope v2,
-  recovery-secret registration/storage, App Check code, erasure retry/outbox,
-  the web deletion page, and policy/Data Safety drafts.
-- Android and backend worktrees contain uncommitted L6 changes.
+  recovery-secret registration/storage/rotation, existing-user KDF migration,
+  App Check code, erasure retry/outbox, the web deletion page, and policy/Data
+  Safety drafts.
+- The L6 slices are committed in both repositories; unrelated pre-existing work
+  remains uncommitted.
 - GCP readiness checker exists; no GCP mutation has run.
 - Full JVM suite, lint, and compile pass.
 - Backend `pytest` suite passes (60 tests).
-- Manual Android SAF export/import, App Check, recovery-secret, and web-page
-  verification remain pending.
+- Manual Android SAF export/import, App Check, recovery-secret, KDF migration,
+  and web-page verification remain pending.
 
 ## 2. Line status
 
@@ -37,7 +39,7 @@ prioritizing work that can be done now or locally with no third party involved.
 | L3 Consumer Contracts & Store Compliance | ToS/store gap review drafted; in-app deletion added | Abogado review, Spanish version, web deletion link, Data Safety, ODR replacement |
 | L4 Monetization & Entitlements | Tier/price/economics frozen | No billing code, entitlement service, server quotas, or metering |
 | L5 Reliability & Continuity | Runbook and read-only checker ready; TTL policies enabled | PITR, backup schedule, scheduler resume, alerts, drills, trustee |
-| L6 Security & Identity | Identity ADR accepted; backup/export, erasure, concurrency hardening, passphrase policy, KDF v2, HKDF v2, recovery verifier, App Check code, and web deletion page done locally | Existing-user KDF migration, recovery UI, App Check enforcement, deploy, review |
+| L6 Security & Identity | Identity ADR accepted; backup/export, erasure, concurrency hardening, passphrase policy, KDF v2 + migration, HKDF v2, recovery verifier + rotation UI, App Check code, and web deletion page done locally | App Check enforcement, deploy, lost-password reset UX, password-change identity rotation, review |
 | L7 Trust, Brand & Risk | Search protocol, insurance RFQ, disclosure/accessibility drafts | Searches, filing, insurance, mailboxes/security.txt, accessibility audit, trust page |
 | L8 Support, Growth & Analytics | Support/analytics/growth workbook ready | Mailboxes, SLA page, counters, interviews, dashboard, Spanish review |
 
@@ -56,7 +58,7 @@ prioritizing work that can be done now or locally with no third party involved.
 
 | Rank | Line | Why this rank | Third parties now? | Next local action |
 |---|---|---|---|---|
-| 1 | **L6 Security & Identity** | Highest-risk area; ADR accepted and local hardening done; migration, recovery UI, and App Check enforcement remain local | None until independent review | Migrate existing KDF; finish recovery UI; enable App Check; deploy |
+| 1 | **L6 Security & Identity** | Highest-risk area; ADR accepted, local hardening done, KDF migration and recovery-secret rotation applied | Console/deploy/reviewer only | Enable App Check; deploy; schedule review; design lost-password reset and password-change rotation |
 | 2 | **L4 Monetization & Entitlements** | Revenue path and quota enforcement can be built locally with fake billing | None until Play products | Add entitlement service, server quotas, metering, tests |
 | 3 | **L2 Privacy & Data Governance** | Policy/ROPA/DPIA drafting and rights support are local; legal review only at publication | Abogado only at review | Finalize ROPA/DPIA drafts; define rights runbook; retention matrix |
 | 4 | **L3 Consumer Contracts & Store Compliance** | Deletion UI/web link, Data Safety draft, and Spanish copy can be prepared locally | Abogado/Play only at submission | Implement deletion UI; draft Data Safety and Spanish terms |
@@ -68,10 +70,11 @@ prioritizing work that can be done now or locally with no third party involved.
 ## 5. Now queue
 
 1. **L6:** identity ADR accepted; erasure, concurrency hardening, passphrase
-   policy, KDF v2 for new vaults, HKDF v2, recovery verifier/endpoint, App Check
-   code, and the web deletion page are done locally. Next: migrate existing
-   users’ vault KDF, finish the recovery rotation UI, enable App Check in the
-   console, and deploy.
+   policy, KDF v2 plus existing-user migration, HKDF v2, recovery
+   verifier/endpoint/rotation UI, App Check code, and the web deletion page are
+   done locally. Next: enable App Check in the console, deploy, schedule the
+   independent review, and design the destructive lost-password reset and
+   password-change identity rotation.
 2. **L4:** implement the server entitlement model and quotas with fake billing;
    add bypass, expiry, metering, and refund-revocation tests.
 3. **L2:** finalize ROPA/DPIA drafts, define the rights runbook and retention

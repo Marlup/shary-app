@@ -18,10 +18,12 @@ import com.shary.app.infrastructure.services.cloud.Utils.evaluateStatusCode
 import com.google.firebase.auth.FirebaseAuth
 import com.shary.app.core.domain.interfaces.states.CloudState
 import com.shary.app.core.domain.models.UserDomain
+import com.shary.app.core.domain.types.valueobjects.ChallengeIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.DataPayload
 import com.shary.app.core.domain.types.valueobjects.DeleteIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.EraseIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.IdentityProofPayload
+import com.shary.app.core.domain.types.valueobjects.RecoverIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.RegisterIdentityV2Payload
 import com.shary.app.core.domain.types.valueobjects.RotateIdentityV2Payload
 import com.shary.app.infrastructure.services.cloud.Constants.CLOUD_SCHEMA_VERSION
@@ -34,6 +36,8 @@ import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_R
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_DELETE_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_ERASE_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_GET_PUB_KEY
+import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_IDENTITY_CHALLENGE
+import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_RECOVER_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_REGISTER_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_V2_ROTATE_IDENTITY
 import com.shary.app.infrastructure.services.cloud.Constants.FIREBASE_ENDPOINT_UPLOAD_PAYLOAD
@@ -267,6 +271,67 @@ class CloudServiceImpl @Inject constructor(
             throw e
         }
     }
+
+    override suspend fun requestIdentityChallenge(email: String): String = withContext(Dispatchers.IO) {
+        ensureAuth()
+        val canonicalEmail = normalizeUserEmail(safeGetUser(email))
+        ensureVerifiedIdentityForEmail(canonicalEmail)
+        if (!isCloudReachable()) throw IOException("Cloud service is not reachable")
+
+        val url = FIREBASE_MAIN_ENTRYPOINT + FIREBASE_ENDPOINT_V2_IDENTITY_CHALLENGE
+        val request = buildPostRequest(
+            url,
+            Json.encodeToString(
+                ChallengeIdentityV2Payload.serializer(),
+                ChallengeIdentityV2Payload(email = canonicalEmail)
+            ),
+            authHeaders(newRequestId())
+        )
+
+        OkHttpClient().newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IdentityBackendRejectedException(
+                    "Identity challenge rejected (HTTP ${response.code})."
+                )
+            }
+            val body = Json.parseToJsonElement(response.body.string()).jsonObject
+            val nonce = body["nonce"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (nonce.isBlank()) {
+                throw IdentityBackendRejectedException("Identity challenge did not return a nonce.")
+            }
+            nonce
+        }
+    }
+
+    override suspend fun recoverIdentity(payload: RecoverIdentityV2Payload): Boolean =
+        withContext(Dispatchers.IO) {
+            ensureAuth()
+            val canonicalEmail = normalizeUserEmail(payload.email)
+            ensureVerifiedIdentityForEmail(canonicalEmail)
+            if (!isCloudReachable()) throw IOException("Cloud service is not reachable")
+
+            val adjustedPayload = payload.copy(email = canonicalEmail)
+            val url = FIREBASE_MAIN_ENTRYPOINT + FIREBASE_ENDPOINT_V2_RECOVER_IDENTITY
+            val request = buildPostRequest(
+                url,
+                Json.encodeToString(RecoverIdentityV2Payload.serializer(), adjustedPayload),
+                authHeaders(newRequestId())
+            )
+
+            try {
+                OkHttpClient().newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        throw IdentityBackendRejectedException(
+                            "Identity recovery rejected (HTTP ${response.code})."
+                        )
+                    }
+                    true
+                }
+            } catch (e: IOException) {
+                AppLogger.error("CloudServiceImpl", "event=recover_identity_v2_exception", e)
+                throw e
+            }
+        }
 
     /**
      * Uploads encrypted data fields to one or more recipients.

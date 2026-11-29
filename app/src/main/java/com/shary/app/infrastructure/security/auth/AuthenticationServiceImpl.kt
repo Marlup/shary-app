@@ -5,6 +5,7 @@ import android.util.Base64
 import com.shary.app.core.domain.interfaces.persistance.CredentialsStore
 import com.shary.app.core.domain.interfaces.security.AuthenticationService
 import com.shary.app.core.domain.interfaces.security.CryptographyManager
+import com.shary.app.core.domain.interfaces.security.VaultKdfMigrator
 import com.shary.app.core.domain.interfaces.services.CacheService
 import com.shary.app.core.domain.interfaces.services.ClipboardService
 import com.shary.app.core.domain.interfaces.services.CloudService
@@ -44,6 +45,7 @@ import javax.inject.Singleton
 @Singleton
 class AuthenticationServiceImpl @Inject constructor(
     private val crypto: CryptographyManager,
+    private val vaultKdfMigrator: VaultKdfMigrator,
     private val store: CredentialsStore,
     private val cloud: CloudService,
     private val cache: CacheService,
@@ -169,7 +171,8 @@ class AuthenticationServiceImpl @Inject constructor(
         val result = runCatching {
             val canonicalEmail = normalizeEmail(email)
             val safePassword = computeSafePassword(canonicalEmail, password)
-            crypto.setVaultKdfVersion(readVaultKdfVersion(context, canonicalEmail))
+            val storedVaultKdfVersion = readVaultKdfVersion(context, canonicalEmail)
+            crypto.setVaultKdfVersion(storedVaultKdfVersion)
             ensureFirebaseVerifiedSignIn(canonicalEmail, password)
             cloud.cloudState.value = cloud.cloudState.value.copy(
                 email = canonicalEmail,
@@ -178,14 +181,38 @@ class AuthenticationServiceImpl @Inject constructor(
             crypto.initializeKeysWithUser(context, canonicalEmail, safePassword)
             preLoadLocalKeys(canonicalEmail, safePassword)
 
-            loadCredentials(context, email, safePassword)
+            val loadedVaultKdfVersion = loadCredentials(context, email, safePassword)
             check(isAuthenticated(canonicalEmail, safePassword)) { "Invalid credentials" }
+            if (loadedVaultKdfVersion != storedVaultKdfVersion) {
+                // A previous migration wrote the credentials blob before the
+                // version preference; accept the version that actually opened it.
+                writeVaultKdfVersion(context, canonicalEmail, loadedVaultKdfVersion)
+                crypto.setVaultKdfVersion(loadedVaultKdfVersion)
+                preLoadLocalKeys(canonicalEmail, safePassword)
+            }
+            if (loadedVaultKdfVersion < VaultKdfPolicy.CURRENT) {
+                vaultKdfMigrator.migrate(
+                    context = context,
+                    email = canonicalEmail,
+                    safePassword = safePassword,
+                    fromVersion = loadedVaultKdfVersion,
+                    toVersion = VaultKdfPolicy.CURRENT
+                )
+                writeVaultKdfVersion(context, canonicalEmail, VaultKdfPolicy.CURRENT)
+                crypto.setVaultKdfVersion(VaultKdfPolicy.CURRENT)
+                preLoadLocalKeys(canonicalEmail, safePassword)
+            }
             AppLogger.info("AuthenticationServiceImpl", "event=signin_local_auth_completed")
             AppLogger.info("StartupTrace", "event=local_auth_done")
         }
         if (result.isFailure) logoutForReloginUnlocked()
         result
     }
+
+    override suspend fun persistCurrentCredentials(context: Context) =
+        sessionTransitionLock.withLock {
+            persistCredentials(context)
+        }
 
     override suspend fun logoutForRelogin() = sessionTransitionLock.withLock {
         logoutForReloginUnlocked()
@@ -258,29 +285,50 @@ class AuthenticationServiceImpl @Inject constructor(
         AppLogger.info("AuthenticationServiceImpl", "event=credentials_stored size=${bytes.size}")
     }
 
-    /** Loads credentials JSON from encrypted storage and updates AuthState. */
-    private fun loadCredentials(context: Context, email: String, safePassword: String) {
+    /**
+     * Loads credentials JSON from encrypted storage and updates AuthState.
+     *
+     * @return the vault KDF version that opened the blob.
+     */
+    private fun loadCredentials(context: Context, email: String, safePassword: String): Int {
         val encrypted = store.readCredentials(context) ?: error("Credentials file not found")
         val candidateEmails = listOf(normalizeEmail(email), email.trim())
             .filter { it.isNotBlank() }
             .distinct()
+        val storedVersion = crypto.getVaultKdfVersion()
+        val candidateVersions = listOf(
+            storedVersion,
+            VaultKdfPolicy.LEGACY,
+            VaultKdfPolicy.CURRENT
+        ).distinct()
         var wrapKeyFailureDetected = false
+        var matchedVersion: Int? = null
+        var data: JSONObject? = null
 
-        val data = candidateEmails.firstNotNullOfOrNull { candidate ->
-            runCatching {
-                val credentialsKey = crypto.deriveLocalKey(
-                    candidate,
-                    safePassword.toCharArray(),
-                    Purpose.Credentials.code
-                )
-                crypto.decryptCredentials(candidate, credentialsKey, encrypted)
-            }.getOrElse { error ->
-                if (error is CredentialsWrapKeyException) {
+        candidates@ for (candidate in candidateEmails) {
+            for (version in candidateVersions) {
+                val attempt = runCatching {
+                    val credentialsKey = crypto.deriveLocalKey(
+                        candidate,
+                        safePassword.toCharArray(),
+                        Purpose.Credentials.code,
+                        version
+                    )
+                    crypto.decryptCredentials(candidate, credentialsKey, encrypted)
+                }
+                val decrypted = attempt.getOrNull()
+                if (decrypted != null) {
+                    data = decrypted
+                    matchedVersion = version
+                    break@candidates
+                }
+                if (attempt.exceptionOrNull() is CredentialsWrapKeyException) {
                     wrapKeyFailureDetected = true
                 }
-                null
             }
-        } ?: run {
+        }
+
+        val credentials = data ?: run {
             if (wrapKeyFailureDetected) {
                 purgeCredentialsForRecovery(context)
                 throw SecurityException(
@@ -289,17 +337,18 @@ class AuthenticationServiceImpl @Inject constructor(
             }
             throw SecurityException("Invalid credentials")
         }
+        val version = requireNotNull(matchedVersion)
         AppLogger.debug("AuthenticationServiceImpl", "event=load_credentials_start")
-        val recoverySecretB64 = data.optString("recovery_secret_b64", "")
+        val recoverySecretB64 = credentials.optString("recovery_secret_b64", "")
         if (recoverySecretB64.isNotBlank()) {
             runCatching {
                 crypto.setRecoverySecret(Base64.decode(recoverySecretB64, Base64.NO_WRAP))
             }
         }
-        val username = data.optString("user_username");
-        val storedEmail = normalizeEmail(data.optString("user_email"));
+        val username = credentials.optString("user_username");
+        val storedEmail = normalizeEmail(credentials.optString("user_email"));
         cacheCredentials(
-            username = data.optString("user_username"),
+            username = username,
             email    = storedEmail,
             safePassword = safePassword,
             token    = getAuthToken()
@@ -307,6 +356,7 @@ class AuthenticationServiceImpl @Inject constructor(
         cache.cacheOwnerUsername(username)
         cache.cacheOwnerEmail(storedEmail)
         AppLogger.info("AuthenticationServiceImpl", "event=credentials_loaded size=${encrypted.size}")
+        return version
     }
 
     /** Verifies if email + safePassword match in-memory AuthState. */

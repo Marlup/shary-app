@@ -10,6 +10,7 @@ import com.shary.app.core.domain.interfaces.security.AuthBackend
 import com.shary.app.infrastructure.persistance.credentials.FileCredentialsStore
 import com.shary.app.infrastructure.security.auth.AuthenticationServiceImpl
 import com.shary.app.core.domain.interfaces.security.CryptographyManager
+import com.shary.app.core.domain.interfaces.security.VaultKdfMigrator
 import com.shary.app.core.domain.interfaces.services.CacheService
 import com.shary.app.core.domain.interfaces.services.ClipboardService
 import com.shary.app.core.domain.interfaces.services.CloudService
@@ -43,6 +44,7 @@ object AuthModule {
 
     @Provides @Singleton fun provideAuthService(
         crypto: CryptographyManager,
+        vaultKdfMigrator: VaultKdfMigrator,
         fileCredentialsStore: FileCredentialsStore,
         cloudService: CloudService,
         cacheService: CacheService,
@@ -50,6 +52,7 @@ object AuthModule {
         clipboardService: ClipboardService
     ): AuthenticationService = AuthenticationServiceImpl(
         crypto,
+        vaultKdfMigrator,
         fileCredentialsStore,
         cloudService,
         cacheService,

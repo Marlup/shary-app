@@ -30,6 +30,23 @@ data class RotateIdentityV2Payload(
 )
 
 @Serializable
+data class ChallengeIdentityV2Payload(
+    val email: String
+)
+
+@Serializable
+data class RecoverIdentityV2Payload(
+    val email: String,
+    val new_pub_kex_b64: String,
+    val new_pub_sign_b64: String,
+    val nonce: String,
+    val new_key_signature_b64: String,
+    val client_ts: Long,
+    val recovery_secret_b64: String,
+    val new_recovery_verifier_b64: String = ""
+)
+
+@Serializable
 data class DeleteIdentityV2Payload(
     val email: String,
     val client_ts: Long,

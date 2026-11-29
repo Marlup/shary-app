@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shary.app.application.backup.VaultBackupManager
+import com.shary.app.application.security.RotateRecoverySecretUseCase
 import com.shary.app.core.domain.interfaces.repositories.SettingsRepository
 import com.shary.app.core.domain.interfaces.security.AuthenticationService
 import com.shary.app.core.domain.interfaces.services.CloudService
@@ -47,13 +48,23 @@ data class AccountDeletionUiState(
     val error: String? = null
 )
 
+data class RecoveryRotationUiState(
+    val isConfirming: Boolean = false,
+    val currentPassword: String = "",
+    val currentSecret: String = "",
+    val isBusy: Boolean = false,
+    val message: String? = null,
+    val error: String? = null
+)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val vaultBackupManager: VaultBackupManager,
     private val vaultBackupFileService: VaultBackupFileService,
     private val cloudService: CloudService,
-    private val authenticationService: AuthenticationService
+    private val authenticationService: AuthenticationService,
+    private val rotateRecoverySecret: RotateRecoverySecretUseCase
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings.stateIn(
@@ -68,6 +79,9 @@ class SettingsViewModel @Inject constructor(
     private val _accountDeletion = MutableStateFlow(AccountDeletionUiState())
     val accountDeletion: StateFlow<AccountDeletionUiState> = _accountDeletion.asStateFlow()
 
+    private val _recoveryRotation = MutableStateFlow(RecoveryRotationUiState())
+    val recoveryRotation: StateFlow<RecoveryRotationUiState> = _recoveryRotation.asStateFlow()
+
     private val _recoverySecret = MutableStateFlow("")
     val recoverySecret: StateFlow<String> = _recoverySecret.asStateFlow()
 
@@ -77,6 +91,67 @@ class SettingsViewModel @Inject constructor(
 
     fun hideRecoverySecret() {
         _recoverySecret.value = ""
+    }
+
+    fun beginRecoveryRotation() {
+        _recoveryRotation.value = RecoveryRotationUiState(isConfirming = true)
+    }
+
+    fun cancelRecoveryRotation() {
+        if (_recoveryRotation.value.isBusy) return
+        _recoveryRotation.value = RecoveryRotationUiState()
+    }
+
+    fun updateRecoveryRotationPassword(value: String) {
+        _recoveryRotation.value = _recoveryRotation.value.copy(
+            currentPassword = value,
+            error = null
+        )
+    }
+
+    fun updateRecoveryRotationSecret(value: String) {
+        _recoveryRotation.value = _recoveryRotation.value.copy(
+            currentSecret = value.trim(),
+            error = null
+        )
+    }
+
+    fun confirmRecoveryRotation(context: Context) {
+        val state = _recoveryRotation.value
+        if (state.isBusy) return
+        val validationError = when {
+            state.currentPassword.isBlank() -> "Enter the current password."
+            state.currentSecret.isBlank() -> "Enter the current recovery secret."
+            else -> null
+        }
+        if (validationError != null) {
+            _recoveryRotation.value = state.copy(error = validationError)
+            return
+        }
+
+        _recoveryRotation.value = state.copy(isBusy = true, error = null)
+        viewModelScope.launch {
+            rotateRecoverySecret(
+                context = context,
+                currentPassword = state.currentPassword,
+                currentSecretB64 = state.currentSecret
+            ).onSuccess { newSecret ->
+                _recoverySecret.value = newSecret
+                _recoveryRotation.value = RecoveryRotationUiState(
+                    message = "Recovery secret rotated. Store the new secret now."
+                )
+            }.onFailure { error ->
+                _recoveryRotation.value = state.copy(
+                    isBusy = false,
+                    error = error.message ?: "Recovery secret rotation failed."
+                )
+            }
+        }
+    }
+
+    fun dismissRecoveryRotationMessage() {
+        if (_recoveryRotation.value.isConfirming) return
+        _recoveryRotation.value = RecoveryRotationUiState()
     }
 
     fun setRememberEmailAtLogin(enabled: Boolean) {

@@ -157,9 +157,9 @@ Implemented locally:
 
 Not complete:
 
-- existing-user KDF migration (on-login re-encryption);
-- recovery rotation UI (“lost password/new device” flow) and recovery-secret
-  regeneration;
+- existing-user KDF migration (applied 2026-11-29; on-login re-encryption);
+- recovery-secret rotation for an unlocked session (applied 2026-11-29); the
+  destructive “lost password/new device” reset is still pending;
 - App Check Firebase Console registration, Play Integrity setup, monitor →
   enforce rollout, and device testing; the web deletion page must get a web
   App Check provider or a reviewed exemption before enforcement;

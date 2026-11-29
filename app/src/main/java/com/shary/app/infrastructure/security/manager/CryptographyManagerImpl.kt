@@ -8,6 +8,7 @@ import com.shary.app.core.domain.interfaces.security.CryptographyManager
 import com.shary.app.core.domain.interfaces.security.DetachedVerifier
 import com.shary.app.core.domain.interfaces.security.Ed25519Factory
 import com.shary.app.core.domain.interfaces.states.Identity
+import com.shary.app.core.domain.security.RecoverySecret
 import com.shary.app.core.domain.types.valueobjects.Sealed
 import com.shary.app.infrastructure.security.box.AesGcmBox
 import com.shary.app.infrastructure.security.messageCipher.AesGcmCipher
@@ -231,6 +232,42 @@ class CryptographyManagerImpl(
         return localVault.decryptCredentialsByDerivation(email, p, inner, aad)
     }
 
+    override fun encryptCredentialsByDerivation(
+        email: String,
+        p: String,
+        purpose: String,
+        json: JSONObject,
+        aad: ByteArray?,
+        vaultKdfVersion: Int
+    ): ByteArray {
+        val inner = localVault.encryptCredentialsByDerivation(
+            email,
+            p,
+            json,
+            aad,
+            vaultKdfVersion
+        )
+        return wrapCredentialsBlob(inner)
+    }
+
+    override fun decryptCredentialsByDerivation(
+        email: String,
+        p: String,
+        purpose: String,
+        encrypted: ByteArray,
+        aad: ByteArray?,
+        vaultKdfVersion: Int
+    ): JSONObject {
+        val inner = unwrapCredentialsBlobOrLegacy(encrypted)
+        return localVault.decryptCredentialsByDerivation(
+            email,
+            p,
+            inner,
+            aad,
+            vaultKdfVersion
+        )
+    }
+
     override fun isCredentialsBlobUsable(encrypted: ByteArray): Boolean {
         return runCatching {
             if (!isWrappedCredentialsBlob(encrypted)) {
@@ -393,6 +430,15 @@ class CryptographyManagerImpl(
         return localVault.deriveLocalKey(email, password, purpose)
     }
 
+    override fun deriveLocalKey(
+        email: String,
+        password: CharArray,
+        purpose: String,
+        vaultKdfVersion: Int
+    ): ByteArray {
+        return localVault.deriveLocalKey(email, password, purpose, vaultKdfVersion)
+    }
+
     override fun setVaultKdfVersion(version: Int) {
         localVault.vaultKdfVersion = version
     }
@@ -400,7 +446,7 @@ class CryptographyManagerImpl(
     override fun getVaultKdfVersion(): Int = localVault.vaultKdfVersion
 
     override fun generateRecoverySecret(): ByteArray {
-        val secret = ByteArray(32).also(recoveryRandom::nextBytes)
+        val secret = RecoverySecret.generate(recoveryRandom)
         recoverySecret?.fill(0)
         recoverySecret = secret.copyOf()
         return secret
@@ -415,10 +461,7 @@ class CryptographyManagerImpl(
 
     override fun recoveryVerifierB64(): String {
         val secret = recoverySecret ?: return ""
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update("shary:recovery:v1:".toByteArray(StandardCharsets.UTF_8))
-        digest.update(secret)
-        return java.util.Base64.getEncoder().encodeToString(digest.digest())
+        return RecoverySecret.verifierB64(secret)
     }
 
     // =====================================================================================

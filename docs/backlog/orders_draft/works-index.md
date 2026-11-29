@@ -1,5 +1,11 @@
 # Orders Draft Index
 
+## 2026-11-29
+
+1. **Raw order backup - finish L6**
+   Direct backup of the instruction to finish the current rank-1 L6 work. See
+   [[docs/backlog/orders_draft/2026-11-29/raw-order-finish-l6.md]].
+
 ## 2026-11-05
 
 1. **Raw order backup - register state and prioritize Lines**

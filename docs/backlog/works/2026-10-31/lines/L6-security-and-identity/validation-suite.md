@@ -28,14 +28,15 @@ without a test or external report does not pass.
 | L6-V10 | MCP grant revocation is proven | Automated test | Revoked grants cannot read or write; audit record is retained | EV-L6-10 | Backend contract; GDPR Art. 32 |
 | L6-V11 | Android backup policy is decided and applied | Document review + configuration check | Manifest and backup rules match the decision; plaintext data is not backed up unless explicitly accepted | EV-L6-11 | Android backup docs; GDPR Art. 32 |
 
-**Status 2026-11-05:** L6-V1 is accepted by founder direction (independent
-review pending). L6-V2 is partial (passphrase policy, KDF v2 for new
-vaults, and transactional limits; existing-user KDF migration pending). L6-V3 is
-partial (in-app and web erasure; deploy/support fallback pending). L6-V4 is
-partial (recovery verifier/endpoint; recovery UI pending). L6-V5 is applied
-locally with transactional enforcement and two-thread conflict tests; the
-100-parallel load evidence is still pending. L6-V6 has App Check client/backend
-code and tests; console registration and enforcement are pending.
+**Status 2026-11-29:** L6-V1 is accepted by founder direction (independent
+review pending). L6-V2 is partial (passphrase policy, KDF v2 plus existing-user
+migration, and transactional limits; password-change identity rotation pending).
+L6-V3 is partial (in-app and web erasure; deploy/support fallback pending).
+L6-V4 is partial (recovery verifier/endpoint and rotation UI; MCP revocation and
+the destructive lost-password reset pending). L6-V5 is applied locally with
+transactional enforcement and two-thread conflict tests; the 100-parallel load
+evidence is still pending. L6-V6 has App Check client/backend code and tests;
+console registration and enforcement are pending.
 
 ## 3. Test and drill matrix
 

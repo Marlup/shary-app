@@ -234,6 +234,9 @@ flowchart TD
 | `cloud.identity.erase` | `CLEARS` | `credentials/session` | After successful erase; local vault files remain | `AuthenticationService` |
 | `settings.recovery.secret.show` | `READS` | `local.credentials` | Requires an active session; no network call | `SettingsScreen`, `SettingsViewModel` |
 | `settings.recovery.secret.copy` | `WRITES` | `clipboard` | User-initiated; secret copied to the clipboard | `SettingsScreen` |
+| `settings.recovery.secret.rotate` | `GUARDED_BY` | `recovery.secret.rotation` | Active session; current password and existing secret must match | `SettingsScreen`, `SettingsViewModel`, `RotateRecoverySecretUseCase` |
+| `settings.recovery.secret.rotate` | `TRIGGERS` | `cloud.identity.recover` | New verifier registered; public keys unchanged | `V2 /identity/recover` |
+| `signin.vault.migrate` | `MIGRATES` | `local.vault.kdf` | Runs after local credentials decrypt; resumable per entry; preserves request metadata and workflow drafts | `AuthenticationServiceImpl`, `VaultKdfMigratorImpl` |
 | `cloud.identity.recover` | `ROTATES` | `identity` | Recovery secret plus new-key signature; nonce single-use; no vault decryption | `V2 /identity/recover` |
 | `web.delete_account` | `TRIGGERS` | `cloud.identity.erase` | Public page at `/delete-account`; verified-email Auth; explicit DELETE confirmation | `hosting/delete-account` |
 | `summary.fields.send` | `GUARDED_BY` | `device.authentication` | Selection contains sensitive field | `SummaryFieldScreen` |

@@ -365,16 +365,18 @@ augmentation layer, not the root of usability.
 
 - Identity keys remain on the legacy password-derived derivation so existing
   public keys stay stable.
-- New local vaults use a separate v2 vault KDF at PBKDF2 600k; existing vaults
-  keep their recorded v1 derivation until a migration runs.
+- New local vaults use a separate v2 vault KDF at PBKDF2 600k. Existing vaults
+  migrate on the next successful sign-in; the migration is resumable per entry
+  and preserves request delivery metadata and workflow drafts.
 - A 12-character passphrase policy with a common-value block applies to
   sign-up, password change, and vault export.
 - Relay envelopes use HKDF-SHA256 (`shary:envelope:v2`) behind an `SHV2`
   marker; legacy envelopes still decrypt with the direct ECDH key.
 - A 32-byte recovery secret is stored only in the encrypted credentials blob;
   the backend stores a domain-separated SHA-256 verifier. The Settings card can
-  show/copy it, and `/v2/identity/recover` can rotate the identity. The recovery
-  UI for a new device is not yet implemented.
+  show/copy it and rotate it from an unlocked session through
+  `/v2/identity/recover`. The destructive lost-password/new-device reset is not
+  yet implemented.
 - App Check support is present behind an `off`/`monitor`/`enforce` server mode;
   production remains `off` until console setup.
 - Failed Firebase Auth deletion on account erase is queued and retried by the

@@ -1,5 +1,18 @@
 # Works Index
 
+## 2026-11-29
+
+1. **L6 local close-out: KDF migration and recovery-secret rotation**
+   Committed the accumulated Android and backend L6 slices, added a resumable
+   vault KDF v1 → v2 migration that preserves request delivery metadata and
+   workflow drafts, and added a Settings recovery-secret rotation flow backed by
+   the existing `/v2/identity/recover` endpoint. Added migration and rotation
+   tests; Android compile, full JVM tests, and lint pass, and the backend suite
+   remains green. Plan source:
+   [[docs/backlog/works/2026-11-05/current-state-and-line-focus-order.md]] → now
+   queue item 1. See
+   [[docs/backlog/works/2026-11-29/l6-finish-local-gaps.md]].
+
 ## 2026-11-05
 
 1. **Current state registered + local-first Line focus order**

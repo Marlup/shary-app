@@ -33,6 +33,7 @@ class AuthenticationServiceImplSessionTeardownTest {
         }
         val service = AuthenticationServiceImpl(
             crypto = crypto,
+            vaultKdfMigrator = mockk(relaxed = true),
             store = store,
             cloud = cloud,
             cache = cache,
@@ -72,6 +73,7 @@ class AuthenticationServiceImplSessionTeardownTest {
         }
         val service = AuthenticationServiceImpl(
             crypto = crypto,
+            vaultKdfMigrator = mockk(relaxed = true),
             store = store,
             cloud = cloud,
             cache = cache,

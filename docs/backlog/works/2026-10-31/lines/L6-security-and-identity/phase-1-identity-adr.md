@@ -282,18 +282,25 @@ Resolved on 2026-11-05:
 2. The recovery secret is a 32-byte symmetric secret with a domain-separated
    SHA-256 verifier. A recovery keypair remains a post-launch option.
 3. The secret is stored only inside the encrypted credentials blob; Settings can
-   show/copy it. The lost-password/new-device UI and regeneration still need
-   design.
+   show/copy it and rotate it from an unlocked session. The destructive
+   lost-password/new-device reset still needs design.
 4. Erase deletes the Firebase Authentication user; failed deletion is retried.
 5. Android backup/device transfer remains disabled.
+6. Existing-user vaults migrate from KDF v1 to v2 on a successful sign-in. The
+   migration is resumable and preserves request delivery metadata and workflow
+   drafts.
+7. Recovery-secret rotation requires the current password and the existing
+   secret, and re-registers only the verifier through `/v2/identity/recover`.
 
 Remaining:
 
 1. Does email-verified erase need a cooling-off period to prevent malicious
    deletion?
 2. What legal/security records must be retained after erase, and for how long?
-3. Existing-user vault KDF migration from v1 to v2.
-4. Recovery rotation UI and recovery-secret regeneration.
+3. The destructive lost-password/new-device reset UX and local-vault wipe.
+4. Password-change identity rotation and its crash-safe journal. The current
+   local password-change flow does not rotate the cloud identity or update the
+   Firebase password.
 5. Multi-device story before launch.
 
 ## 11. Validation mapping
@@ -301,9 +308,9 @@ Remaining:
 | Criterion | Evidence | Status |
 |---|---|---|
 | L6-V1 Identity ADR | This document; founder accepted; independent review pending | Accepted |
-| L6-V2 Auth hardened | Passphrase policy, KDF v2 for new vaults, transactional limits; identity KDF migration pending | Partial |
+| L6-V2 Auth hardened | Passphrase policy, KDF v2 plus existing-user migration, transactional limits; password-change rotation pending | Partial |
 | L6-V3 Erasure when keys lost | Backend + in-app + web page; deploy and support fallback pending | Partial |
-| L6-V4 Key lifecycle | Recovery verifier/endpoint + nonce; recovery UI and secret regeneration pending | Partial |
+| L6-V4 Key lifecycle | Recovery verifier/endpoint + nonce + rotation UI; MCP revocation and lost-password reset pending | Partial |
 | L6-V5 Rate-limit/dedup atomicity | Transactional rate limit, upload dedup, rotation nonce, and decision finalization; concurrency tests | Applied |
 | L6-V6 App Check | Client/backend code + tests; console registration and enforcement pending | Partial |
 | L6-V7 Least privilege/secrets | Partial | Pending |

@@ -15,11 +15,13 @@ import com.shary.app.core.domain.interfaces.repositories.RequestRepository
 import com.shary.app.core.domain.interfaces.repositories.SettingsRepository
 import com.shary.app.core.domain.interfaces.repositories.TagRepository
 import com.shary.app.core.domain.interfaces.repositories.ThemeRepository
+import com.shary.app.core.domain.interfaces.persistance.CredentialsStore
 import com.shary.app.core.domain.interfaces.repositories.UserRepository
 import com.shary.app.core.domain.interfaces.services.CacheService
 import com.shary.app.core.domain.interfaces.services.ClipboardService
 import com.shary.app.core.domain.interfaces.security.CryptographyManager
 import com.shary.app.core.domain.interfaces.security.FieldCodec
+import com.shary.app.core.domain.interfaces.security.VaultKdfMigrator
 import com.shary.app.core.domain.interfaces.services.CloudService
 import com.shary.app.core.domain.interfaces.services.EmailService
 import com.shary.app.core.domain.interfaces.services.JsonFileService
@@ -42,6 +44,8 @@ import com.shary.app.infrastructure.services.email.EmailAttachmentCleanupCoordin
 import com.shary.app.infrastructure.services.email.EmailAttachmentStore
 import com.shary.app.infrastructure.services.email.EmailServiceImpl
 import com.shary.app.infrastructure.services.file.JsonFileServiceImpl
+import com.shary.app.infrastructure.security.local.LocalVault
+import com.shary.app.infrastructure.security.migration.VaultKdfMigratorImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -71,6 +75,21 @@ object DependenciesContainer {
     fun provideRequestListDataStore(
         @ApplicationContext context: Context
     ): DataStore<RequestList> = context.requestListDataStore
+
+    @Provides @Singleton
+    fun provideVaultKdfMigrator(
+        crypto: CryptographyManager,
+        vault: LocalVault,
+        credentialsStore: CredentialsStore,
+        fieldDataStore: DataStore<FieldList>,
+        requestDataStore: DataStore<RequestList>
+    ): VaultKdfMigrator = VaultKdfMigratorImpl(
+        crypto = crypto,
+        vault = vault,
+        credentialsStore = credentialsStore,
+        fieldDataStore = fieldDataStore,
+        requestDataStore = requestDataStore
+    )
 
     @Provides @Singleton
     fun provideFieldRepository(
