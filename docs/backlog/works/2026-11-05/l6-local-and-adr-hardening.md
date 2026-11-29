@@ -2,6 +2,8 @@
 
 Date: 2026-11-05
 Status: Implemented locally; deployment and console actions pending
+Follow-up: [[docs/backlog/works/2026-11-29/l6-finish-local-gaps.md]] applied the
+existing-user KDF migration and the signed-in recovery-secret rotation UI.
 Owner: Founder (single-owner project)
 Scope: ADR acceptance, passphrase policy, KDF v2, HKDF envelope v2, recovery
 secret, App Check, erasure retry/outbox, public web deletion page, and

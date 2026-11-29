@@ -10,7 +10,9 @@ prioritizing work that can be done now or locally with no third party involved.
 
 - Branch: `feature/vault-export-import`.
 - Last pushed commit: `b0c07d2 feat: add encrypted vault export/import and zero-cost hardening`.
-- Pushed to `origin/feature/vault-export-import` on
+- Local L6 commits after that push: `2916c06` (identity/vault hardening) and
+  `7329066` (KDF migration and recovery-secret rotation); not yet pushed.
+- Branch is `feature/vault-export-import`, targeting
   `github.com/Marlup/shary-app`.
 - Generated `.omo/` and `__pycache__/` remain untracked.
 - Phase 1 workbooks are complete.
@@ -110,8 +112,10 @@ Execute these only when the relevant gate is reached:
 
 ## 8. Validation
 
-- State matches the repository branch, commit, and pushed upstream.
-- Line status matches the Phase 1 workbooks and the 2026-11-02 continuation.
+- State matches the repository branch, local commits, and pushed upstream; the
+  two post-`b0c07d2` commits are local-only as of 2026-11-29.
+- Line status matches the Phase 1 workbooks, the 2026-11-02 continuation, and the
+  2026-11-29 L6 close-out.
 - Focus order follows the no-third-party/local-first rule.
 - No cloud or external action was performed by this registration.
 

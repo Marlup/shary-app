@@ -26,6 +26,8 @@ Finish the locally decidable L6 work listed in the 2026-11-05 checkpoint:
 - Backend `develop`: committed the recovery endpoint, App Check modes, erasure
   retries, transactional rate limits/dedup, Hosting rewrites, deletion page, and
   tests. Unrelated pre-existing MCP and admin changes were left untouched.
+- Backend `.gitignore`: added `.env` / `.env.*` with an `.env.example` exception
+  so local Firebase/MCP environment files cannot be committed accidentally.
 
 ### 2.2 Vault KDF v1 → v2 migration
 
@@ -152,6 +154,8 @@ Validation completed on 2026-11-29:
 - Backend `py -m pytest -q -W error` — 60 passed.
 - Link and table checks over the changed backlog documents — clean.
 - `git diff --check` — clean in both repositories.
+- Read-only tracked-file secret scan for API keys and private keys — clean; the
+  local `.env.shary-21b61` file is now ignored.
 
 Implemented and locally validated. The local L6 code gaps listed in the
 checkpoint are closed except for the product-gated destructive lost-password
