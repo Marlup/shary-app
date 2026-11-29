@@ -17,7 +17,7 @@ Use the `debug` variant for inspection. Do not use release builds for Layout Ins
 
 ## Android Studio Steps
 
-1. Open `C:\Users\marsu\AndroidStudioProjects\sharydemo` in Android Studio.
+1. Open `C:\Users\marsu\workspace-repos\main_work\shary-project\shary-app` in Android Studio.
 2. Select the `app` run configuration.
 3. Select a running emulator, preferably `default-vd-Pixel_9_Pro` if it is available.
 4. Run the app with the debug variant.

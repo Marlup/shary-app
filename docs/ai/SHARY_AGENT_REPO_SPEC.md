@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the repo-specific instructions that an agent needs in `sharydemo`
+Define the repo-specific instructions that an agent needs in `shary-app`
 without copying all general governance from Enhanced-BRAIN.
 
 ## Recommended model
@@ -11,7 +11,7 @@ without copying all general governance from Enhanced-BRAIN.
   - general task-record governance;
   - reusable skills such as `record-task` and `librarian`;
   - case review and broader workspace operating rules.
-- `sharydemo` remains the authority for:
+- `shary-app` remains the authority for:
   - repository-specific policy;
   - Android app and MCP product boundaries;
   - backlog work logs and raw-order backups;
@@ -21,9 +21,9 @@ without copying all general governance from Enhanced-BRAIN.
 ## Task recording model
 
 Do not clone the full Enhanced-BRAIN `request.md` plus `work.md` directory
-scheme into `sharydemo`.
+scheme into `shary-app`.
 
-Use the existing `sharydemo` dual-surface model instead:
+Use the existing `shary-app` dual-surface model instead:
 
 - polished work record:
   - `docs/backlog/works/<YYYY-MM-DD>/<work-file>.md`

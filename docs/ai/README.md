@@ -3,7 +3,7 @@
 ## Purpose
 
 This folder is the repo-specific retrieval surface for AI agents working in
-`sharydemo`. It complements, but does not replace, the broader governance kept
+`shary-app`. It complements, but does not replace, the broader governance kept
 in Enhanced-BRAIN.
 
 ## Retrieval order
@@ -45,7 +45,7 @@ history alone:
 
 - Keep general agent governance, cross-repo task recording, case review,
   and reusable skills in Enhanced-BRAIN.
-- Keep `sharydemo`-specific boundaries, module summaries, script contracts,
+- Keep `shary-app`-specific boundaries, module summaries, script contracts,
   and backlog routing in this repository.
 - When work spans both repositories, maintain both durable record systems.
 
