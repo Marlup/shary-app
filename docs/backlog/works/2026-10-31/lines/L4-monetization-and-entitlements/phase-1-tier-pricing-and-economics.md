@@ -80,6 +80,9 @@ Variable cloud cost is negligible at launch scale. The 2026-08-30 draft
 estimated below EUR 0.001 per user per month through 100k users. Use EUR 0.002
 per user per month as a conservative planning value.
 
+Per-service detail and scenarios from local development through 250k users:
+[[docs/backlog/works/2026-11-29/budget-preview-by-service.md]].
+
 Fixed cash costs for a solo founder:
 
 | Item | Monthly | Notes |

@@ -21,6 +21,16 @@
    and `:app:compileDebugKotlin` from the new location. See
    [[docs/backlog/works/2026-11-29/consolidate-shary-repositories.md]].
 
+3. **Budget preview by service and user scale**
+   Produced a per-service monthly budget model for the current Cloud Run,
+   Firestore, Auth, Hosting, App Check, Scheduler, Logging, Artifact Registry,
+   Secret Manager, and Cloud Build stack, with scenarios from local development
+   through 250,000 users. Cloud cost stays near EUR 0 through public launch,
+   about EUR 39/month at 25,000 users, and about EUR 306/month at 100,000;
+   support, legal, and founder time dominate. Added hard-cap ceilings, breakeven
+   sensitivity, one-time launch costs, and budget-alert gates. See
+   [[docs/backlog/works/2026-11-29/budget-preview-by-service.md]].
+
 ## 2026-11-05
 
 1. **Current state registered + local-first Line focus order**

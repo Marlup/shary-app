@@ -12,6 +12,11 @@
    the existing container and name the Android folder `shary-app`. See
    [[docs/backlog/orders_draft/2026-11-29/raw-order-consolidate-shary-repositories.md]].
 
+3. **Raw order backup - budget preview**
+   Direct backup of the side-action request for a per-service budget model and
+   real user-scale scenarios, reusing the L4 pricing and earlier cost model. See
+   [[docs/backlog/orders_draft/2026-11-29/raw-order-budget-preview.md]].
+
 ## 2026-11-05
 
 1. **Raw order backup - register state and prioritize Lines**
