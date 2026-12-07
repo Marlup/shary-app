@@ -79,7 +79,8 @@ protobuf {
 
 android {
     namespace = "com.shary.app"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.shary.app"
@@ -134,9 +135,6 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -154,39 +152,21 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
 dependencies {
-    // Firebase
-    /**
-    En libs.versions.toml están bien definidas las librerías:
-
-    firebase-auth-ktx = { group = "com.google.firebase", name = "firebase-auth-ktx" }
-    firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx" }
-
-    pero en app/build.gradle.kts existe:
-
-    implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
-
-    Eso no corresponde con las claves del TOML.
-    Gradle interpreta libs.firebase.auth.ktx como un “bundle” pero no existe, por eso queda vacío (:).
-
-    Solución: En app/build.gradle.kts, se deben usar los nombres tal cual están en el TOML:
-
-    implementation(libs.firebase.auth.ktx)       // ❌ incorrecto
-    implementation(libs.firebase.firestore.ktx) // ❌ incorrecto
-
-     */
-
+    // Firebase (versions managed by the BOM)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.google.firebase.messaging)
-    implementation(libs.google.firebase.auth)
-    implementation(libs.google.firebase.firestore)
-    implementation(libs.google.firebase.analytics)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
     implementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.appcheck.playintegrity)
-    // FIX: Changed from implementation(libs.firebase.functions.ktx) to correct camelCase for TOML flat key
-    //implementation(libs.firebaseFunctionsKtx)
-
 
     // Core AndroidX
     implementation(libs.androidx.core.ktx)
