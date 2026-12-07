@@ -21,3 +21,9 @@ agentReworks.md
 docs/backlog/works/latest-user-agent-exchanges.md
 docs/backlog/works/*/last-two-user-agent-exchanges.md
 mcp-testing/real/results/
+
+# Local agent state and Python caches (not part of the product).
+.omo/
+.swarm/
+__pycache__/
+*.pyc
