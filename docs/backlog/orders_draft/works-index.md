@@ -2,7 +2,14 @@
 
 ## 2026-12-07
 
-1. **Raw order backup - Fields UI comparison proposals**
+1. **Raw order backup - dependency updates**
+   Direct backup of the instruction to update all project packages, including
+   the compatibility decisions that hold AGP at 9.2.1, Gradle at 9.4.1, and
+   Kotlin at 2.4.21 while raising compileSdk to 37.1.
+   See
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-update-packages.md]].
+
+2. **Raw order backup - Fields UI comparison proposals**
    Direct backup of the instruction to commit the current branch, create a new
    branch, and build three new versions with screenshots of the Fields, add, and
    detail screens for a GUI/UX comparison against the current frontend. Includes
