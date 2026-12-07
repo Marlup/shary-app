@@ -1,5 +1,15 @@
 # Orders Draft Index
 
+## 2026-12-07
+
+1. **Raw order backup - Fields UI comparison proposals**
+   Direct backup of the instruction to commit the current branch, create a new
+   branch, and build three new versions with screenshots of the Fields, add, and
+   detail screens for a GUI/UX comparison against the current frontend. Includes
+   the in-session decisions on format, baseline, directions, and git handling.
+   See
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-fields-ui-comparison.md]].
+
 ## 2026-11-29
 
 1. **Raw order backup - finish L6**

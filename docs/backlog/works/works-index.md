@@ -1,5 +1,19 @@
 # Works Index
 
+## 2026-12-07
+
+1. **Fields UI proposals 6–8 and baseline comparison**
+   Committed the pending IDE-config cleanup, ignored local agent/Python tool
+   folders, and created `frontend-design-proposals-6-7-8`. Captured the current
+   Fields flow on a real API 35 build (list, empty, add, detail, search,
+   selection) and produced three standalone HTML directions — Ledger, Canvas,
+   and Console — plus a scored comparison index. Canvas is the recommended
+   base (30/35), with monospaced values and explicit selection labels borrowed
+   from the other directions. Plan source:
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-fields-ui-comparison.md]].
+   See
+   [[docs/backlog/works/2026-12-07/fields-ui-comparison-proposals-6-7-8.md]].
+
 ## 2026-11-29
 
 1. **L6 local close-out: KDF migration and recovery-secret rotation**

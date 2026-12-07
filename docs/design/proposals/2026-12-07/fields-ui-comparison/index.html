@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shary Fields — current UI vs proposals 6–8</title>
+<style>
+  :root {
+    --bg: #F2F0EB;
+    --paper: #FFFFFF;
+    --ink: #191A1D;
+    --muted: #6C6963;
+    --faint: #9A968E;
+    --line: #DCD7CD;
+    --ledger: #0F5C4A;
+    --canvas: #B4552D;
+    --console: #0E1116;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1320px; margin: 0 auto; padding: 48px 32px 90px; }
+  .eyebrow {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+  h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.03em; margin: 14px 0 12px; }
+  .lede { max-width: 760px; font-size: 15.5px; line-height: 1.65; color: #504D47; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 42px; }
+  .meta span {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px;
+    border: 1px solid #C9C3B7; border-radius: 999px; padding: 5px 9px; color: #4E4A43;
+  }
+  h2 { font-size: 21px; letter-spacing: -.015em; margin: 0 0 6px; }
+  .section { margin-top: 46px; }
+  .section > p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+
+  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .shot {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px; position: relative; min-width: 0;
+  }
+  .shot .imgwrap {
+    background: #E7E3DB; border-radius: 8px; overflow: hidden;
+    aspect-ratio: 1080 / 2400; display: grid; place-items: center; min-width: 0;
+  }
+  .shot img { width: 100%; max-width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot .missing {
+    display: none; color: var(--faint); text-align: center; padding: 20px;
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; line-height: 1.6;
+  }
+  .shot.miss .imgwrap img { display: none; }
+  .shot.miss .imgwrap .missing { display: block; }
+  .shot figcaption { margin-top: 9px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .shot figcaption b {
+    display: block; font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #38352F; margin-bottom: 3px;
+  }
+
+  .directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .dir {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .dir .thumb { aspect-ratio: 16 / 11; background: #DDD8CE; overflow: hidden; position: relative; display: grid; place-items: center; }
+  .dir .thumb .mini { width: 78%; height: 82%; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .dir .thumb .mini .bar { height: 9px; border-radius: 3px; background: rgba(255,255,255,.72); }
+  .dir .thumb .mini .bar.w60 { width: 60%; }
+  .dir .thumb .mini .bar.w40 { width: 40%; }
+  .dir .thumb .mini .row { display: flex; align-items: center; gap: 6px; }
+  .dir .thumb .mini .row .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.85); }
+  .dir .thumb .mini .row .bar { flex: 1; }
+  .dir .thumb .mini .rule { height: 1px; background: rgba(255,255,255,.25); margin: 2px 0; }
+  .dir .thumb .mini-ledger { background: #F7F6F2; border: 1px solid #D7D2C6; justify-content: flex-start; gap: 0; padding: 0; }
+  .dir .thumb .mini-ledger .lrow { display: grid; grid-template-columns: 3px 1fr 28px; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #E4DFD3; }
+  .dir .thumb .mini-ledger .lrow i { width: 3px; height: 20px; border-radius: 2px; background: #0F5C4A; opacity: .5; }
+  .dir .thumb .mini-ledger .lrow div { display: flex; flex-direction: column; gap: 4px; }
+  .dir .thumb .mini-ledger .lrow b { height: 5px; width: 55%; border-radius: 2px; background: #1B1F22; display: block; }
+  .dir .thumb .mini-ledger .lrow s { height: 4px; width: 80%; border-radius: 2px; background: #BDB8AC; display: block; }
+  .dir .thumb .mini-canvas { background: #FAF7F2; border: 1px solid #E2D9CB; justify-content: flex-start; }
+  .dir .thumb .mini-canvas .cardm { background: #fff; border: 1px solid #E7E0D5; border-radius: 8px; padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 3px 6px -4px rgba(60,45,30,.35); }
+  .dir .thumb .mini-canvas .cardm b { height: 5px; width: 62%; background: #B4552D; opacity: .55; border-radius: 2px; }
+  .dir .thumb .mini-canvas .cardm s { height: 4px; width: 85%; background: #CFC6B7; border-radius: 2px; }
+  .dir .thumb .mini-console { background: #0E1116; border: 1px solid #2A333D; justify-content: flex-start; }
+  .dir .thumb .mini-console .cmd { height: 16px; border-radius: 4px; background: #151A20; border: 1px solid #2C3742; }
+  .dir .thumb .mini-console .crow { background: #151A20; border: 1px solid #262F3A; border-radius: 5px; padding: 6px; display: flex; align-items: center; gap: 6px; }
+  .dir .thumb .mini-console .crow b { height: 4px; width: 42%; background: #C8F24E; opacity: .8; border-radius: 2px; }
+  .dir .thumb .mini-console .crow s { height: 4px; width: 26%; background: #5AD7E8; opacity: .55; border-radius: 2px; margin-left: auto; }
+  .dir .body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .dir .tag {
+    align-self: flex-start; font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+    padding: 4px 7px; border-radius: 4px; color: #fff;
+  }
+  .dir h3 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+  .dir p { margin: 0; font-size: 13px; line-height: 1.55; color: #5A564F; }
+  .dir .open {
+    margin-top: auto; padding-top: 12px; font-size: 12.5px; font-weight: 650;
+    color: var(--ink); text-decoration: none; border-top: 1px solid #ECE7DE;
+  }
+  .dir .open span { font-family: "Cascadia Mono", Consolas, monospace; }
+
+  .matrix { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #EDE9E1; }
+  thead th {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 9.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    background: #FAF8F4;
+  }
+  th:not(:first-child), td:not(:first-child) { text-align: center; width: 120px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tfoot td { font-weight: 700; background: #FAF8F4; border-top: 2px solid var(--line); }
+  .score { display: inline-flex; align-items: center; gap: 7px; }
+  .score .bar { width: 48px; height: 5px; border-radius: 3px; background: #E4DFD5; overflow: hidden; }
+  .score .bar i { display: block; height: 100%; border-radius: 3px; }
+  .winner { color: var(--canvas); }
+
+  .recommend {
+    margin-top: 22px; background: #1E1B16; color: #F4EFE6; border-radius: 14px;
+    padding: 26px 28px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px;
+  }
+  .recommend h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.015em; }
+  .recommend p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.65; color: #D5CFC4; }
+  .recommend ol { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: #E9E3D8; }
+  .recommend .note {
+    border-left: 2px solid #B4552D; padding-left: 14px; font-size: 12.5px; color: #BEB7AB;
+  }
+
+  footer { margin-top: 40px; font-size: 12px; color: var(--faint); line-height: 1.6; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; background: #E8E3DA; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; }
+
+  @media (max-width: 900px) {
+    .page { padding: 28px 16px 60px; }
+    h1 { font-size: 30px; }
+    .shots, .directions { grid-template-columns: minmax(0, 1fr); }
+    .recommend { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="eyebrow">Shary · Fields UI · 2026-12-07</p>
+  <h1>Current Fields versus three new directions</h1>
+  <p class="lede">A visual and interaction comparison for the Fields flow: list, empty state, search, selection, Add field, and Field detail. The baseline is the app as it ships today on this branch. The three proposals use the same dataset and the same six states, so differences come from hierarchy, density, and action design — not from content.</p>
+  <div class="meta">
+    <span>Baseline: API 35 emulator · 1080 × 2400</span>
+    <span>Branch: frontend-design-proposals-6-7-8</span>
+    <span>Fixture: 10 fields · 7 tags in proposals</span>
+    <span>Artifact: HTML, no build step</span>
+  </div>
+
+  <section class="section">
+    <h2>Current frontend (baseline)</h2>
+    <p class="sub">Captured from the debug build after signing in, with the device offline so the local vault stayed stable. The current list uses violet accents, a search pill, sort and filter chips, elevated cards, and a two-button dock.</p>
+    <div class="shots">
+      <figure class="shot" id="b1">
+        <div class="imgwrap"><img src="assets/current/fields-list.png" alt="Current Fields list" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Fields · populated</b>Current card list with tag chips and selection rings.</figcaption>
+      </figure>
+      <figure class="shot" id="b2">
+        <div class="imgwrap"><img src="assets/current/fields-empty.png" alt="Current Fields empty state" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Fields · empty</b>First-run state before any field exists.</figcaption>
+      </figure>
+      <figure class="shot" id="b3">
+        <div class="imgwrap"><img src="assets/current/add-field.png" alt="Current Add field sheet" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Add field</b>Bottom sheet with type, tag, key, value, and alias.</figcaption>
+      </figure>
+      <figure class="shot" id="b4">
+        <div class="imgwrap"><img src="assets/current/field-detail.png" alt="Current Field detail" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Field detail</b>Sheet with value, alias, added date, tag, and field actions.</figcaption>
+      </figure>
+      <figure class="shot" id="b5">
+        <div class="imgwrap"><img src="assets/current/fields-search.png" alt="Current Fields search" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Fields · search</b>Search query and filtered card list.</figcaption>
+      </figure>
+      <figure class="shot" id="b6">
+        <div class="imgwrap"><img src="assets/current/fields-selection.png" alt="Current Fields selection" onerror="this.closest('.shot').classList.add('miss')"><div class="missing">Baseline capture pending</div></div>
+        <figcaption><b>Fields · selection</b>Multi-selection with send and delete actions.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Three directions</h2>
+    <p class="sub">Each proposal is a self-contained page with six phone frames, token notes, trade-offs, and a Compose mapping table.</p>
+    <div class="directions">
+      <article class="dir">
+        <div class="thumb">
+          <div class="mini mini-ledger">
+            <div class="lrow"><i></i><div><b></b><s></s></div><span style="font-size:8px;color:#8A877E">2h</span></div>
+            <div class="lrow"><i style="background:#1A6B52"></i><div><b style="width:38%"></b><s style="width:70%"></s></div><span style="font-size:8px;color:#8A877E">5h</span></div>
+            <div class="lrow"><i style="background:#9A3C1C"></i><div><b style="width:48%"></b><s style="width:88%"></s></div><span style="font-size:8px;color:#8A877E">1d</span></div>
+            <div class="lrow"><i style="background:#7A4E23"></i><div><b style="width:44%"></b><s style="width:76%"></s></div><span style="font-size:8px;color:#8A877E">2d</span></div>
+          </div>
+        </div>
+        <div class="body">
+          <span class="tag" style="background:#0F5C4A">Proposal 6 · density</span>
+          <h3>Ledger</h3>
+          <p>Hairline rules, monospaced values, 64 dp rows, and a 3 px tag rail. Built for 20–40 fields and fast copy/send.</p>
+          <a class="open" href="proposal-6-ledger.html"><span>→</span> Open Ledger</a>
+        </div>
+      </article>
+      <article class="dir">
+        <div class="thumb">
+          <div class="mini mini-canvas">
+            <div class="cardm"><b></b><s></s></div>
+            <div class="cardm"><b style="width:48%"></b><s style="width:72%"></s></div>
+            <div class="cardm"><b style="width:56%"></b><s style="width:90%"></s></div>
+          </div>
+        </div>
+        <div class="body">
+          <span class="tag" style="background:#B4552D">Proposal 7 · brand</span>
+          <h3>Canvas</h3>
+          <p>Soft Spatial evolved: serif names, grouped sections, layered cards, floating dock, and a warm first-run state.</p>
+          <a class="open" href="proposal-7-canvas.html"><span>→</span> Open Canvas</a>
+        </div>
+      </article>
+      <article class="dir">
+        <div class="thumb">
+          <div class="mini mini-console">
+            <div class="cmd"></div>
+            <div class="crow"><b></b><s></s></div>
+            <div class="crow"><b style="width:56%"></b><s style="width:20%"></s></div>
+            <div class="crow"><b style="width:38%"></b><s style="width:30%"></s></div>
+            <div class="crow"><b style="width:50%"></b><s style="width:24%"></s></div>
+          </div>
+        </div>
+        <div class="body">
+          <span class="tag" style="background:#0E1116">Proposal 8 · action</span>
+          <h3>Console</h3>
+          <p>Command bar, explicit included/excluded selection, dark panels, and a three-step add flow with review.</p>
+          <a class="open" href="proposal-8-console.html"><span>→</span> Open Console</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Scoring</h2>
+    <p class="sub">1–5 per criterion. For implementation cost and accessibility risk, 5 is cheapest or lowest risk.</p>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr><th>Criterion</th><th>Ledger 6</th><th>Canvas 7</th><th>Console 8</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Visual hierarchy</td><td>4</td><td>5</td><td>4</td></tr>
+          <tr><td>Scanability at 30 fields</td><td>5</td><td>3</td><td>4</td></tr>
+          <tr><td>Discoverability of actions</td><td>3</td><td>5</td><td>5</td></tr>
+          <tr><td>First-run confidence</td><td>3</td><td>5</td><td>3</td></tr>
+          <tr><td>Brand differentiation</td><td>3</td><td>5</td><td>4</td></tr>
+          <tr><td>Implementation cost</td><td>4</td><td>3</td><td>2</td></tr>
+          <tr><td>Accessibility risk</td><td>3</td><td>4</td><td>3</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Total</td><td>25</td><td class="winner">30</td><td>25</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="recommend">
+      <div>
+        <h3>Recommended base: Canvas (7)</h3>
+        <p>It preserves the product identity already implemented, fixes the flat list, and gives the empty and detail states a reason to exist. It scores highest on hierarchy, discoverability, and first-run confidence without a full rebrand.</p>
+        <p class="note">Borrow Ledger's monospaced values and Console's explicit included/excluded selection labels before implementation.</p>
+      </div>
+      <div>
+        <h3>When to choose otherwise</h3>
+        <ol>
+          <li><b>Ledger</b> if the primary user keeps 30+ fields and values scroll more than they read.</li>
+          <li><b>Console</b> only with a deliberate dark-first brand decision; a dark-only default breaks the current theme model.</li>
+          <li><b>Neither</b> if the next milestone is not Fields; the artifacts stay valid as a design reference.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Baseline screenshots use a five-field local subset of the shared fixture, captured on an API 35 emulator: the full ten-field set was not stable under the emulator's memory limit. The three proposals show the complete fixture. Proposals are design artifacts, not pixel-accurate Compose clones; each page lists the files it would touch and the trade-offs it accepts. See <code>docs/design/PROPOSALS_6_7_8_FIELDS_UI_COMPARISON.md</code> for the decision record.
+  </footer>
+</div>
+</body>
+</html>
