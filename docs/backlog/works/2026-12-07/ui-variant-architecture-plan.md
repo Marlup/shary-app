@@ -231,10 +231,11 @@ Acceptance:
 - Existing JVM and device tests remain green.
 
 Status (2026-12-08): Contacts extraction is complete and green (29 presentation
-tests). Requests extraction is complete and green (34 presentation tests);
-Contacts/Requests variants beyond baseline remain. See
-[[docs/backlog/works/2026-12-08/ui-variant-contacts.md]] and
-[[docs/backlog/works/2026-12-08/ui-variant-requests.md]].
+tests). Requests extraction is complete and green (34 presentation tests).
+Requests now has Ledger/Canvas/Console layouts; Contacts variants are being
+merged. See [[docs/backlog/works/2026-12-08/ui-variant-contacts.md]],
+[[docs/backlog/works/2026-12-08/ui-variant-requests.md]], and
+[[docs/backlog/works/2026-12-08/ui-variant-requests-layouts.md]].
 
 ## Phase 6 — Summary, Settings, Connectors, Auth (4–6 days)
 

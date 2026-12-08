@@ -50,6 +50,15 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 1 — Design system boundary]].
    See [[docs/backlog/works/2026-12-08/ui-variant-design-system.md]].
 
+6. **UI variant architecture — Requests Ledger/Canvas/Console layouts**
+   Added the three Requests renderers behind the existing contract: Ledger paper
+   register, Canvas serif cards, and Console dark command panels, with shared
+   status-tone mapping and variant routing in `RequestsHost`. Preserved both
+   modes, status vocabulary, dock/shelf, cloud inbox, and match actions. Full
+   suite green at 351 tests. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-requests-layouts.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

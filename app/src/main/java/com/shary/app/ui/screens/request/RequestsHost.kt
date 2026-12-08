@@ -52,6 +52,9 @@ import com.shary.app.ui.screens.request.utils.AddRequestDialog
 import com.shary.app.ui.screens.request.utils.RequestDetailDialog
 import com.shary.app.ui.screens.request.utils.RequestInboxReviewDialog
 import com.shary.app.ui.screens.request.variants.baseline.BaselineRequestsScreen
+import com.shary.app.ui.screens.request.variants.canvas.CanvasRequestsScreen
+import com.shary.app.ui.screens.request.variants.console.ConsoleRequestsScreen
+import com.shary.app.ui.screens.request.variants.ledger.LedgerRequestsScreen
 import com.shary.app.ui.screens.utils.FieldMatchingDialog
 import com.shary.app.ui.utils.isOnWifiNetwork
 import com.shary.app.ui.variants.LocalUiVariant
@@ -185,13 +188,25 @@ fun RequestsHost(
     }
 
     when (LocalUiVariant.current) {
-        // Ledger/Canvas/Console layouts land in the variant phase. Until then
-        // they render the reference layout so the debug lab never shows a blank
-        // screen.
-        UiVariant.BASELINE,
-        UiVariant.LEDGER,
-        UiVariant.CANVAS,
-        UiVariant.CONSOLE -> BaselineRequestsScreen(
+        UiVariant.BASELINE -> BaselineRequestsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.LEDGER -> LedgerRequestsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CANVAS -> CanvasRequestsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CONSOLE -> ConsoleRequestsScreen(
             state = state,
             onAction = presenter::onAction,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
