@@ -224,9 +224,10 @@ Acceptance:
 - Existing JVM and device tests remain green.
 
 Status (2026-12-08): Contacts extraction is complete and green (29 presentation
-tests); Contacts variants beyond baseline remain. Requests extraction is in
-progress in an isolated worktree. See
-[[docs/backlog/works/2026-12-08/ui-variant-contacts.md]].
+tests). Requests extraction is complete and green (34 presentation tests);
+Contacts/Requests variants beyond baseline remain. See
+[[docs/backlog/works/2026-12-08/ui-variant-contacts.md]] and
+[[docs/backlog/works/2026-12-08/ui-variant-requests.md]].
 
 ## Phase 6 — Summary, Settings, Connectors, Auth (4–6 days)
 

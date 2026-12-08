@@ -59,8 +59,9 @@ Contract source:
 - `:app:compileDebugKotlin` — **BUILD SUCCESSFUL**.
 - `:app:testDebugUnitTest --tests "com.shary.app.ui.screens.field.*"` —
   **BUILD SUCCESSFUL**.
-- Full suite/assemble and the architecture guardrail run after reconciliation
-  with the parallel Contacts/Requests work.
+- After Contacts/Requests reconciliation: full
+  `:app:assembleDebug :app:testDebugUnitTest` — **BUILD SUCCESSFUL**, 335 tests,
+  0 failures, including the variant architecture guardrail.
 
 ## Result summary
 

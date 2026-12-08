@@ -32,6 +32,15 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
    See [[docs/backlog/works/2026-12-08/ui-variant-contacts.md]].
 
+4. **UI variant architecture — Requests extraction**
+   Extracted Requests behind a neutral contract, presenter, and host while
+   preserving mode-dependent selection (active received request vs outgoing
+   draft), search/workflow reset, the inbox decision-receipt protocol, and the
+   suspend/nullable response-review flow. The current layout is the BASELINE
+   variant; added 34 JVM presenter tests. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-requests.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
