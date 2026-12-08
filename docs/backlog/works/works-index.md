@@ -98,6 +98,22 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
     See [[docs/backlog/works/2026-12-08/ui-variant-contacts-requests-harness.md]].
 
+11. **UI variant architecture — Settings variants**
+    Added a host + pure immutable-state boundary for Settings and Ledger/Canvas/
+    Console layouts. Preserved every preference, dialog, launcher, and the
+    debug variant lab, which is injected as a slot in all variants. Added 18
+    presenter/formatting tests. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-settings.md]].
+
+12. **UI variant architecture — Connectors variants**
+    Added a neutral connector contract, presenter, policy projection, host, and
+    Ledger/Canvas/Console layouts while preserving grant/audit rules, capability
+    behavior, and the MCP dialogs. Added 24 tests and kept the legacy
+    `ConnectorsContent` instrumented-test shim compiling. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-connectors.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
