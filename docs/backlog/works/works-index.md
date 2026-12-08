@@ -2,7 +2,19 @@
 
 ## 2026-12-07
 
-1. **Dependency updates to the latest compatible stable stack**
+1. **Full-app design extension for proposals 6–8**
+   Extended Ledger, Canvas, and Console from the six Fields states to eighteen
+   states each by adding twelve screens: sign in, contacts, contact detail,
+   requests, request detail, add request, share review, send receipt, settings,
+   connectors, matching dialog, and cloud inbox. Extracted each direction's
+   stylesheet into shared assets, added full-app links and coverage to the index,
+   and recorded a phased Compose implementation order. All six pages were
+   rendered and checked with headless Chrome. Plan source:
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-full-app-design-extension.md]].
+   See
+   [[docs/backlog/works/2026-12-07/full-app-design-extension.md]].
+
+2. **Dependency updates to the latest compatible stable stack**
    Upgraded Compose BOM 2026.12, Material 3 1.5, Firebase 35.2, Kotlin 2.4.21,
    AndroidX, Hilt 2.61, OkHttp, Ktor, protobuf, and related libraries, and moved
    compileSdk to 37.1. Consolidated Firebase on the BOM, migrated the removed
@@ -12,7 +24,7 @@
    [[docs/backlog/orders_draft/2026-12-07/raw-order-update-packages.md]]. See
    [[docs/backlog/works/2026-12-07/dependency-updates.md]].
 
-2. **Fields UI proposals 6–8 and baseline comparison**
+3. **Fields UI proposals 6–8 and baseline comparison**
    Committed the pending IDE-config cleanup, ignored local agent/Python tool
    folders, and created `frontend-design-proposals-6-7-8`. Captured the current
    Fields flow on a real API 35 build (list, empty, add, detail, search,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shary Fields — current UI vs proposals 6–8</title>
+<title>Shary app — current UI vs proposals 6–8</title>
 <style>
   :root {
     --bg: #F2F0EB;
@@ -104,7 +104,20 @@
     margin-top: auto; padding-top: 12px; font-size: 12.5px; font-weight: 650;
     color: var(--ink); text-decoration: none; border-top: 1px solid #ECE7DE;
   }
+  .dir .open.secondary { margin-top: 0; padding-top: 4px; border-top: 0; font-weight: 600; color: var(--muted); }
   .dir .open span { font-family: "Cascadia Mono", Consolas, monospace; }
+
+  .coverage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .covcard { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .covcard h3 { margin: 0; font-size: 16px; letter-spacing: -.015em; }
+  .covcard p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .covcard a { margin-top: 6px; font-size: 12px; font-weight: 650; color: var(--ink); text-decoration: none; }
+  .covcard a span { font-family: "Cascadia Mono", Consolas, monospace; }
+  .surfaces { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+  .surfaces span {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; letter-spacing: .02em;
+    border: 1px solid #C9C3B7; border-radius: 999px; padding: 5px 9px; color: #4E4A43;
+  }
 
   .matrix { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -140,6 +153,7 @@
     .page { padding: 28px 16px 60px; }
     h1 { font-size: 30px; }
     .shots, .directions { grid-template-columns: minmax(0, 1fr); }
+    .coverage { grid-template-columns: minmax(0, 1fr); }
     .recommend { grid-template-columns: 1fr; }
   }
 </style>
@@ -147,13 +161,14 @@
 <body>
 <div class="page">
 
-  <p class="eyebrow">Shary · Fields UI · 2026-12-07</p>
-  <h1>Current Fields versus three new directions</h1>
-  <p class="lede">A visual and interaction comparison for the Fields flow: list, empty state, search, selection, Add field, and Field detail. The baseline is the app as it ships today on this branch. The three proposals use the same dataset and the same six states, so differences come from hierarchy, density, and action design — not from content.</p>
+  <p class="eyebrow">Shary · App UI · 2026-12-07</p>
+  <h1>Current app versus three new directions</h1>
+  <p class="lede">A visual and interaction comparison for the whole app. The baseline is the current field workflow captured from the shipping build; the three proposals now cover 18 states each: the six Fields states in a deep dive, plus twelve screens across authentication, contacts, requests, review and delivery, settings, connectors, and the workflow dialogs.</p>
   <div class="meta">
     <span>Baseline: API 35 emulator · 1080 × 2400</span>
-    <span>Branch: frontend-design-proposals-6-7-8</span>
-    <span>Fixture: 10 fields · 7 tags in proposals</span>
+    <span>Branch: feature/full-app-designs</span>
+    <span>Coverage: 18 states per direction</span>
+    <span>Fixture: 10 fields · 5 contacts · 4 requests</span>
     <span>Artifact: HTML, no build step</span>
   </div>
 
@@ -190,7 +205,7 @@
 
   <section class="section">
     <h2>Three directions</h2>
-    <p class="sub">Each proposal is a self-contained page with six phone frames, token notes, trade-offs, and a Compose mapping table.</p>
+    <p class="sub">Each proposal now spans two pages: a six-frame Fields deep dive and a twelve-screen full-app set. Both share the same tokens, components, and fixture.</p>
     <div class="directions">
       <article class="dir">
         <div class="thumb">
@@ -205,7 +220,8 @@
           <span class="tag" style="background:#0F5C4A">Proposal 6 · density</span>
           <h3>Ledger</h3>
           <p>Hairline rules, monospaced values, 64 dp rows, and a 3 px tag rail. Built for 20–40 fields and fast copy/send.</p>
-          <a class="open" href="proposal-6-ledger.html"><span>→</span> Open Ledger</a>
+          <a class="open" href="proposal-6-ledger.html"><span>→</span> Fields deep dive</a>
+          <a class="open secondary" href="proposal-6-ledger-app.html"><span>↗</span> Full app screens</a>
         </div>
       </article>
       <article class="dir">
@@ -220,7 +236,8 @@
           <span class="tag" style="background:#B4552D">Proposal 7 · brand</span>
           <h3>Canvas</h3>
           <p>Soft Spatial evolved: serif names, grouped sections, layered cards, floating dock, and a warm first-run state.</p>
-          <a class="open" href="proposal-7-canvas.html"><span>→</span> Open Canvas</a>
+          <a class="open" href="proposal-7-canvas.html"><span>→</span> Fields deep dive</a>
+          <a class="open secondary" href="proposal-7-canvas-app.html"><span>↗</span> Full app screens</a>
         </div>
       </article>
       <article class="dir">
@@ -237,15 +254,41 @@
           <span class="tag" style="background:#0E1116">Proposal 8 · action</span>
           <h3>Console</h3>
           <p>Command bar, explicit included/excluded selection, dark panels, and a three-step add flow with review.</p>
-          <a class="open" href="proposal-8-console.html"><span>→</span> Open Console</a>
+          <a class="open" href="proposal-8-console.html"><span>→</span> Fields deep dive</a>
+          <a class="open secondary" href="proposal-8-console-app.html"><span>↗</span> Full app screens</a>
         </div>
       </article>
     </div>
   </section>
 
   <section class="section">
-    <h2>Scoring</h2>
-    <p class="sub">1–5 per criterion. For implementation cost and accessibility risk, 5 is cheapest or lowest risk.</p>
+    <h2>Full app coverage</h2>
+    <p class="sub">Each direction now covers the same twelve surfaces beyond Fields, so the comparison is about design language rather than missing scope. The workflow dialogs are included as full frames, not footnotes.</p>
+    <div class="coverage">
+      <article class="covcard">
+        <h3>Ledger 6 · full app</h3>
+        <p>Dense register rows for contacts and requests, receipt-style delivery, grouped settings, and audit-focused connectors.</p>
+        <a href="proposal-6-ledger-app.html"><span>↗</span> Open the 12 screens</a>
+      </article>
+      <article class="covcard">
+        <h3>Canvas 7 · full app</h3>
+        <p>Warm grouped cards for people and requests, a receipt with a seal, panel-based settings, and a calm connector policy.</p>
+        <a href="proposal-7-canvas-app.html"><span>↗</span> Open the 12 screens</a>
+      </article>
+      <article class="covcard">
+        <h3>Console 8 · full app</h3>
+        <p>Command-surface rows, explicit status badges, tabbed contact and request detail, and a console delivery receipt.</p>
+        <a href="proposal-8-console-app.html"><span>↗</span> Open the 12 screens</a>
+      </article>
+    </div>
+    <div class="surfaces">
+      <span>Sign in</span><span>Contacts</span><span>Contact detail</span><span>Requests inbox</span><span>Request detail</span><span>Add request</span><span>Share review</span><span>Send receipt</span><span>Settings</span><span>Connectors</span><span>Matching dialog</span><span>Cloud inbox</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Fields scoring</h2>
+    <p class="sub">Scores apply to the Fields deep dive. The full-app pages extend the same direction, so the ranking carries over unless a surface changes the trade-off. 1–5 per criterion; for implementation cost and accessibility risk, 5 is cheapest or lowest risk.</p>
     <div class="matrix">
       <table>
         <thead>
@@ -269,22 +312,22 @@
     <div class="recommend">
       <div>
         <h3>Recommended base: Canvas (7)</h3>
-        <p>It preserves the product identity already implemented, fixes the flat list, and gives the empty and detail states a reason to exist. It scores highest on hierarchy, discoverability, and first-run confidence without a full rebrand.</p>
-        <p class="note">Borrow Ledger's monospaced values and Console's explicit included/excluded selection labels before implementation.</p>
+        <p>It preserves the product identity already implemented, gives every surface a warm and consistent hierarchy, and extends cleanly from Fields to contacts, requests, review, settings, and connectors without a full rebrand.</p>
+        <p class="note">Borrow Ledger's monospaced values and dense audit tables, plus Console's explicit status and selection labels.</p>
       </div>
       <div>
         <h3>When to choose otherwise</h3>
         <ol>
           <li><b>Ledger</b> if the primary user keeps 30+ fields and values scroll more than they read.</li>
           <li><b>Console</b> only with a deliberate dark-first brand decision; a dark-only default breaks the current theme model.</li>
-          <li><b>Neither</b> if the next milestone is not Fields; the artifacts stay valid as a design reference.</li>
+          <li><b>Neither</b> if the next milestone is not a frontend pass; the artifacts stay valid as a design reference.</li>
         </ol>
       </div>
     </div>
   </section>
 
   <footer>
-    Baseline screenshots use a five-field local subset of the shared fixture, captured on an API 35 emulator: the full ten-field set was not stable under the emulator's memory limit. The three proposals show the complete fixture. Proposals are design artifacts, not pixel-accurate Compose clones; each page lists the files it would touch and the trade-offs it accepts. See <code>docs/design/PROPOSALS_6_7_8_FIELDS_UI_COMPARISON.md</code> for the decision record.
+    Baseline screenshots use a five-field local subset of the shared fixture, captured on an API 35 emulator: the full ten-field set was not stable under the emulator's memory limit. The proposals show the complete fixture. Each direction now has a Fields deep dive and a twelve-screen full-app page; both are design artifacts, not pixel-accurate Compose clones. See <code>docs/design/PROPOSALS_6_7_8_FIELDS_UI_COMPARISON.md</code> for the decision record.
   </footer>
 </div>
 </body>

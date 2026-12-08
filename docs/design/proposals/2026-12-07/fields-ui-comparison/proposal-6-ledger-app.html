@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposal 6 — Ledger · Full app</title>
+<link rel="stylesheet" href="assets/mockup.css">
+<link rel="stylesheet" href="assets/ledger.css">
+<style>
+  /* ---------- shared additions for the wider app ---------- */
+  .p6 .mono { font-family: var(--font-mono); }
+  .p6 .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 20px; padding: 0 7px; border-radius: 4px;
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .p6 .badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .p6 .badge.pending { background: #F6EBD2; color: #8A5A00; }
+  .p6 .badge.waiting { background: #E7EDF8; color: #2C4A7A; }
+  .p6 .badge.done { background: #E4F0EA; color: #0F5C4A; }
+  .p6 .badge.failed { background: #F8E4DF; color: #9A3C1C; }
+  .p6 .badge.neutral { background: #EFEDE7; color: #6E6C64; }
+
+  .p6 .crow {
+    display: grid; grid-template-columns: 34px 1fr auto; gap: 11px; align-items: center;
+    padding: 10px 20px; border-bottom: 1px solid var(--line);
+  }
+  .p6 .monogram {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    background: var(--tag-bg, #EAE7DF); color: var(--tag-fg, #3D3B36);
+  }
+  .p6 .crow .name { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+  .p6 .crow .meta {
+    margin-top: 3px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .p6 .crow .right { text-align: right; }
+  .p6 .crow .count { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .p6 .crow .chev { color: var(--faint); font-size: 13px; margin-top: 2px; }
+
+  .p6 .reqrow {
+    display: grid; grid-template-columns: 3px 1fr auto; gap: 0 12px; align-items: center;
+    padding: 11px 20px 11px 0; border-bottom: 1px solid var(--line);
+  }
+  .p6 .reqrow .rail { align-self: stretch; width: 3px; border-radius: 0 2px 2px 0; background: #B9B4A6; }
+  .p6 .reqrow.pending .rail { background: #B98A2F; }
+  .p6 .reqrow.waiting .rail { background: #2C4A7A; }
+  .p6 .reqrow.done .rail { background: #0F5C4A; }
+  .p6 .reqrow.failed .rail { background: #9A3C1C; }
+  .p6 .reqrow .title { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+  .p6 .reqrow .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .p6 .reqrow .tags { display: flex; gap: 5px; margin-top: 5px; }
+  .p6 .reqrow .age { font-family: var(--font-mono); font-size: 9px; color: var(--faint); }
+
+  .p6 .settings { padding: 4px 20px 0; }
+  .p6 .sgroup { margin-top: 14px; }
+  .p6 .sgroup h2 {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--faint); margin: 0 0 4px;
+  }
+  .p6 .srow {
+    display: flex; align-items: center; gap: 12px; min-height: 46px;
+    border-bottom: 1px solid var(--line);
+  }
+  .p6 .srow .label { flex: 1; font-size: 13.5px; }
+  .p6 .srow .value { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  .p6 .srow .chev { color: var(--faint); }
+  .p6 .srow.danger .label { color: var(--danger); }
+  .p6 .toggle {
+    width: 36px; height: 20px; border-radius: 999px; background: var(--line-strong); position: relative;
+  }
+  .p6 .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  }
+  .p6 .toggle.on { background: var(--accent); }
+  .p6 .toggle.on::after { left: 18px; }
+
+  .p6 .auth {
+    flex: 1; padding: 38px 30px 0; display: flex; flex-direction: column;
+  }
+  .p6 .auth h1 { font-size: 32px; line-height: 1.05; letter-spacing: -.035em; margin: 10px 0 8px; font-weight: 600; }
+  .p6 .auth p { margin: 0 0 26px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .p6 .auth .field { margin-bottom: 16px; }
+  .p6 .auth .btn.primary { width: 100%; height: 46px; background: var(--accent); color: #fff; border-radius: 8px; margin-top: 4px; }
+  .p6 .auth .authlinks {
+    display: flex; justify-content: space-between; margin-top: 16px;
+    font-size: 12px; font-weight: 650; color: var(--accent);
+  }
+  .p6 .auth .note {
+    margin-top: auto; padding: 18px 0 26px; border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--faint);
+  }
+
+  .p6 .composer .body { padding-top: 8px; }
+  .p6 .minirow {
+    display: flex; align-items: center; gap: 10px; min-height: 40px;
+    border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .p6 .minirow .k { font-family: var(--font-mono); font-size: 12px; flex: 1; }
+  .p6 .minirow .x { color: var(--danger); font-family: var(--font-mono); font-size: 10px; }
+  .p6 .addline {
+    display: flex; align-items: center; gap: 8px; min-height: 38px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+  }
+
+  .p6 .matchrow {
+    display: grid; grid-template-columns: 1fr 18px 1fr; gap: 8px; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px;
+  }
+  .p6 .matchrow .from { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+  .p6 .matchrow .to { font-size: 11.5px; color: var(--muted); }
+  .p6 .matchrow .arrow { text-align: center; color: var(--faint); }
+  .p6 .matchrow.matched .to { color: var(--accent); }
+  .p6 .matchrow.missing .to { color: var(--danger); }
+
+  .p6 .receipt { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 30px 30px; }
+  .p6 .receipt .seal {
+    width: 58px; height: 58px; border-radius: 50%; border: 1.5px solid var(--accent);
+    display: grid; place-items: center; font-size: 24px; color: var(--accent); margin-bottom: 18px;
+  }
+  .p6 .receipt h2 { font-size: 26px; letter-spacing: -.03em; margin: 0 0 6px; font-weight: 600; }
+  .p6 .receipt p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .p6 .steps { border-top: 1px solid var(--line); }
+  .p6 .step { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .p6 .step .n { font-family: var(--font-mono); font-size: 9px; color: var(--accent); }
+  .p6 .step .t { font-family: var(--font-mono); font-size: 9px; color: var(--faint); }
+  .p6 .receipt .foot { display: flex; gap: 10px; margin-top: 18px; }
+  .p6 .receipt .foot .btn { flex: 1; border-radius: 8px; height: 42px; }
+  .p6 .receipt .foot .ghost { border: 1px solid var(--line-strong); color: var(--muted); background: #fff; }
+  .p6 .receipt .foot .go { background: var(--accent); color: #fff; }
+
+  .p6 .dialogwrap {
+    position: absolute; inset: 0; background: rgba(19,22,25,.36);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .p6 .dialog {
+    width: 100%; background: #fff; border-radius: 14px; padding: 18px;
+    box-shadow: 0 24px 48px rgba(0,0,0,.24); border: 1px solid var(--line-strong);
+  }
+  .p6 .dialog h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.02em; }
+  .p6 .dialog .sub { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .p6 .dialog .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .p6 .dialog .actions .btn { flex: 1; height: 40px; border-radius: 8px; }
+  .p6 .dialog .actions .ghost { border: 1px solid var(--line-strong); color: var(--muted); background: #fff; }
+  .p6 .dialog .actions .go { background: var(--accent); color: #fff; }
+
+  .p6 .inbox .item {
+    display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .p6 .inbox .item .k { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+  .p6 .inbox .item .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .p6 .inbox .item .actions { margin-left: auto; display: flex; gap: 6px; }
+  .p6 .inbox .item .actions span {
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase;
+    border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 6px;
+  }
+  .p6 .inbox .item .actions .ok { border-color: #B9D8CB; color: var(--accent); }
+  .p6 .inbox .item .actions .no { border-color: #E4C3B6; color: var(--danger); }
+  .p6 .connector {
+    display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--line);
+  }
+  .p6 .connector .glyph {
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-strong);
+    display: grid; place-items: center; font-size: 13px; color: var(--muted);
+  }
+  .p6 .connector .name { font-size: 13.5px; font-weight: 650; }
+  .p6 .connector .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .p6 .audit { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 5px 0; font-size: 11.5px; }
+  .p6 .audit time { font-family: var(--font-mono); font-size: 9px; color: var(--faint); padding-top: 2px; }
+  .p6 .bigmsg { padding: 18px 20px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .p6 .bigmsg b { color: var(--ink); }
+</style>
+</head>
+<body class="p6">
+
+<div class="page">
+  <header class="doc-head">
+    <p class="doc-kicker">Shary · Full app · Proposal 6 of 3</p>
+    <h1>Ledger — the rest of the app</h1>
+    <p>Twelve screens beyond the Fields deep dive: authentication, contacts, requests, review and delivery, settings, connectors, and the two dialogs that carry most of the workflow. The register language stays constant: hairlines, monospaced facts, a single green accent, no decorative elevation.</p>
+    <div class="meta">
+      <span>Direction: density + facts</span>
+      <span>Fields deep dive: <a href="proposal-6-ledger.html">proposal-6-ledger.html</a></span>
+      <span>Screens: 12</span>
+      <span>Accent: deep green</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 01 Sign in -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="auth">
+            <div class="kicker">Shary / Private workspace</div>
+            <h1>Unlock your vault</h1>
+            <p>Your fields stay encrypted on this device. Sign in to continue where you left off.</p>
+            <div class="field"><label>Email</label><div class="input filled">demo@shary.local</div></div>
+            <div class="field"><label>Passphrase</label><div class="input filled">•••••••••••••••••</div></div>
+            <div class="btn primary">Sign in</div>
+            <div class="authlinks"><span>Create account</span><span>Recover access</span></div>
+            <div class="note">LOCAL AUTHENTICATION · NO NETWORK REQUIRED TO UNLOCK</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>01 · Sign in</b>Same ruled form as the add-field sheet: labels above inputs, one green action, and a plain statement of what happens locally.</figcaption>
+    </figure>
+
+    <!-- 02 Contacts -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <header class="topbar">
+            <div><div class="kicker">Shary / Vault</div><h1>Contacts</h1><div class="count">5 recipients · 3 tags</div></div>
+            <div class="top-actions"><div class="iconbtn">ⓘ</div><div class="iconbtn solid">⋯</div></div>
+          </header>
+          <div class="searchrow"><span class="mag">⌕</span><input placeholder="Search contacts" readonly><span class="sortbtn">SORT · NAME</span></div>
+          <div class="filters"><span class="fchip on">All <span class="n">5</span></span><span class="fchip">Family <span class="n">1</span></span><span class="fchip">Work <span class="n">2</span></span><span class="fchip tagf">Health</span></div>
+          <div class="scroll">
+            <div class="sectionline"><span>All contacts</span><span>Name ↑</span></div>
+            <div class="crow tag-Family"><span class="monogram">MS</span><div><div class="name">Mara Solís</div><div class="meta">Family · 3 fields shared</div></div><div class="right"><div class="count">2h</div><div class="chev">›</div></div></div>
+            <div class="crow tag-Work"><span class="monogram">IV</span><div><div class="name">Iker Vidal</div><div class="meta">Work · 1 field shared</div></div><div class="right"><div class="count">1d</div><div class="chev">›</div></div></div>
+            <div class="crow tag-Health"><span class="monogram">DR</span><div><div class="name">Dr. Riera</div><div class="meta">Health · no fields shared</div></div><div class="right"><div class="count">3d</div><div class="chev">›</div></div></div>
+            <div class="crow tag-Home"><span class="monogram">LF</span><div><div class="name">Lucía Ferrer</div><div class="meta">Home · 2 fields shared</div></div><div class="right"><div class="count">1w</div><div class="chev">›</div></div></div>
+            <div class="crow tag-Work"><span class="monogram">NS</span><div><div class="name">Northwind Studio</div><div class="meta">Work · 1 field shared</div></div><div class="right"><div class="count">2w</div><div class="chev">›</div></div></div>
+          </div>
+          <div class="dock"><div class="add"><span class="plus">+</span>Add contact</div><span class="dockbtn">Select</span><span class="dockbtn"><span class="cloud"></span>Cloud</span></div>
+          <nav class="bottomnav"><span class="navitem"><span class="glyph">▤</span>Fields</span><span class="navitem active"><span class="glyph">◉</span>Contacts</span><span class="navitem"><span class="glyph">▦</span>Requests</span><span class="navitem"><span class="glyph">⋯</span>More</span></nav>
+        </div>
+      </div>
+      <figcaption><b>02 · Contacts</b>Contacts use the same row geometry as fields: monogram, name, a mono meta line, and recency. Sharing volume appears as a count, not as another chip.</figcaption>
+    </figure>
+
+    <!-- 03 Contact detail -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head">
+            <div class="topline"><span class="back">←</span><div class="acts"><span>Edit</span><span class="danger">Delete</span></div></div>
+            <h2>Mara Solís</h2>
+            <div class="sub"><span class="chip tag tag-Family"><span class="dot"></span>Family</span><span class="type">Contact · added 12 Nov 2026</span></div>
+          </div>
+          <div class="scroll">
+            <dl class="metatable">
+              <div class="metarow"><dt>Email</dt><dd class="mono">mara.solis@northwind.studio</dd></div>
+              <div class="metarow"><dt>Phone</dt><dd class="mono">+34 611 224 889</dd></div>
+              <div class="metarow"><dt>Last share</dt><dd>2h ago · Cloud</dd></div>
+            </dl>
+            <div class="block" style="padding-top:14px">
+              <h3>Shared with Mara · 3</h3>
+              <div class="hist"><time>2h ago</time><span>passport_number · X1234567</span></div>
+              <div class="hist"><time>2h ago</time><span>iban · ES91 2100 … 1332</span></div>
+              <div class="hist"><time>3d ago</time><span>date_of_birth · 18 Apr 1991</span></div>
+            </div>
+            <div class="block" style="border-top:1px solid var(--line);padding-top:13px">
+              <h3>Open requests · 1</h3>
+              <div class="hist"><time>PENDING</time><span>Visa application · 3 fields requested</span></div>
+            </div>
+          </div>
+          <div class="detail-foot"><span class="ghost">Request fields</span><span class="primary">Share fields →</span></div>
+        </div>
+      </div>
+      <figcaption><b>03 · Contact detail</b>A contact is a record, not a profile page. Channels, sharing history, and the open request sit in the same definition-table rhythm as a field.</figcaption>
+    </figure>
+
+    <!-- 04 Requests -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <header class="topbar"><div><div class="kicker">Shary / Exchange</div><h1>Requests</h1><div class="count">2 received · 2 sent</div></div><div class="top-actions"><div class="iconbtn">ⓘ</div><div class="iconbtn solid">⋯</div></div></header>
+          <div class="filters" style="border-bottom:1px solid var(--line)"><span class="fchip on">Received <span class="n">2</span></span><span class="fchip">Sent <span class="n">2</span></span><span class="fchip">Completed</span></div>
+          <div class="scroll">
+            <div class="sectionline"><span>Needs your reply</span><span>Newest first</span></div>
+            <div class="reqrow pending"><span class="rail"></span><div><div class="title">Visa application</div><div class="meta">From Mara Solís · 3 fields</div><div class="tags"><span class="badge pending"><span class="dot"></span>Pending</span><span class="badge neutral">2 matched</span></div></div><span class="age">2h</span></div>
+            <div class="reqrow done"><span class="rail"></span><div><div class="title">Clinic registration</div><div class="meta">From Dr. Riera · 2 fields</div><div class="tags"><span class="badge done"><span class="dot"></span>Completed</span></div></div><span class="age">3d</span></div>
+            <div class="sectionline" style="margin-top:14px"><span>Sent</span><span>4 total</span></div>
+            <div class="reqrow waiting"><span class="rail"></span><div><div class="title">Rental agency verification</div><div class="meta">To Lucía Ferrer · 2 fields</div><div class="tags"><span class="badge waiting"><span class="dot"></span>Waiting</span></div></div><span class="age">1d</span></div>
+            <div class="reqrow failed"><span class="rail"></span><div><div class="title">Payroll update</div><div class="meta">To Northwind Studio · 1 field</div><div class="tags"><span class="badge failed"><span class="dot"></span>Needs attention</span></div></div><span class="age">5d</span></div>
+          </div>
+          <div class="dock"><div class="add"><span class="plus">+</span>New request</div><span class="dockbtn">Filter</span><span class="dockbtn"><span class="cloud"></span>Cloud</span></div>
+          <nav class="bottomnav"><span class="navitem"><span class="glyph">▤</span>Fields</span><span class="navitem"><span class="glyph">◉</span>Contacts</span><span class="navitem active"><span class="glyph">▦</span>Requests</span><span class="navitem"><span class="glyph">⋯</span>More</span></nav>
+        </div>
+      </div>
+      <figcaption><b>04 · Requests</b>Status is carried by the rail, a word, and a count of matched fields. Received and sent are modes, not tabs buried behind a menu.</figcaption>
+    </figure>
+
+    <!-- 05 Request detail -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head">
+            <div class="topline"><span class="back">←</span><div class="acts"><span>Decline</span></div></div>
+            <h2>Visa application</h2>
+            <div class="sub"><span class="chip tag tag-Family"><span class="dot"></span>Mara Solís</span><span class="type">Received 2h ago · due 30 Jun</span></div>
+          </div>
+          <div class="scroll">
+            <div class="block">
+              <h3>Requested fields · 3</h3>
+              <div class="matchrow matched"><span class="from">passport_number</span><span class="arrow">→</span><span class="to">X1234567</span></div>
+              <div class="matchrow matched"><span class="from">iban</span><span class="arrow">→</span><span class="to">ES91 2100 … 1332</span></div>
+              <div class="matchrow missing"><span class="from">date_of_birth</span><span class="arrow">→</span><span class="to">No stored field</span></div>
+            </div>
+            <div class="block" style="padding-top:12px">
+              <h3>Message</h3>
+              <div style="font-size:12.5px;line-height:1.6;color:#3D3B36">“For the visa appointment on 30 June. The embassy asks for the passport number, the bank account, and the date of birth.”</div>
+            </div>
+            <div class="block" style="padding-top:12px;border-top:1px solid var(--line)">
+              <h3>Privacy</h3>
+              <div class="bigmsg" style="padding:6px 0 0">Mara receives only the fields you approve. Nothing else in the vault becomes visible.</div>
+            </div>
+          </div>
+          <div class="detail-foot"><span class="ghost">Decline</span><span class="primary">Match fields →</span></div>
+        </div>
+      </div>
+      <figcaption><b>05 · Request detail</b>Matching is shown as rows of requested → stored value, with a truthful “No stored field” state. The footer advances only after matching.</figcaption>
+    </figure>
+
+    <!-- 06 Composer -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="scrim"></div>
+          <div class="sheet composer" style="height:86%">
+            <div class="handle"></div>
+            <div class="sheet-head"><div class="row1"><h2>New request</h2><span style="font-family:var(--font-mono);font-size:9px;color:var(--faint)">DRAFT</span></div><div class="cat">Recipient · Mara Solís</div></div>
+            <div class="body">
+              <div class="field"><label>Fields to request · 2</label>
+                <div class="minirow"><span class="k">passport_number</span><span class="x">REMOVE</span></div>
+                <div class="minirow"><span class="k">date_of_birth</span><span class="x">REMOVE</span></div>
+                <div class="addline">+ Add another field</div>
+              </div>
+              <div class="field"><label>Message · optional</label><div class="input" style="height:64px;align-items:flex-start;padding-top:10px">For the visa appointment on 30 June.</div></div>
+              <div class="field"><label>Delivery</label><div class="chip tag tag-Identity" style="height:28px"><span class="dot"></span>In-app request</div></div>
+              <div class="note">Mara is asked only for these fields. The request expires in 30 days.</div>
+            </div>
+            <div class="foot"><span class="btn ghost">Save draft</span><span class="btn go">Send request</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>06 · Add request</b>The composer is a form with a visible field list and a draft label. Removing an item is explicit text, not a mystery icon.</figcaption>
+    </figure>
+
+    <!-- 07 Share review -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head">
+            <div class="topline"><span class="back">←</span><div class="acts"><span>Edit</span></div></div>
+            <h2>Review &amp; send</h2>
+            <div class="sub"><span class="type">2 fields · 1 recipient · Cloud</span></div>
+          </div>
+          <div class="scroll">
+            <div class="metatable" style="padding-top:6px">
+              <div class="metarow"><dt>Recipient</dt><dd>Mara Solís · Family</dd></div>
+              <div class="metarow"><dt>Channel</dt><dd>Cloud delivery</dd></div>
+              <div class="metarow"><dt>Fields</dt><dd class="mono">passport_number · iban</dd></div>
+            </div>
+            <div class="block" style="padding-top:12px">
+              <h3>What Mara receives</h3>
+              <div class="hist"><time>01</time><span>passport_number · X1234567</span></div>
+              <div class="hist"><time>02</time><span>iban · ES91 2100 0418 4502 0005 1332</span></div>
+            </div>
+            <div class="block" style="padding-top:12px;border-top:1px solid var(--line)">
+              <h3>Disclosure</h3>
+              <div class="bigmsg" style="padding:6px 0 0">Only these two fields are delivered. Cloud delivery keeps the payload encrypted at rest; email delivery does not encrypt the message.</div>
+            </div>
+          </div>
+          <div class="detail-foot"><span class="ghost">Back</span><span class="primary">Send 2 fields →</span></div>
+        </div>
+      </div>
+      <figcaption><b>07 · Share review</b>The review is a receipt before the fact: recipient, channel, the exact two fields, and a disclosure that distinguishes cloud from email honestly.</figcaption>
+    </figure>
+
+    <!-- 08 Send result -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="receipt">
+            <div class="seal">✓</div>
+            <h2>Sent to Mara Solís</h2>
+            <p>2 fields delivered by Cloud at 21:14. Mara can open them from her inbox.</p>
+            <div class="steps">
+              <div class="step"><span class="n">01</span><span>Payload encrypted</span><span class="t">21:14:02</span></div>
+              <div class="step"><span class="n">02</span><span>Uploaded to delivery service</span><span class="t">21:14:03</span></div>
+              <div class="step"><span class="n">03</span><span>Delivered to recipient inbox</span><span class="t">21:14:04</span></div>
+            </div>
+            <div class="foot"><span class="btn ghost">View receipt</span><span class="btn go">Done</span></div>
+          </div>
+          <nav class="bottomnav"><span class="navitem"><span class="glyph">▤</span>Fields</span><span class="navitem"><span class="glyph">◉</span>Contacts</span><span class="navitem active"><span class="glyph">▦</span>Requests</span><span class="navitem"><span class="glyph">⋯</span>More</span></nav>
+        </div>
+      </div>
+      <figcaption><b>08 · Send result</b>A receipt with timestamps for each real step. “Delivered” is not claimed before the service confirms it.</figcaption>
+    </figure>
+
+    <!-- 09 Settings -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head" style="padding-bottom:10px"><div class="topline"><span class="back">←</span><div class="acts"><span>Done</span></div></div><h2>Settings</h2><div class="sub"><span class="type">demo@shary.local · local vault</span></div></div>
+          <div class="scroll">
+            <div class="settings">
+              <div class="sgroup"><h2>Account</h2><div class="srow"><span class="label">Email</span><span class="value">demo@shary.local</span></div><div class="srow"><span class="label">Session timeout</span><span class="value">10 MIN</span><span class="chev">›</span></div></div>
+              <div class="sgroup"><h2>Security</h2><div class="srow"><span class="label">Change passphrase</span><span class="chev">›</span></div><div class="srow"><span class="label">Recovery secret</span><span class="value">SET</span><span class="chev">›</span></div></div>
+              <div class="sgroup"><h2>Appearance</h2><div class="srow"><span class="label">Theme</span><span class="value">LEDGER</span><span class="chev">›</span></div><div class="srow"><span class="label">Compact lists</span><span class="toggle on"></span></div></div>
+              <div class="sgroup"><h2>Data</h2><div class="srow"><span class="label">Export encrypted vault</span><span class="chev">›</span></div><div class="srow"><span class="label">Import vault</span><span class="chev">›</span></div></div>
+              <div class="sgroup"><h2>Connectors</h2><div class="srow"><span class="label">MCP access</span><span class="value">1 PAIRED</span><span class="chev">›</span></div></div>
+              <div class="sgroup"><h2>Danger zone</h2><div class="srow danger"><span class="label">Delete cloud account</span><span class="chev">›</span></div></div>
+            </div>
+          </div>
+          <nav class="bottomnav"><span class="navitem"><span class="glyph">▤</span>Fields</span><span class="navitem"><span class="glyph">◉</span>Contacts</span><span class="navitem"><span class="glyph">▦</span>Requests</span><span class="navitem active"><span class="glyph">⋯</span>More</span></nav>
+        </div>
+      </div>
+      <figcaption><b>09 · Settings</b>Sections read like an index. Destructive work lives last and alone under “Danger zone”; the current theme is a value, not a gallery.</figcaption>
+    </figure>
+
+    <!-- 10 Connectors -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head" style="padding-bottom:10px"><div class="topline"><span class="back">←</span><div class="acts"><span>Pair</span></div></div><h2>Connect</h2><div class="sub"><span class="type">1 paired · 1 expired · local auth required</span></div></div>
+          <div class="scroll" style="padding:0 20px">
+            <div class="sectionline" style="padding-left:0;padding-right:0"><span>Connectors</span><span>MCP</span></div>
+            <div class="connector"><span class="glyph">▣</span><div><div class="name">Shary Desktop</div><div class="meta">Last seen 2h ago · read-only</div></div><span class="badge done"><span class="dot"></span>Paired</span></div>
+            <div class="connector"><span class="glyph">◇</span><div><div class="name">Claude MCP</div><div class="meta">Authorization expired 3d ago</div></div><span class="badge failed"><span class="dot"></span>Expired</span></div>
+            <div class="block" style="padding-left:0;padding-right:0;padding-top:14px"><h3>Policy</h3>
+              <div class="minirow"><span class="k">Sensitive fields</span><span class="value mono" style="color:var(--accent)">BLOCKED</span></div>
+              <div class="minirow"><span class="k">Write access</span><span class="value mono">OFF</span></div>
+              <div class="minirow"><span class="k">Local authentication</span><span class="value mono" style="color:var(--accent)">REQUIRED</span></div>
+            </div>
+            <div class="block" style="padding-left:0;padding-right:0;padding-top:12px"><h3>Audit</h3>
+              <div class="audit"><time>21:04</time><span>Claude MCP read request blocked · sensitive field</span></div>
+              <div class="audit"><time>18:22</time><span>Shary Desktop read passport_number</span></div>
+              <div class="audit"><time>2d</time><span>Claude MCP authorization expired</span></div>
+            </div>
+          </div>
+          <div class="detail-foot"><span class="ghost">Revoke all</span><span class="primary">Pair connector →</span></div>
+        </div>
+      </div>
+      <figcaption><b>10 · Connectors</b>A connector is a security relationship: status, permissions, and an audit trail. The policy rows state the actual model, not a badge that says “secure”.</figcaption>
+    </figure>
+
+    <!-- 11 Matching dialog -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <div class="detail-head" style="padding-bottom:10px"><div class="topline"><span class="back">←</span></div><h2>Visa application</h2><div class="sub"><span class="type">Received 2h ago</span></div></div>
+          <div class="scroll"><div class="block"><h3>Requested fields · 3</h3><div class="matchrow matched"><span class="from">passport_number</span><span class="arrow">→</span><span class="to">X1234567</span></div><div class="matchrow matched"><span class="from">iban</span><span class="arrow">→</span><span class="to">ES91 … 1332</span></div><div class="matchrow missing"><span class="from">date_of_birth</span><span class="arrow">→</span><span class="to">No stored field</span></div></div></div>
+          <div class="dialogwrap">
+            <div class="dialog">
+              <h2>Match fields</h2>
+              <div class="sub">2 of 3 matched · review before sending</div>
+              <div class="matchrow matched"><span class="from">passport_number</span><span class="arrow">→</span><span class="to">passport_number</span></div>
+              <div class="matchrow matched"><span class="from">iban</span><span class="arrow">→</span><span class="to">iban</span></div>
+              <div class="matchrow missing"><span class="from">date_of_birth</span><span class="arrow">→</span><span class="to">Choose…</span></div>
+              <div class="actions"><span class="btn ghost">Cancel</span><span class="btn go">Apply 2 matches</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>11 · Matching dialog</b>The dialog works on the same requested → stored rows as the detail screen, so the user never has to translate between two layouts.</figcaption>
+    </figure>
+
+    <!-- 12 Cloud inbox -->
+    <figure class="frame">
+      <div class="device">
+        <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
+        <div class="app">
+          <header class="topbar"><div><div class="kicker">Shary / Vault</div><h1>Fields</h1><div class="count">10 records · 7 tags</div></div><div class="top-actions"><div class="iconbtn solid">⋯</div></div></header>
+          <div class="searchrow"><span class="mag">⌕</span><input placeholder="Search fields" readonly><span class="sortbtn">SORT · RECENT</span></div>
+          <div class="scroll"><div class="sectionline"><span>All fields</span></div><div class="row tag-Identity"><span class="rail"></span><div class="main"><div class="keyline"><span class="key">passport_number</span></div><div class="val">X1234567</div><div class="meta"><span class="tdot"></span><span>Identity</span></div></div><span class="age">2h</span></div><div class="row tag-Finance"><span class="rail"></span><div class="main"><div class="keyline"><span class="key">iban</span></div><div class="val">ES91 2100 0418 4502 0005 1332</div></div><span class="age">5h</span></div></div>
+          <div class="scrim"></div>
+          <div class="sheet inbox" style="height:52%">
+            <div class="handle"></div>
+            <div class="sheet-head"><div class="row1"><h2>Cloud inbox</h2><span style="font-family:var(--font-mono);font-size:9px;color:var(--accent)">2 NEW</span></div><div class="cat">Incoming fields · Mara Solís</div></div>
+            <div class="body">
+              <div class="item"><div><div class="k">driving_licence</div><div class="meta">from Mara · 4 min ago · Text</div></div><div class="actions"><span class="ok">Accept</span><span class="no">Decline</span></div></div>
+              <div class="item"><div><div class="k">work_email</div><div class="meta">from Mara · 4 min ago · Email</div></div><div class="actions"><span class="ok">Accept</span><span class="no">Decline</span></div></div>
+              <div class="note">Accepted fields are decrypted on this device and stored locally. Declined items are removed from the inbox.</div>
+            </div>
+            <div class="foot"><span class="btn ghost">Decline all</span><span class="btn go">Accept all</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>12 · Cloud inbox</b>Incoming fields are reviewed one by one with accept/decline on the row, plus a bulk action. The sheet explains where accepted data lands.</figcaption>
+    </figure>
+
+  </div>
+
+  <section class="notes">
+    <h2>Coverage and implementation notes</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Screen coverage</h3>
+        <ul>
+          <li>Authentication: sign in, create account, recovery access.</li>
+          <li>Contacts: list, detail, add/edit, tag management.</li>
+          <li>Requests: received/sent, detail, matching, composer, inbox review.</li>
+          <li>Sharing: field review, Cloud/Email choice, delivery receipt.</li>
+          <li>Settings: account, security, appearance, vault import/export, connectors, deletion.</li>
+          <li>Connectors: pairing status, permission policy, audit trail.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Component contracts</h3>
+        <ul>
+          <li><code>LedgerRow</code> variants: field, contact, request, setting.</li>
+          <li><code>StatusBadge</code>: pending, waiting, completed, failed — always with text.</li>
+          <li><code>MatchRow</code>: requested → stored, with missing state.</li>
+          <li><code>Receipt</code>: step list with real timestamps.</li>
+          <li><code>PolicyRow</code>: label + factual value, no vague security badges.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Compose mapping</h3>
+        <ul>
+          <li><code>UserScreen.kt</code>, <code>UserCard.kt</code>, contact dialogs.</li>
+          <li><code>RequestScreen.kt</code>, request detail and add-request dialogs.</li>
+          <li><code>SummaryFieldScreen.kt</code>, <code>SummaryRequestScreen.kt</code>.</li>
+          <li><code>SettingsScreen.kt</code>, <code>ConnectorsContent</code>.</li>
+          <li><code>FieldMatchingDialog.kt</code>, <code>CloudInboxReviewDialog.kt</code>.</li>
+          <li>Login/signup screens and the shared theme tokens.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Risks</h3>
+        <ul>
+          <li>The dense register works only with strict value truncation and 48 dp row targets.</li>
+          <li>Request status colours need an icon or word for accessibility.</li>
+          <li>Delivery timestamps must come from the real transport, not be simulated in UI.</li>
+          <li>Connector audit must never expose raw field values.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>

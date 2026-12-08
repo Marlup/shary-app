@@ -1,32 +1,35 @@
-# Fields UI proposals 6–8 — comparison record
+# Fields UI proposals 6–8 — full comparison record
 
 - Date: 2026-12-07
-- Branch: `frontend-design-proposals-6-7-8`
-- Scope: Fields list, empty state, search, selection, Add field sheet, Field detail
+- Branch: `feature/full-app-designs` (from `frontend-design-proposals-6-7-8`)
+- Scope: 18 states per direction — six Fields states plus twelve full-app screens
 - Artifact: `docs/design/proposals/2026-12-07/fields-ui-comparison/`
 
 ## Purpose
 
-This record captures three alternative visual directions for the Fields flow and
-the evidence used to compare them against the current frontend. It is a design
-decision aid, not an implementation specification. Production UI code is not
-changed by this work.
+This record captures three alternative visual directions for the whole Shary
+app: Fields, authentication, contacts, requests, review and delivery, settings,
+connectors, and the workflow dialogs. It is a design decision aid, not an
+implementation specification. Production UI code is not changed by this work.
 
-The comparison answers one question: which direction should own the next Fields
-redesign, judged on visualisation, GUI clarity, UX, and the experience of the
-current user.
+The comparison answers one question: which direction should own the next
+frontend redesign, judged on visualisation, GUI clarity, UX, and the experience
+of the current user.
 
 ## How to view
 
 Open any file directly in a browser; no build step or server is required.
 
-- `index.html` — baseline screenshots, side-by-side previews, scoring matrix
-- `proposal-6-ledger.html` — density-first register
-- `proposal-7-canvas.html` — Soft Spatial evolution
-- `proposal-8-console.html` — action-first command surface
+- `index.html` — baseline screenshots, direction previews, coverage, scoring
+- `proposal-6-ledger.html` — Fields deep dive (six states)
+- `proposal-6-ledger-app.html` — full app (twelve screens)
+- `proposal-7-canvas.html` / `proposal-7-canvas-app.html`
+- `proposal-8-console.html` / `proposal-8-console-app.html`
 
-Shared scaffold and phone frame live in `assets/mockup.css`. Baseline images of
-the current app live in `assets/current/`.
+Shared scaffold and phone frame live in `assets/mockup.css`. Each direction has
+its own extracted stylesheet (`ledger.css`, `canvas.css`, `console.css`) shared
+by its two pages. Baseline images of the current app live in
+`assets/current/`.
 
 ## Shared fixture
 
@@ -49,6 +52,23 @@ apples-to-apples:
 The detail mockups use `passport_number` with two tasks and three history
 entries. Search uses the query `home` and selection uses `passport_number` plus
 `iban`.
+
+The full-app pages add a shared people and request fixture:
+
+| Contact | Tag | Channel | Shared fields |
+|---|---|---|---|
+| Mara Solís | Family | mara.solis@northwind.studio · +34 611 224 889 | 3 |
+| Iker Vidal | Work | iker@northwind.studio · +34 622 908 113 | 1 |
+| Dr. Riera | Health | clinic@riera.es · +34 933 110 220 | 0 |
+| Lucía Ferrer | Home | lucia.ferrer@mail.es · +34 655 901 774 | 2 |
+| Northwind Studio | Work | billing@northwind.studio | 1 |
+
+| Request | Counterpart | Direction | Status | Fields |
+|---|---|---|---|---|
+| Visa application | Mara Solís | Received | Pending | 3 requested · 2 matched |
+| Clinic registration | Dr. Riera | Received | Completed | 2 |
+| Rental agency verification | Lucía Ferrer | Sent | Waiting | 2 |
+| Payroll update | Northwind Studio | Sent | Needs attention | 1 |
 
 ## Directions
 
@@ -99,17 +119,72 @@ or lowest risk.
 
 ## Recommendation
 
-Adopt **Canvas (7)** as the base direction for the next Fields redesign, then
-borrow two specific mechanics from the other proposals:
+Adopt **Canvas (7)** as the base direction for the whole frontend, then borrow
+specific mechanics from the other proposals:
 
 1. From Ledger: monospaced values inside cards for IBANs, document numbers, and
-   licence codes.
-2. From Console: explicit included/excluded labels in multi-selection, and the
-   MCP access state shown as a fact rather than a toggle alone.
+   licence codes; dense definition tables for settings and audit history.
+2. From Console: explicit status badges and included/excluded selection labels;
+   the MCP policy shown as factual rows rather than a security badge.
+3. From both: receipt-style delivery confirmation with real transport steps.
 
 If the product priority is density over warmth, Ledger becomes the better base.
 Console should only be adopted together with an intentional dark-first brand
 decision, because a dark-only design would break the current light default.
+
+## Full app coverage
+
+Every direction covers the same twelve screens beyond the Fields deep dive:
+
+| Surface | Ledger 6 | Canvas 7 | Console 8 |
+|---|---|---|---|
+| Sign in | yes | yes | yes |
+| Contacts list | yes | yes | yes |
+| Contact detail | yes | yes | yes |
+| Requests inbox | yes | yes | yes |
+| Request detail | yes | yes | yes |
+| Add request | yes | yes | yes |
+| Share review | yes | yes | yes |
+| Send receipt | yes | yes | yes |
+| Settings | yes | yes | yes |
+| Connectors | yes | yes | yes |
+| Matching dialog | yes | yes | yes |
+| Cloud inbox | yes | yes | yes |
+
+Cross-screen rules that all three keep:
+
+- One primary accent role per direction; status colours never become actions.
+- Every status is a word plus a colour, never colour alone.
+- No encryption or delivery claim beyond what the transport actually confirms.
+- Long values truncate in the same place on every screen.
+- Destructive actions stay isolated from the forward action.
+
+## Compose implementation order
+
+The full-app designs are intended to be replicated in this order, keeping risk
+low and validation narrow:
+
+1. **Theme and shell** — tokens, typography, one shared top bar, bottom nav, and
+   button/row contracts. This is the highest-leverage step and makes every later
+   screen cheaper.
+2. **Auth** — reuse the existing login/signup logic; replace visuals only.
+3. **Fields** — apply the chosen deep-dive direction to the existing screen,
+   cards, toolbar, dock, editor, and detail.
+4. **Contacts** — list, contact card, editor, detail, and tag management.
+5. **Requests** — inbox/sent modes, request card, detail, composer, and matching
+   dialog.
+6. **Review and delivery** — field and request summaries, channel choice, and the
+   delivery receipt.
+7. **Settings, connectors, and cloud inbox** — grouped settings, connector
+   policy/audit, inbound field review.
+8. **Quality gates** — screenshot tests for the six key states, accessibility
+   pass (contrast, 48 dp targets, font scale), and a Macrobenchmark smoke run.
+
+Reuse the installed stack: Material 3 **1.5.0** (Expressive components and
+motion), Material 3 Adaptive **1.3.0** for list-detail on tablets, and Kotlin
+**2.4.21**/Compose **1.13.1**. Add Coil only where real image or file previews
+are needed; Lottie only for empty/success motion; Haze only if a single glass
+surface is worth the API 31+ fallback cost.
 
 ## Constraints preserved in all three
 
@@ -136,14 +211,21 @@ reverted before this branch was committed and is not part of the deliverable.
 
 ## Verification performed
 
-- All three proposal pages render six phone frames at 1440 px and at phone
-  width; headless Chrome screenshots were reviewed for clipping.
+- All six proposal pages (three Fields deep dives, three full-app sets) render at
+  1440 px; headless Chrome screenshots were reviewed for clipping, broken
+  assets, and overflow.
+- The Fields pages still render after their inline styles were extracted into
+  `assets/ledger.css`, `assets/canvas.css`, and `assets/console.css`.
 - Baseline images were captured from the real app, not reconstructed.
-- The shared fixture, captions, and scoring were checked against the rendered
-  index.
+- The shared fixture, captions, coverage list, and scoring were checked against
+  the rendered index.
 
 ## Next step
 
-Pick one direction, then turn it into a Compose implementation plan covering
+Pick one direction, then implement it in the phased order above. Start with the
+theme and shell, because every screen in all three directions depends on the
+same token and component contracts. The current Compose files to touch are
 `FieldScreen.kt`, `FieldCard.kt`, `FieldsToolbar.kt`, `SharyCommandDock.kt`,
-`FieldDetailDialog.kt`, `FieldUiManagement.kt`, and the related theme tokens.
+`FieldDetailDialog.kt`, `FieldUiManagement.kt`, `UserScreen.kt`,
+`RequestScreen.kt`, `SummaryFieldScreen.kt`, `SummaryRequestScreen.kt`,
+`SettingsScreen.kt`, the connector UI, and the login/signup screens.
