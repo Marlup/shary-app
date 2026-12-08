@@ -44,6 +44,9 @@ import com.shary.app.ui.screens.user.presentation.ContactsHostUiState
 import com.shary.app.ui.screens.user.presentation.ContactsPresenter
 import com.shary.app.ui.screens.user.presentation.ContactsStateSource
 import com.shary.app.ui.screens.user.variants.baseline.BaselineContactsScreen
+import com.shary.app.ui.screens.user.variants.canvas.CanvasContactsScreen
+import com.shary.app.ui.screens.user.variants.console.ConsoleContactsScreen
+import com.shary.app.ui.screens.user.variants.ledger.LedgerContactsScreen
 import com.shary.app.ui.utils.CopyFeedback
 import com.shary.app.ui.variants.LocalUiVariant
 import com.shary.app.viewmodels.clipboard.ClipboardViewModel
@@ -174,13 +177,25 @@ fun ContactsHost(
     }
 
     when (LocalUiVariant.current) {
-        // Ledger/Canvas/Console layouts land in the variant phase. Until then
-        // they render the reference layout so the debug lab never shows a blank
-        // screen.
-        UiVariant.BASELINE,
-        UiVariant.LEDGER,
-        UiVariant.CANVAS,
-        UiVariant.CONSOLE -> BaselineContactsScreen(
+        UiVariant.BASELINE -> BaselineContactsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.LEDGER -> LedgerContactsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CANVAS -> CanvasContactsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CONSOLE -> ConsoleContactsScreen(
             state = state,
             onAction = presenter::onAction,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }

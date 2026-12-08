@@ -59,6 +59,15 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
    See [[docs/backlog/works/2026-12-08/ui-variant-requests-layouts.md]].
 
+7. **UI variant architecture — Contacts Ledger/Canvas/Console layouts**
+   Added the three Contacts renderers behind the existing contract: paper
+   register, serif cards with monograms, and dark command panels, wired through
+   `ContactsHost`. Preserved search/filter/sort, selection, Edit/Duplicate
+   parity, delete/send actions, and loading/empty behavior. Added 6 pure support
+   tests; full suite green at 357 tests. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-contacts-layouts.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
