@@ -202,6 +202,12 @@ Acceptance:
 Risks: visual drift; lock variant-specific behavior with tests and shared
 actions.
 
+Status (2026-12-08): Ledger/Canvas/Console Fields layouts implemented behind the
+Phase 2 contract and wired to `LocalUiVariant`; baseline remains the production
+reference. No device/emulator was attached, so screenshot diffs and font-scale
+device checks remain. See
+[[docs/backlog/works/2026-12-08/ui-variant-fields-layouts.md]].
+
 ## Phase 5 — Contacts and Requests (5–8 days)
 
 Deliverables:

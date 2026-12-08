@@ -441,6 +441,7 @@ class FieldsPresenter(
             visibleCount = visible.size,
             selectedCount = lists.selected.size,
             filters = filters,
+            filterCounts = filterCounts(lists.all, filters),
             activeFilter = activeFilter,
             query = transient.query,
             sort = FieldsSortUi(
@@ -466,7 +467,8 @@ class FieldsPresenter(
                     "Open cloud inbox"
                 } else {
                     "Cloud unavailable"
-                }
+                },
+                statusLabel = cloudStatus.label
             ),
             sendCta = sendCta(
                 hasSelectedFields = lists.selected.isNotEmpty(),
@@ -541,8 +543,21 @@ class FieldsPresenter(
             typedValueLabel = typedValueLabel(),
             alias = if (sensitive) SENSITIVE_MASK else keyAlias.takeIf { it.isNotBlank() },
             isSensitive = sensitive,
-            isSelected = isSelected
+            isSelected = isSelected,
+            dateAddedEpochMs = dateAdded.toEpochMilli()
         )
+    }
+
+    private fun filterCounts(fields: List<FieldDomain>, filters: List<String>): Map<String, Int> {
+        if (fields.isEmpty()) return mapOf(FIELDS_FILTER_ALL to 0)
+        val counts = mutableMapOf<String, Int>(FIELDS_FILTER_ALL to fields.size)
+        fields.forEach { field ->
+            val name = field.tag.toTagString().trim()
+            if (name.isBlank()) return@forEach
+            val match = filters.firstOrNull { it.equals(name, ignoreCase = true) } ?: return@forEach
+            counts[match] = (counts[match] ?: 0) + 1
+        }
+        return counts
     }
 
     private fun dynamicFilters(fields: List<FieldDomain>): List<String> {

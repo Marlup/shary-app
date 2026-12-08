@@ -14,6 +14,7 @@ data class FieldsUiState(
     val visibleCount: Int = 0,
     val selectedCount: Int = 0,
     val filters: List<String> = listOf(FIELDS_FILTER_ALL),
+    val filterCounts: Map<String, Int> = emptyMap(),
     val activeFilter: String = FIELDS_FILTER_ALL,
     val query: String = "",
     val sort: FieldsSortUi = FieldsSortUi(),
@@ -36,7 +37,8 @@ data class FieldRowUi(
     val typedValueLabel: String? = null,
     val alias: String? = null,
     val isSensitive: Boolean = false,
-    val isSelected: Boolean = false
+    val isSelected: Boolean = false,
+    val dateAddedEpochMs: Long = 0L
 )
 
 /** Display-ready tag. Variants never see the domain [com.shary.app.core.domain.types.enums.Tag]. */
@@ -66,7 +68,8 @@ data class FieldsLoadUi(
 data class FieldsCloudUi(
     val ready: Boolean = false,
     val disabledDetail: String = "",
-    val accessibilityLabel: String = "Cloud unavailable"
+    val accessibilityLabel: String = "Cloud unavailable",
+    val statusLabel: String = ""
 )
 
 data class FieldsSendCtaUi(

@@ -10,6 +10,9 @@ can change independently.
 | `contract/` | Pure variant-facing `FieldsUiState`, `FieldsAction`, and one-shot `FieldsEffect`. No Android, Compose, Hilt, ViewModel, or domain-model imports. |
 | `presentation/` | `FieldsPresenter` projects ViewModel flows into the contract, owns transient screen state, and routes actions back. Host-only dialog state stays in `FieldsHostUiState`. |
 | `variants/baseline/` | The current production layout, consuming only `FieldsUiState` + `FieldsAction`. |
+| `variants/ledger/` | Density-first register layout (paper, mono values, green accent). |
+| `variants/canvas/` | Warm serif card layout (ivory, terracotta/teal). |
+| `variants/console/` | Dark action-first layout (panels, lime, command search). |
 | `components/` | Shared dialogs/editor (`FieldUiManagement` etc.). Dialogs stay host-side; do not fork them into variants. |
 
 ## Rules

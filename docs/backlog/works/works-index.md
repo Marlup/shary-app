@@ -13,6 +13,16 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 2 — Fields contract and presenter]].
    See [[docs/backlog/works/2026-12-08/ui-variant-phase-2.md]].
 
+2. **UI variant architecture — Ledger/Canvas/Console Fields layouts**
+   Implemented the three researched Fields directions as contract-only layouts:
+   Ledger's paper register with monospaced values, Canvas's warm serif cards,
+   and Console's dark command/action panels. Extended the contract with filter
+   counts, row timestamps, and a cloud status label; wired all variants to
+   `LocalUiVariant`. Added relative-age tests and updated state assertions.
+   Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 4 — Fields variants]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-fields-layouts.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

@@ -35,6 +35,9 @@ class FieldsPresenterStateTest {
         assertEquals(2, state.visibleCount)
         assertEquals(1, state.selectedCount)
         assertEquals(listOf(FIELDS_FILTER_ALL, "Work"), state.filters)
+        assertEquals(2, state.filterCounts[FIELDS_FILTER_ALL])
+        assertEquals(2, state.filterCounts["Work"])
+        assertTrue(state.rows.all { it.dateAddedEpochMs > 0L })
         assertTrue(state.rows[0].isSelected)
         assertEquals("API", state.rows[0].alias)
         assertEquals("Work", state.rows[0].tag.name)
@@ -44,6 +47,7 @@ class FieldsPresenterStateTest {
         assertEquals(420L, state.layout.copyLongPressMillis)
         assertTrue(state.layout.compactList)
         assertTrue(state.cloud.ready)
+        assertEquals("Ready", state.cloud.statusLabel)
         assertEquals("Select Contacts", state.sendCta?.label)
         assertEquals(FieldsSendDestination.CONTACTS, state.sendCta?.destination)
     }

@@ -61,6 +61,9 @@ import com.shary.app.ui.screens.field.presentation.FieldsStateSource
 import com.shary.app.ui.screens.field.presentation.typedValueItems
 import com.shary.app.ui.screens.field.presentation.typedValueLabel
 import com.shary.app.ui.screens.field.variants.baseline.BaselineFieldsScreen
+import com.shary.app.ui.screens.field.variants.canvas.CanvasFieldsScreen
+import com.shary.app.ui.screens.field.variants.console.ConsoleFieldsScreen
+import com.shary.app.ui.screens.field.variants.ledger.LedgerFieldsScreen
 import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.utils.CopyFeedback
 import com.shary.app.ui.utils.isOnWifiNetwork
@@ -190,13 +193,25 @@ fun FieldsHost(
     }
 
     when (LocalUiVariant.current) {
-        // Ledger/Canvas/Console layouts land in the variant phase. Until then
-        // they render the reference layout so the debug lab never shows a blank
-        // screen.
-        UiVariant.BASELINE,
-        UiVariant.LEDGER,
-        UiVariant.CANVAS,
-        UiVariant.CONSOLE -> BaselineFieldsScreen(
+        UiVariant.BASELINE -> BaselineFieldsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.LEDGER -> LedgerFieldsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CANVAS -> CanvasFieldsScreen(
+            state = state,
+            onAction = presenter::onAction,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        )
+
+        UiVariant.CONSOLE -> ConsoleFieldsScreen(
             state = state,
             onAction = presenter::onAction,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
