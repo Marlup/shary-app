@@ -37,6 +37,9 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shary.app.core.designsystem.SharyTagChip
+import com.shary.app.core.designsystem.TagVisual
+import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.ui.theme.SelectionCardBg
 import com.shary.app.ui.theme.SharyRadius
 import com.shary.app.ui.theme.SharySpacing
@@ -45,7 +48,6 @@ import com.shary.app.ui.theme.TextMuted
 import com.shary.app.ui.theme.Violet200
 import com.shary.app.ui.theme.Violet600
 import com.shary.app.ui.theme.Violet900
-import com.shary.app.core.domain.types.enums.Tag
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -60,8 +62,10 @@ fun UserCard(
     onLongPressCopy: (String) -> Unit = {},
     copyLongPressMillis: Long = 600L,
     tag: Tag? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tagVisual: TagVisual? = null
 ) {
+    val resolvedTagVisual = tagVisual ?: tag?.takeUnless { it == Tag.Unknown }?.toTagVisual()
     val borderColor = animateColorAsState(
         targetValue = if (isSelected) Violet600 else Violet200,
         animationSpec = tween(180),
@@ -137,8 +141,8 @@ fun UserCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    if (tag != null && tag != Tag.Unknown) {
-                        TagChip(tag = tag)
+                    if (resolvedTagVisual != null) {
+                        SharyTagChip(tag = resolvedTagVisual)
                     }
                 }
                 Text(

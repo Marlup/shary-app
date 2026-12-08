@@ -66,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shary.app.core.designsystem.displayColor
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.field.contract.FIELDS_FILTER_ALL
 import com.shary.app.ui.screens.field.contract.FieldRowUi
@@ -73,7 +74,7 @@ import com.shary.app.ui.screens.field.contract.FieldsAction
 import com.shary.app.ui.screens.field.contract.FieldsSectionTab
 import com.shary.app.ui.screens.field.contract.FieldsUiState
 import com.shary.app.ui.screens.field.variants.relativeAgeLabel
-import com.shary.app.ui.screens.field.variants.variantColor
+import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
 
@@ -417,7 +418,8 @@ private fun LedgerSectionLine(state: FieldsUiState) {
 
 @Composable
 private fun LedgerRow(row: FieldRowUi, selecting: Boolean, onAction: (FieldsAction) -> Unit) {
-    val tagColor = row.tag.variantColor(LineStrong)
+    val tag = row.tag.toVariantTagVisual()
+    val tagColor = tag.displayColor(LineStrong)
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -531,7 +533,7 @@ private fun LedgerRow(row: FieldRowUi, selecting: Boolean, onAction: (FieldsActi
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
-                        text = row.tag.name.uppercase(),
+                        text = tag.name.uppercase(),
                         style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.7.sp),
                         color = Faint
                     )

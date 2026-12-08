@@ -17,9 +17,9 @@ can change independently.
 
 ## Rules
 
-1. A variant imports only `contract/`, shared UI components, theme/design
-   tokens, and Compose. It must not import `viewmodels`, `infrastructure`,
-   `core.domain.models`, or Hilt.
+1. A variant imports only `contract/`, `core/designsystem`, shared UI components,
+   theme/design tokens, and Compose. It must not import `viewmodels`,
+   `infrastructure`, `core.domain`, or Hilt.
 2. Resolve keys in the presenter; variants receive display-ready rows and
    dispatch key-based actions.
 3. Keep transient state (query, filter, dialogs, undo) in the presenter, not in

@@ -64,6 +64,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shary.app.core.designsystem.SharySurfaceCard
+import com.shary.app.core.designsystem.displayColor
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.field.contract.FIELDS_FILTER_ALL
 import com.shary.app.ui.screens.field.contract.FieldRowUi
@@ -71,7 +73,7 @@ import com.shary.app.ui.screens.field.contract.FieldsAction
 import com.shary.app.ui.screens.field.contract.FieldsSectionTab
 import com.shary.app.ui.screens.field.contract.FieldsUiState
 import com.shary.app.ui.screens.field.variants.relativeAgeLabel
-import com.shary.app.ui.screens.field.variants.variantColor
+import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.GupterFamily
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
@@ -382,7 +384,7 @@ private fun CanvasFilterRow(state: FieldsUiState, onAction: (FieldsAction) -> Un
             val selected = filter == state.activeFilter
             val count = state.filterCounts[filter] ?: 0
             val tagColor = state.rows.firstOrNull { it.tag.name.equals(filter, true) }
-                ?.tag?.variantColor(Teal)
+                ?.tag?.toVariantTagVisual()?.displayColor(Teal)
             Surface(
                 onClick = { onAction(FieldsAction.TagFilterChanged(filter)) },
                 shape = RoundedCornerShape(50),
@@ -430,14 +432,17 @@ private fun CanvasFilterRow(state: FieldsUiState, onAction: (FieldsAction) -> Un
 
 @Composable
 private fun CanvasCard(row: FieldRowUi, selecting: Boolean, onAction: (FieldsAction) -> Unit) {
-    val tagColor = row.tag.variantColor(Teal)
-    Surface(
+    val tag = row.tag.toVariantTagVisual()
+    val tagColor = tag.displayColor(Teal)
+    SharySurfaceCard(
         shape = RoundedCornerShape(15.dp),
-        color = Card,
-        border = BorderStroke(
-            width = if (row.isSelected) 1.5.dp else 1.dp,
-            color = if (row.isSelected) Teal else Line
-        ),
+        containerColor = Card,
+        borderColor = Line,
+        borderWidth = 1.dp,
+        selected = row.isSelected,
+        selectedContainerColor = Card,
+        selectedBorderColor = Teal,
+        selectedBorderWidth = 1.5.dp,
         shadowElevation = if (row.isSelected) 3.dp else 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -501,7 +506,7 @@ private fun CanvasCard(row: FieldRowUi, selecting: Boolean, onAction: (FieldsAct
                         color = tagColor.copy(alpha = 0.13f)
                     ) {
                         Text(
-                            text = row.tag.name,
+                            text = tag.name,
                             style = TextStyle(
                                 fontFamily = OutfitFamily,
                                 fontSize = 10.5.sp,

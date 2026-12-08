@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.ui.components.BuildVaultNudge
 import com.shary.app.ui.components.DockAction
 import com.shary.app.ui.components.DockVisualStyle
@@ -49,11 +48,11 @@ import com.shary.app.ui.components.SharyCommandDock
 import com.shary.app.ui.components.SharySectionNavigationBar
 import com.shary.app.ui.components.SharySoftButton
 import com.shary.app.ui.components.shimmer
-import com.shary.app.ui.screens.field.contract.FieldTagUi
 import com.shary.app.ui.screens.field.contract.FieldsAction
 import com.shary.app.ui.screens.field.contract.FieldsSectionTab
 import com.shary.app.ui.screens.field.contract.FieldsSendDestination
 import com.shary.app.ui.screens.field.contract.FieldsUiState
+import com.shary.app.ui.screens.field.variants.toBaselineTagVisual
 import com.shary.app.ui.theme.DestructiveText
 import com.shary.app.ui.theme.SharyRadius
 import com.shary.app.ui.theme.TagMintText
@@ -282,7 +281,7 @@ fun BaselineFieldsScreen(
                             FieldCard(
                                 fieldKey = row.key,
                                 fieldValue = row.valueDisplay,
-                                tag = row.tag.asTag(),
+                                tagVisual = row.tag.toBaselineTagVisual(),
                                 typedValueLabel = row.typedValueLabel,
                                 alias = row.alias,
                                 isSelected = row.isSelected,
@@ -318,6 +317,3 @@ private fun SectionTab.toContractTab(): FieldsSectionTab = when (this) {
     SectionTab.USERS -> FieldsSectionTab.CONTACTS
     SectionTab.REQUESTS -> FieldsSectionTab.REQUESTS
 }
-
-private fun FieldTagUi.asTag(): Tag? =
-    if (name.isBlank()) null else Tag.fromString(name, colorArgb?.let { Color(it) })

@@ -45,6 +45,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.shary.app.core.designsystem.SharyTagChip
+import com.shary.app.core.designsystem.TagVisual
 import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.ui.theme.SelectionCardBg
 import com.shary.app.ui.theme.SharyRadius
@@ -66,6 +68,39 @@ fun FieldCard(
     fieldKey: String,
     fieldValue: String,
     tag: Tag?,
+    typedValueLabel: String? = null,
+    alias: String? = null,
+    isSelected: Boolean,
+    onCardTap: () -> Unit,
+    onToggleSelection: () -> Unit,
+    onLongPressCopy: (String) -> Unit = {},
+    copyLongPressMillis: Long = 600L,
+    modifier: Modifier = Modifier
+) {
+    FieldCard(
+        fieldKey = fieldKey,
+        fieldValue = fieldValue,
+        tagVisual = tag.toTagVisual(),
+        typedValueLabel = typedValueLabel,
+        alias = alias,
+        isSelected = isSelected,
+        onCardTap = onCardTap,
+        onToggleSelection = onToggleSelection,
+        onLongPressCopy = onLongPressCopy,
+        copyLongPressMillis = copyLongPressMillis,
+        modifier = modifier
+    )
+}
+
+/**
+ * Variant-facing overload accepting the neutral design-system tag visual.
+ * Behaviour and layout are identical to the domain-tag overload.
+ */
+@Composable
+fun FieldCard(
+    fieldKey: String,
+    fieldValue: String,
+    tagVisual: TagVisual?,
     typedValueLabel: String? = null,
     alias: String? = null,
     isSelected: Boolean,
@@ -135,7 +170,7 @@ fun FieldCard(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.size(8.dp))
-                TagChip(tag = tag)
+                SharyTagChip(tag = tagVisual)
                 /*
                 if (!typedValueLabel.isNullOrBlank()) {
                     Spacer(modifier = Modifier.size(6.dp))

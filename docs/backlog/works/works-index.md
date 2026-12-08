@@ -41,6 +41,15 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
    See [[docs/backlog/works/2026-12-08/ui-variant-requests.md]].
 
+5. **UI variant architecture — Design system boundary**
+   Added `core/designsystem` tokens, neutral `TagVisual`/chip, status badge, and
+   surface-card primitives, with a single host-side domain adapter. Migrated all
+   Fields variants off `core.domain` and hardened the guardrail accordingly.
+   Compatibility wrappers keep Contacts/Requests/dialogs unchanged. Added 16
+   design-system policy/adapter tests. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 1 — Design system boundary]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-design-system.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

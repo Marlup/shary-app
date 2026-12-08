@@ -35,7 +35,7 @@ class UiVariantArchitectureTest {
         val variantDirectories = nestedUiVariantDirectories()
         assertNoForbiddenImports(
             rule = "nested ui/**/variants layouts must stay free of host state, " +
-                "domain models, and infrastructure",
+                "core.domain, and infrastructure",
             sourceRoot = projectDirectory(SOURCE_ROOT),
             files = variantDirectories.flatMap(::sourceFiles),
             forbiddenPackages = NESTED_UI_VARIANT_FORBIDDEN
@@ -58,8 +58,8 @@ class UiVariantArchitectureTest {
     fun designSystemStaysFreeOfFeatureScreensAndHostState() {
         val root = projectDirectory(DESIGN_SYSTEM_ROOT)
         assertNoForbiddenImports(
-            rule = "core/designsystem must not depend on feature screens, ViewModels, " +
-                "or infrastructure",
+            rule = "core/designsystem must not depend on feature code, " +
+                "core.domain, ViewModels, or infrastructure",
             sourceRoot = projectDirectory(SOURCE_ROOT),
             files = sourceFiles(root),
             forbiddenPackages = DESIGN_SYSTEM_FORBIDDEN
@@ -73,8 +73,20 @@ class UiVariantArchitectureTest {
             forbiddenPackageInLine("  import com.shary.app.viewmodels.FieldsViewModel as Host  ", UI_VARIANT_FORBIDDEN)
         )
         assertEquals(
-            "com.shary.app.core.domain.models",
+            "com.shary.app.core.domain",
             forbiddenPackageInLine("import com.shary.app.core.domain.models.*", NESTED_UI_VARIANT_FORBIDDEN)
+        )
+        assertEquals(
+            "com.shary.app.core.domain",
+            forbiddenPackageInLine("import com.shary.app.core.domain.types.enums.Tag", NESTED_UI_VARIANT_FORBIDDEN)
+        )
+        assertEquals(
+            "com.shary.app.core.domain",
+            forbiddenPackageInLine("import com.shary.app.core.domain.types.enums.Tag", DESIGN_SYSTEM_FORBIDDEN)
+        )
+        assertEquals(
+            "com.shary.app.ui.components",
+            forbiddenPackageInLine("import com.shary.app.ui.components.TagChip", DESIGN_SYSTEM_FORBIDDEN)
         )
         assertEquals(
             "dagger.hilt",
@@ -238,7 +250,8 @@ class UiVariantArchitectureTest {
             "androidx.hilt"
         )
 
-        private val NESTED_UI_VARIANT_FORBIDDEN = UI_VARIANT_FORBIDDEN + "com.shary.app.core.domain.models"
+        private val NESTED_UI_VARIANT_FORBIDDEN =
+            UI_VARIANT_FORBIDDEN + "com.shary.app.core.domain"
 
         private val CORE_VARIANT_FORBIDDEN = listOf(
             "com.shary.app.ui",
@@ -252,8 +265,13 @@ class UiVariantArchitectureTest {
 
         private val DESIGN_SYSTEM_FORBIDDEN = listOf(
             "com.shary.app.ui.screens",
+            "com.shary.app.ui.components",
+            "com.shary.app.application",
+            "com.shary.app.core.domain",
             "com.shary.app.viewmodels",
-            "com.shary.app.infrastructure"
+            "com.shary.app.infrastructure",
+            "dagger.hilt",
+            "androidx.hilt"
         )
     }
 }

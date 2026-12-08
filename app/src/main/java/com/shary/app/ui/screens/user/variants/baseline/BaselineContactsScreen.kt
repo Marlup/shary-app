@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.ui.components.ContactsToolbar
 import com.shary.app.ui.components.DockAction
 import com.shary.app.ui.components.DockVisualStyle
@@ -43,8 +42,8 @@ import com.shary.app.ui.components.SharyCommandDock
 import com.shary.app.ui.components.SharySectionNavigationBar
 import com.shary.app.ui.components.SharySoftButton
 import com.shary.app.ui.components.UserCard
+import com.shary.app.ui.components.tagVisualOrNull
 import com.shary.app.ui.screens.user.contract.CONTACTS_FILTER_ALL
-import com.shary.app.ui.screens.user.contract.ContactTagUi
 import com.shary.app.ui.screens.user.contract.ContactsAction
 import com.shary.app.ui.screens.user.contract.ContactsSectionTab
 import com.shary.app.ui.screens.user.contract.ContactsSendDestination
@@ -245,7 +244,7 @@ fun BaselineContactsScreen(
                         UserCard(
                             name = row.name,
                             email = row.email,
-                            tag = row.tag?.asTag(),
+                            tagVisual = row.tag?.let { tagVisualOrNull(it.name, it.colorArgb) },
                             isSelected = row.isSelected,
                             onCardTap = { onAction(ContactsAction.CardTapped(row.key)) },
                             onToggleSelection = {
@@ -270,6 +269,3 @@ private fun SectionTab.toContractTab(): ContactsSectionTab = when (this) {
     SectionTab.USERS -> ContactsSectionTab.CONTACTS
     SectionTab.REQUESTS -> ContactsSectionTab.REQUESTS
 }
-
-private fun ContactTagUi.asTag(): Tag? =
-    if (name.isBlank()) null else Tag.fromString(name, colorArgb?.let { Color(it) })

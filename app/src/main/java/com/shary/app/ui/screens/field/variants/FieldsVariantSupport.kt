@@ -1,6 +1,7 @@
 package com.shary.app.ui.screens.field.variants
 
-import androidx.compose.ui.graphics.Color
+import com.shary.app.core.designsystem.TagVisual
+import com.shary.app.ui.components.tagVisualOf
 import com.shary.app.ui.screens.field.contract.FieldTagUi
 
 /**
@@ -26,5 +27,10 @@ internal fun relativeAgeLabel(epochMs: Long, nowMs: Long = System.currentTimeMil
     }
 }
 
-internal fun FieldTagUi.variantColor(fallback: Color): Color =
-    colorArgb?.let(::Color) ?: fallback
+/** Raw neutral projection: blank names and missing colours stay as supplied. */
+internal fun FieldTagUi.toVariantTagVisual(): TagVisual =
+    TagVisual(name = name, colorArgb = colorArgb)
+
+/** Baseline projection replicating the legacy domain-tag chip fallbacks. */
+internal fun FieldTagUi.toBaselineTagVisual(): TagVisual =
+    tagVisualOf(name = name, colorArgb = colorArgb)

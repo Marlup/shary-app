@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shary.app.core.designsystem.SharySurfaceCard
+import com.shary.app.core.designsystem.displayColor
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.field.contract.FIELDS_FILTER_ALL
 import com.shary.app.ui.screens.field.contract.FieldRowUi
@@ -67,7 +69,7 @@ import com.shary.app.ui.screens.field.contract.FieldsAction
 import com.shary.app.ui.screens.field.contract.FieldsSectionTab
 import com.shary.app.ui.screens.field.contract.FieldsUiState
 import com.shary.app.ui.screens.field.variants.relativeAgeLabel
-import com.shary.app.ui.screens.field.variants.variantColor
+import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
 
@@ -445,147 +447,154 @@ private fun ConsoleListHead(state: FieldsUiState) {
 
 @Composable
 private fun ConsoleRow(row: FieldRowUi, selecting: Boolean, onAction: (FieldsAction) -> Unit) {
-    Row(
+    val tag = row.tag.toVariantTagVisual()
+    SharySurfaceCard(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (row.isSelected) Color(0xFF1E2A22) else Panel, RoundedCornerShape(9.dp))
-            .border(
-                width = 1.dp,
-                color = if (row.isSelected) Lime.copy(alpha = 0.55f) else Line,
-                shape = RoundedCornerShape(9.dp)
-            )
             .heightIn(min = 62.dp),
-        verticalAlignment = Alignment.CenterVertically
+        shape = RoundedCornerShape(9.dp),
+        containerColor = Panel,
+        borderColor = Line,
+        borderWidth = 1.dp,
+        selected = row.isSelected,
+        selectedContainerColor = Color(0xFF1E2A22),
+        selectedBorderColor = Lime.copy(alpha = 0.55f),
+        selectedBorderWidth = 1.dp
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .pointerInput(row.key) {
-                    detectTapGestures(
-                        onTap = { onAction(FieldsAction.CardTapped(row.key)) },
-                        onLongPress = { onAction(FieldsAction.CopyRequested(row.key)) }
-                    )
-                }
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = row.key,
-                    style = mono.copy(
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.1).sp
-                    ),
-                    color = TextMain,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                row.alias?.let { alias ->
-                    if (!row.isSensitive) {
-                        Spacer(Modifier.width(7.dp))
-                        Text(
-                            text = alias,
-                            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.3.sp),
-                            color = Faint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .pointerInput(row.key) {
+                        detectTapGestures(
+                            onTap = { onAction(FieldsAction.CardTapped(row.key)) },
+                            onLongPress = { onAction(FieldsAction.CopyRequested(row.key)) }
                         )
                     }
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = row.key,
+                        style = mono.copy(
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.1).sp
+                        ),
+                        color = TextMain,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    row.alias?.let { alias ->
+                        if (!row.isSensitive) {
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = alias,
+                                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.3.sp),
+                                color = Faint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = row.valueDisplay,
+                    style = TextStyle(
+                        fontFamily = OutfitFamily,
+                        fontSize = 12.5.sp,
+                        color = Color(0xFFB9C4CE)
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.padding(end = 8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = relativeAgeLabel(row.dateAddedEpochMs),
+                        style = mono.copy(fontSize = 8.sp, letterSpacing = 0.4.sp),
+                        color = Faint
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = tag.name.uppercase(),
+                        style = mono.copy(fontSize = 8.sp, letterSpacing = 0.6.sp),
+                        color = if (tag.name.isBlank()) {
+                            Muted
+                        } else {
+                            tag.displayColor(TagColor).let { color ->
+                                if (color.luminance() < 0.25f) TagColor else color
+                            }
+                        },
+                        modifier = Modifier
+                            .background(Panel2, RoundedCornerShape(4.dp))
+                            .border(1.dp, Line, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    )
+                }
+                if (row.typedValueLabel != null) {
+                    Text(
+                        text = row.typedValueLabel.uppercase(),
+                        style = mono.copy(fontSize = 7.5.sp, letterSpacing = 0.6.sp),
+                        color = Faint,
+                        modifier = Modifier.padding(top = 3.dp)
+                    )
                 }
             }
-            Text(
-                text = row.valueDisplay,
-                style = TextStyle(
-                    fontFamily = OutfitFamily,
-                    fontSize = 12.5.sp,
-                    color = Color(0xFFB9C4CE)
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.End,
-            modifier = Modifier.padding(end = 8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = relativeAgeLabel(row.dateAddedEpochMs),
-                    style = mono.copy(fontSize = 8.sp, letterSpacing = 0.4.sp),
-                    color = Faint
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = row.tag.name.uppercase(),
-                    style = mono.copy(fontSize = 8.sp, letterSpacing = 0.6.sp),
-                    color = if (row.tag.name.isBlank()) {
-                        Muted
-                    } else {
-                        row.tag.variantColor(TagColor).let { color ->
-                            if (color.luminance() < 0.25f) TagColor else color
-                        }
-                    },
-                    modifier = Modifier
-                        .background(Panel2, RoundedCornerShape(4.dp))
-                        .border(1.dp, Line, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 5.dp, vertical = 2.dp)
-                )
-            }
-            if (row.typedValueLabel != null) {
-                Text(
-                    text = row.typedValueLabel.uppercase(),
-                    style = mono.copy(fontSize = 7.5.sp, letterSpacing = 0.6.sp),
-                    color = Faint,
-                    modifier = Modifier.padding(top = 3.dp)
-                )
-            }
-        }
-        if (selecting) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .toggleable(
-                        value = row.isSelected,
-                        role = Role.Checkbox,
-                        onValueChange = { onAction(FieldsAction.SelectionToggled(row.key)) }
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
+            if (selecting) {
                 Box(
                     modifier = Modifier
-                        .size(19.dp)
-                        .background(
-                            color = if (row.isSelected) Lime else Color.Transparent,
-                            shape = RoundedCornerShape(4.dp)
-                        )
-                        .border(
-                            width = 1.5.dp,
-                            color = if (row.isSelected) Lime else Color(0xFF3A4654),
-                            shape = RoundedCornerShape(4.dp)
+                        .size(48.dp)
+                        .toggleable(
+                            value = row.isSelected,
+                            role = Role.Checkbox,
+                            onValueChange = { onAction(FieldsAction.SelectionToggled(row.key)) }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (row.isSelected) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = LimeInk,
-                            modifier = Modifier.size(13.dp)
-                        )
+                    Box(
+                        modifier = Modifier
+                            .size(19.dp)
+                            .background(
+                                color = if (row.isSelected) Lime else Color.Transparent,
+                                shape = RoundedCornerShape(4.dp)
+                            )
+                            .border(
+                                width = 1.5.dp,
+                                color = if (row.isSelected) Lime else Color(0xFF3A4654),
+                                shape = RoundedCornerShape(4.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (row.isSelected) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = LimeInk,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
                     }
                 }
+            } else {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = Color(0xFF4A5764),
+                    modifier = Modifier
+                        .padding(end = 10.dp)
+                        .size(16.dp)
+                )
             }
-        } else {
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = Color(0xFF4A5764),
-                modifier = Modifier
-                    .padding(end = 10.dp)
-                    .size(16.dp)
-            )
         }
     }
 }

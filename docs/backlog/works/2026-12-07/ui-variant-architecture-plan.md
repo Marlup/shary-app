@@ -126,6 +126,13 @@ Acceptance:
 Risks: the current `ui/components` folder mixes shared atoms with feature-aware
 cards; move incrementally, keeping compatibility wrappers.
 
+Status (2026-12-08): core boundary extracted — tokens, `TagVisual`/chip, status
+badge, and surface card — and all Fields variants migrated; the guardrail now
+forbids `core.domain` in variants. Dialog scaffold, match row, delivery panel,
+and policy row are deferred to the phases that consume them. Compose
+previews/screenshots are handled by the separate screenshot-harness work. See
+[[docs/backlog/works/2026-12-08/ui-variant-design-system.md]].
+
 ## Phase 2 — Fields contract and presenter (2–3 days)
 
 Deliverables:
