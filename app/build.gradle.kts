@@ -134,6 +134,13 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric + Compose UI tests need merged resources and the debug manifest.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            // Robolectric native graphics keeps a full Skia surface per capture.
+            test.maxHeapSize = "1536m"
+            test.systemProperty("robolectric.logging", "stdout")
+        }
     }
     buildFeatures {
         compose = true
@@ -221,6 +228,11 @@ dependencies {
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    // JVM screenshot + semantics harness (test-only; no production dependencies).
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.test.uiautomator)

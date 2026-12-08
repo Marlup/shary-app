@@ -32,6 +32,7 @@ Runtime and product detail remains in the linked design and architecture docs.
 | Product-level overview | `docs/design/SHARY_APP_EXECUTIVE_OVERVIEW.md` |
 | Supported OAuth MCP boundary | `docs/architecture/SHARY_REMOTE_MCP_OAUTH_DESIGN.md` |
 | Android UI test choice and device flow | `docs/testing/android-native-ui-testing.md` |
+| Fields variant JVM screenshots and semantics | `docs/testing/ui-variant-screenshots.md` |
 | Script or harness behavior | `docs/ai/SCRIPT_CATALOG.md` |
 | Application use-case ownership | nearest `app/src/main/java/com/shary/app/application/**/README.md` |
 | Saved plans and implementation history | `docs/backlog/works/works-index.md` |

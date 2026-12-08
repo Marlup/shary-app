@@ -8,6 +8,13 @@
    expectations. See
    [[docs/backlog/orders_draft/2026-12-08/raw-order-ui-variant-phase-2.md]].
 
+2. **Raw order backup — Fields JVM screenshot and semantics harness**
+   Direct backup of the subagent order to build a device-free JVM rendering and
+   semantics harness for the four Fields variants in an isolated worktree,
+   including the screenshot path, fixture matrix, and no-production-edit limits.
+   See
+   [[docs/backlog/orders_draft/2026-12-08/raw-order-ui-variant-screenshot-harness.md]].
+
 ## 2026-12-07
 
 1. **Raw order backup - UI variant architecture plan**

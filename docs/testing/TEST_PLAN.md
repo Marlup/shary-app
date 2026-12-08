@@ -75,3 +75,12 @@ Expected:
 - Login flow still works.
 - Signup flow still works.
 - Change password flow still works.
+
+## 5) JVM variant harness (no device)
+
+Fields UI variants (`baseline`, `ledger`, `canvas`, `console`) are rendered on
+the JVM with Robolectric + Compose UI test, and their shared action contract is
+locked with semantics tests.
+
+Commands, output paths, the fixture matrix, and rendering limitations are in
+[`ui-variant-screenshots.md`](ui-variant-screenshots.md).

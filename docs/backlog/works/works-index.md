@@ -68,6 +68,18 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
    See [[docs/backlog/works/2026-12-08/ui-variant-contacts-layouts.md]].
 
+8. **UI variant architecture — Fields JVM screenshot and semantics harness**
+   Added a test-only Robolectric 4.18.1 + Compose UI test harness that renders
+   Baseline, Ledger, Canvas, and Console across seven deterministic Fields
+   states and writes 28 PNGs under `app/build/reports/screenshots/fields/`.
+   Added 24 semantics tests proving Add field, Cloud inbox, tag filter,
+   selection toggle, clear selection, and sort-option selection dispatch the
+   same `FieldsAction`s in every variant, plus a testing doc with commands,
+   selector gaps, and Google Font/rendering limitations. No production file was
+   edited. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-screenshot-harness.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
