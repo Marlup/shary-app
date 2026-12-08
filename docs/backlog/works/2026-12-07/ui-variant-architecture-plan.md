@@ -40,6 +40,7 @@ contracts stabilize.
 
 ```text
 core/designsystem/                 tokens, typography, spacing, atoms
+core/variants/                     UiVariant, UiVariantRepository, UiVariantPolicy (pure Kotlin)
 feature/fields/contract/           FieldsUiState, FieldsAction, UI models
 feature/fields/presentation/       Route, Presenter, Host, shared dialogs/editor
 feature/fields/variants/
@@ -72,24 +73,34 @@ contract is stable.
 3. The host owns ViewModels, transient UI state, dialogs, snackbars, clipboard,
    permission launchers, and the shared field editor.
 4. The contract is pure Kotlin: no Android, Compose, Hilt, or DataStore types.
+   `core/variants` is neutral: it holds the enum, repository interface, and
+   release policy, with no UI or infrastructure imports.
 5. Variant selection is resolved once above the screens; features receive the
    variant as a parameter.
-6. Enforce rules with Konsist tests in CI, not convention alone.
+6. `UiVariantPolicy.activeVariant(isDebug, stored)` forces `BASELINE` outside
+   debug builds; this is unit-tested rather than relying on a missing provider.
+7. Enforce rules with Konsist tests in CI, not convention alone.
 
 ## Phase 0 — Baseline and guardrails (0.5–1 day)
 
 Deliverables:
 
-- `UiVariant` enum with `BASELINE`, `LEDGER`, `CANVAS`, `CONSOLE`.
+- `UiVariant` enum with `BASELINE`, `LEDGER`, `CANVAS`, `CONSOLE` in the neutral
+  `core/variants` package.
+- `UiVariantRepository` interface and `UiVariantPolicy` in the same neutral
+  package.
 - `LocalUiVariant` composition local and a navigation-boundary provider.
 - Konsist dependency rules: no variant imports of ViewModels/infrastructure/
-  domain; no feature imports inside the design system.
+  domain; no feature imports inside the design system; `core/variants` stays
+  pure Kotlin.
 - Shared fixture provider for screenshot and Compose tests.
 - Architecture decision record and this plan linked from the indexes.
 
 Acceptance:
 
 - A deliberate forbidden import fails the guardrail test.
+- `UiVariantPolicy` returns `BASELINE` outside debug and the stored variant in
+  debug, with unit tests.
 - The current UI is registered as `BASELINE`; no visual change.
 - Existing build and JVM tests remain green.
 

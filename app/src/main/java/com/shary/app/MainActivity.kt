@@ -12,23 +12,28 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
 import com.shary.app.core.domain.interfaces.repositories.SettingsRepository
 import com.shary.app.core.domain.types.valueobjects.AppSettings
+import com.shary.app.core.variants.UiVariantPolicy
 import com.shary.app.infrastructure.persistance.repositories.ThemeRepositoryImpl
 import com.shary.app.infrastructure.connector.remote.RemoteMcpCoordinator
 import com.shary.app.ui.connector.RemoteMcpDialogs
 import com.shary.app.ui.screens.home.utils.AppNavigator
 import com.shary.app.ui.theme.AppOptionalTheme
+import com.shary.app.ui.variants.LocalUiVariant
 import com.shary.app.utils.AppConfig
 import com.shary.app.utils.loadAppConfig
 import com.shary.app.viewmodels.configuration.ThemeViewModel
 import com.shary.app.viewmodels.configuration.ThemeViewModelFactory
+import com.shary.app.viewmodels.variants.UiVariantViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -68,19 +73,24 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val selectedTheme by themeViewModel.selectedTheme.collectAsState()
             val settings by settingsRepository.settings.collectAsState(initial = AppSettings())
+            val variantViewModel: UiVariantViewModel = hiltViewModel()
+            val debugVariant by variantViewModel.variant.collectAsState()
+            val activeVariant = UiVariantPolicy.activeVariant(BuildConfig.DEBUG, debugVariant)
 
             AppOptionalTheme(theme = selectedTheme) {
                 Surface {
-                    AppNavigator(
-                        onThemeSelected = { theme ->
-                            themeViewModel.updateTheme(theme)
-                        }
-                    )
-                    RemoteMcpDialogs(
-                        activity = this@MainActivity,
-                        coordinator = remoteMcpCoordinator,
-                        enabled = settings.mcpEnabled
-                    )
+                    CompositionLocalProvider(LocalUiVariant provides activeVariant) {
+                        AppNavigator(
+                            onThemeSelected = { theme ->
+                                themeViewModel.updateTheme(theme)
+                            }
+                        )
+                        RemoteMcpDialogs(
+                            activity = this@MainActivity,
+                            coordinator = remoteMcpCoordinator,
+                            enabled = settings.mcpEnabled
+                        )
+                    }
                 }
             }
         }

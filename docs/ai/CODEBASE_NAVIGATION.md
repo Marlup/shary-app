@@ -79,6 +79,7 @@ existing path in searches and changes unless a dedicated migration is approved.
 | Vault backup export/import | `ui/screens/settings/SettingsScreen.kt`, `viewmodels/configuration/SettingsViewModel.kt` | `application/backup/`, `infrastructure/security/backup/VaultBackupCipher.kt`, `infrastructure/services/backup/VaultBackupFileService.kt` | `VaultBackupCipherTest`, `VaultBackupPayloadTest`; manual SAF export/import check |
 | Connectors and MCP | `ui/connector/`, `viewmodels/configuration/ConnectorSettingsViewModel.kt` | `application/connector/README.md`, connector infrastructure, remote MCP design | connector application and MCP transport/server tests |
 | Theme | `ui/theme/`, `viewmodels/configuration/ThemeViewModel.kt` | theme repository and settings | JVM persistence test plus preview/device visual checks |
+| UI variant selection | `core/variants/`, `ui/variants/LocalUiVariant.kt`, `viewmodels/variants/UiVariantViewModel.kt` | DataStore repository in `infrastructure/persistance/repositories/UiVariantRepositoryImpl.kt`, debug lab in `SettingsScreen.kt`, provider in `MainActivity.kt` | `UiVariantTest`, `UiVariantPolicyTest`, `UiVariantArchitectureTest` |
 | App launch and navigation | `MainActivity.kt`, `AppNavigator.kt`, `Screen.kt` | auth/session owners and route callers | targeted navigation test; UI Automator only for device/app boundaries |
 
 Paths in the table are relative to

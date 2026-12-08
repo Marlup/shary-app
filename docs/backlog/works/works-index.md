@@ -2,7 +2,17 @@
 
 ## 2026-12-07
 
-1. **UI variant architecture phased plan**
+1. **UI variant architecture — Phase 1 foundation**
+   Added the neutral `core/variants` contract (BASELINE/Ledger/Canvas/Console),
+   a DataStore-backed selection repository with its own Hilt module, a tested
+   release policy that forces BASELINE outside debug, a debug-only Settings
+   switcher, and a `LocalUiVariant` provider at the app boundary. Added JVM tests
+   for storage/policy and a source-scanning architecture guardrail. Build passes;
+   no feature screen changes yet. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md]]. See
+   [[docs/backlog/works/2026-12-07/ui-variant-phase-1.md]].
+
+2. **UI variant architecture phased plan**
    Defined a phased architecture for runtime frontend variants without
    duplicating business logic: per-screen state/action contracts, presenter and
    host boundaries, variant layout packages, design-system extraction, Konsist
@@ -13,7 +23,7 @@
    See
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md]].
 
-2. **Full-app design extension for proposals 6–8**
+3. **Full-app design extension for proposals 6–8**
    Extended Ledger, Canvas, and Console from the six Fields states to eighteen
    states each by adding twelve screens: sign in, contacts, contact detail,
    requests, request detail, add request, share review, send receipt, settings,
@@ -25,7 +35,7 @@
    See
    [[docs/backlog/works/2026-12-07/full-app-design-extension.md]].
 
-3. **Dependency updates to the latest compatible stable stack**
+4. **Dependency updates to the latest compatible stable stack**
    Upgraded Compose BOM 2026.12, Material 3 1.5, Firebase 35.2, Kotlin 2.4.21,
    AndroidX, Hilt 2.61, OkHttp, Ktor, protobuf, and related libraries, and moved
    compileSdk to 37.1. Consolidated Firebase on the BOM, migrated the removed
@@ -35,7 +45,7 @@
    [[docs/backlog/orders_draft/2026-12-07/raw-order-update-packages.md]]. See
    [[docs/backlog/works/2026-12-07/dependency-updates.md]].
 
-4. **Fields UI proposals 6–8 and baseline comparison**
+5. **Fields UI proposals 6–8 and baseline comparison**
    Committed the pending IDE-config cleanup, ignored local agent/Python tool
    folders, and created `frontend-design-proposals-6-7-8`. Captured the current
    Fields flow on a real API 35 build (list, empty, add, detail, search,
