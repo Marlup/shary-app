@@ -254,6 +254,11 @@ Acceptance:
 - Connector policy/audit states match the actual model.
 - Auth logic untouched; only visuals and layout vary.
 
+Status (2026-12-08): Summary/review is complete (contract + presenters + hosts +
+Ledger/Canvas/Console, 39 new tests). Settings, Connectors, and Auth variants
+remain. Full suite currently 472 tests. See
+[[docs/backlog/works/2026-12-08/ui-variant-summary.md]].
+
 ## Phase 7 — Release isolation and modularization (2–4 days)
 
 Deliverables:
@@ -296,6 +301,11 @@ Acceptance:
 | Device flows | Instrumentation/UI Automator | Dialogs, IME, rotation, back |
 | Performance | Macrobenchmark + Baseline Profiles | Startup, jank, binary cost |
 | Architecture | Konsist | Forbidden dependencies |
+
+Status (2026-12-08): JVM contract/presenter tests and a self-written
+architecture guardrail are active. The Robolectric + Compose harness covers
+Fields, Contacts, and Requests (84 screenshots + semantics tests); Summary and
+device flows remain. Konsist is still replaced by the source-scanning test.
 
 ## Risks and mitigations
 

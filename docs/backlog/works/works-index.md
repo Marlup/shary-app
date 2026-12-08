@@ -80,6 +80,24 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
    See [[docs/backlog/works/2026-12-08/ui-variant-screenshot-harness.md]].
 
+9. **UI variant architecture — Summary/review variants**
+   Extracted field-value and request-key review behind one neutral
+   `SummaryUiState`/`SummaryAction`/`SummaryEffect` contract with presenters,
+   hosts, and Ledger/Canvas/Console layouts. Preserved sensitive auto-prompt and
+   relock, privacy disclosure, channel/recipient rules, Wi-Fi/owner guards,
+   email handoff, cloud receipts/retries, and response routing. Added 39 tests.
+   Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-summary.md]].
+
+10. **UI variant architecture — Contacts/Requests screenshot harness**
+    Extended the JVM harness to Contacts and Requests: 84 deterministic
+    screenshots across three features and four variants, 40 new semantics tests,
+    shared capture core, and committed comparison PNGs. Also fixed the Console
+    Requests `SENT` tab's collapsed touch bounds. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-contacts-requests-harness.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

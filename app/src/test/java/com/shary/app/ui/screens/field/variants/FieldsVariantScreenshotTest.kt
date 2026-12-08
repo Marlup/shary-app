@@ -9,6 +9,7 @@ import com.shary.app.ui.screens.field.variants.harness.captureFieldsVariant
 import com.shary.app.ui.screens.field.variants.harness.fieldsScreenshotRoot
 import com.shary.app.ui.screens.field.variants.harness.renderFieldsVariant
 import com.shary.app.ui.screens.field.variants.harness.setupScreenshotClock
+import com.shary.app.ui.screens.variants.harness.applyVariantState
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -70,8 +71,7 @@ class FieldsVariantScreenshotTest {
 
         val written = mutableListOf<File>()
         FieldsFixtures.screenshotMatrix.forEach { fixture ->
-            compose.runOnUiThread { applyState(fixture.state) }
-            compose.advanceFrames()
+            compose.applyVariantState { applyState(fixture.state) }
             written += compose.captureFieldsVariant(variant, fixture.id)
         }
 
