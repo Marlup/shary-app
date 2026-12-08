@@ -135,6 +135,16 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
     See [[docs/backlog/works/2026-12-08/ui-variant-remaining-screens-harness.md]].
 
+15. **UI variant architecture — release isolation design**
+    Wrote the Phase 7 options analysis and recommended a `standard`/`lab`
+    flavor split with a debug-only lab, a per-screen `VariantRenderers`
+    composition local, research variants in `src/lab`, and the variant test
+    suites in `testLab`. Documents the file/source-set layout, Gradle changes,
+    compatibility task for existing commands, risks, and the binary/startup
+    validation plan. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 7 — Release isolation and modularization (2–4 days)]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-release-isolation-design.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
