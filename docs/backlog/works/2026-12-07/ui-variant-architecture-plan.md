@@ -306,9 +306,11 @@ Acceptance:
 | Architecture | Konsist | Forbidden dependencies |
 
 Status (2026-12-08): JVM contract/presenter tests and a self-written
-architecture guardrail are active. The Robolectric + Compose harness covers
-Fields, Contacts, and Requests (84 screenshots + semantics tests); Summary and
-device flows remain. Konsist is still replaced by the source-scanning test.
+architecture guardrail are active. The Robolectric + Compose harness covers all
+nine surfaces — Fields, Contacts, Requests, Summary field/request review,
+Settings, Connectors, Login, and Logup — with 156 screenshots plus semantics
+tests; device flows remain. Konsist is still replaced by the source-scanning
+test.
 
 ## Risks and mitigations
 

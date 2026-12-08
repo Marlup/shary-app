@@ -123,6 +123,18 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
     See [[docs/backlog/works/2026-12-08/ui-variant-auth.md]].
 
+14. **UI variant architecture — remaining-screens screenshot harness**
+    Extended the JVM harness to Summary field and request review, Settings,
+    Connectors, Login, and Logup: 72 deterministic screenshots across six
+    sections and four variants, 24 screenshot matrix tests plus 112 semantics
+    tests, and committed comparison PNGs. Fixtures reuse the real Summary
+    privacy copy, Settings presenter, and Connector formatters; all selector
+    gaps (no error slots, baseline local password toggle, hardcoded Settings
+    surfaces under the dark scheme) are documented. Full suite green at 665
+    tests. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-remaining-screens-harness.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

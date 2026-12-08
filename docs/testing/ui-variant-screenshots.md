@@ -1,7 +1,8 @@
 # UI variant JVM screenshots and semantics
 
-Test-only harness that renders the four layout variants of Fields, Contacts, and
-Requests on the JVM, writes PNGs for visual review, and locks the shared action
+Test-only harness that renders the four layout variants of Fields, Contacts,
+Requests, Summary (field and request review), Settings, Connectors, Login, and
+Logup on the JVM, writes PNGs for visual review, and locks the shared action
 contracts with semantics tests.
 
 - Scope: `ui/screens/{field,user,request}/variants/{baseline,ledger,canvas,console}`
@@ -49,7 +50,7 @@ Why the chosen stack works here:
 ### Shared capture core
 
 `VariantCapture.kt` owns the output-path resolution, the PNG writer, the
-blank-capture guard, and the clock helpers so the three harnesses cannot drift:
+blank-capture guard, and the clock helpers so the harnesses cannot drift:
 
 - `variantScreenshotRoot(section)` resolves
   `<module>/build/reports/screenshots/<section>`.
@@ -84,6 +85,24 @@ From the repository root (`shary-app`):
 :: Requests screenshots / semantics
 .\gradlew.bat :app:testDebugUnitTest --tests "*RequestsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 .\gradlew.bat :app:testDebugUnitTest --tests "*RequestsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Summary field review screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryFieldVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryFieldVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Summary request review screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryRequestVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryRequestVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Settings screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*SettingsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*SettingsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Connectors screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*ConnectorsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*ConnectorsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Login screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*LoginVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*LoginVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+:: Logup screenshots / semantics
+.\gradlew.bat :app:testDebugUnitTest --tests "*LogupVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testDebugUnitTest --tests "*LogupVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 ```
 
 Output:
@@ -102,6 +121,36 @@ app/build/reports/screenshots/
     console/...
   requests/
     baseline/{received-populated,sent-populated,empty-received,empty-sent,searching,active-received,sent-draft}.png
+    ledger/...
+    canvas/...
+    console/...
+  summary-field/
+    baseline/{cloud-ready,sensitive-locked,delivery-receipt}.png
+    ledger/...
+    canvas/...
+    console/...
+  summary-request/
+    baseline/{request-ready,request-empty,request-partial}.png
+    ledger/...
+    canvas/...
+    console/...
+  settings/
+    baseline/{light,dark-scheme,recovery-revealed}.png
+    ledger/...
+    canvas/...
+    console/...
+  connectors/
+    baseline/{empty,grants,revoked}.png
+    ledger/...
+    canvas/...
+    console/...
+  login/
+    baseline/{idle,loading,filled}.png
+    ledger/...
+    canvas/...
+    console/...
+  logup/
+    baseline/{idle,loading,locked-credentials}.png
     ledger/...
     canvas/...
     console/...
@@ -162,6 +211,57 @@ Requests timestamps are literal state strings (`2h ago`, `1d ago`, ...); the
 variants never format a clock value, so these rows are deterministic without an
 epoch constant.
 
+## Summary field matrix
+Three deterministic states per variant (12 images). Field-value review and
+requested-keys review share one contract and one set of layouts, so both
+sections use the same harness and variant enum.
+| State | What it proves |
+|---|---|
+| `cloud-ready` | Three field values, two recipients, cloud channel selected and enabled |
+| `sensitive-locked` | Masked sensitive values, the unlock affordance, and a disabled primary action |
+| `delivery-receipt` | Per-recipient cloud receipt, `Done` primary action, both channels disabled |
+## Summary request matrix
+Three deterministic states per variant (12 images). Requested-keys review sends
+key names, not values, so the row values are aliases or `-`.
+| State | What it proves |
+|---|---|
+| `request-ready` | Three requested keys, one recipient, cloud channel ready |
+| `request-empty` | No recipient and no keys, cloud channel blocked with an explicit notice |
+| `request-partial` | Partial receipt with one failed recipient and a retry action |
+## Settings matrix
+Three frames per variant (12 images). Real presenter output drives every row, so
+labels and selections match production wording exactly.
+| State | What it proves |
+|---|---|
+| `light` | All five sections with default preferences in the production light theme |
+| `dark-scheme` | Same state rendered through a dark Material colour scheme (see the gap note) |
+| `recovery-revealed` | Recovery secret, copy/hide actions, and the rotate action |
+## Connectors matrix
+Three deterministic states per variant (12 images). Grant and audit strings come
+from the production formatters with a pinned UTC zone and `Locale.US`.
+| State | What it proves |
+|---|---|
+| `empty` | MCP disabled with no grants and an empty audit trail |
+| `grants` | MCP enabled with two active grants, audit activity, and pending/renewal counts |
+| `revoked` | All grants revoked with the inline result message |
+## Login matrix
+Three deterministic states per variant (12 images).
+| State | What it proves |
+|---|---|
+| `idle` | Empty credentials with the ready-to-submit label |
+| `loading` | In-flight sign-in with `Checking...`, disabled fields, and a disabled CTA |
+| `filled` | Filled credentials with the passphrase revealed |
+The contract has no error slot: authentication failures are host-chrome
+snackbars, so there is no layout error frame to capture (gap 1).
+## Logup matrix
+Three deterministic states per variant (12 images).
+| State | What it proves |
+|---|---|
+| `idle` | Empty form with the ready-to-submit label |
+| `loading` | In-flight creation with `Creating...`, disabled email/username, editable passphrases |
+| `locked-credentials` | Locked device credentials with the retry-unlock action |
+Authentication errors are host-chrome snackbars, so `locked-credentials` is the
+only layout-visible failure state.
 ## Semantics coverage
 
 Tests assert the exact action list produced by one click, per variant.
@@ -209,6 +309,48 @@ enables Baseline's Edit/Duplicate secondary dock actions.
 | Shelf primary | content description from shelf | content description from shelf | content description from shelf | content description from shelf |
 | Cloud inbox | content description from cloud | content description from cloud | `Cloud inbox. <description>` | `Cloud inbox. <description>` |
 
+### Summary (field and request)
+| Action | Baseline | Ledger | Canvas | Console |
+|---|---|---|---|---|
+| Back | content description `Back` | same | same | same |
+| Method selection | card title `Email`/`Cloud` + click | same, uppercase title | same | same, uppercase title |
+| Disabled method | same card with `enabled=false` | same | same | same |
+| Unlock sensitive | label `Unlock sensitive fields` | uppercase label | label | uppercase label |
+| Primary action | state label `Send encrypted via cloud` | uppercase label | label | uppercase label |
+The requested-keys projection never carries sensitive values, so that section
+asserts Back, method selection, disabled method, and the primary action only.
+### Settings
+| Action | Baseline | Ledger | Canvas | Console |
+|---|---|---|---|---|
+| Back | content description `Back` | same | same | same |
+| Open connectors | button `Open Connect` | uppercase label | label | uppercase label |
+| Toggle | first `Role.Switch` node | same | same | same |
+| Choice | chip `14d` | uppercase `14D` chip | `14d` chip | uppercase `14D` chip |
+Every test renders real presenter output; the selectors therefore also lock the
+presenter row ids and ordering they depend on.
+### Connectors
+| Action | Baseline | Ledger | Canvas | Console |
+|---|---|---|---|---|
+| Capability switch | content description `Enable MCP capability switch` | same | same | same |
+| Revoke one grant | text `Revoke` | text `Revoke` | text `Revoke` | text `REVOKE` (case-insensitive) |
+| Revoke all | text `Revoke all` | uppercase link | text `Revoke all` | uppercase action |
+### Login
+| Action | Baseline | Ledger | Canvas | Console |
+|---|---|---|---|---|
+| Submit | text `Sign in` + click | uppercase label | label | uppercase label |
+| Open signup | text `Create account` | uppercase label | label | uppercase label |
+| Email / password | first/second `SetText` field | same | same | same |
+| Password visibility | component-local only (see gap 2) | `Show password` icon | same | same |
+| Loading CTA | state label `Checking...` is disabled | same | same | same |
+### Logup
+| Action | Baseline | Ledger | Canvas | Console |
+|---|---|---|---|---|
+| Submit | text `Create Account` + click | uppercase label | label | uppercase label |
+| Back to sign-in | text `Already have an account? Sign in` | uppercase label | label | uppercase label |
+| Email | first `SetText` field | same | same | same |
+| Retry unlock | text `Retry unlock` | uppercase label | label | uppercase label |
+| Password visibility | `Show password` icon | same | same | same |
+| Confirmation visibility | last `Show password` icon | same | same | same |
 ## Known selector and layout gaps (documented, not patched)
 
 ### Fields
@@ -263,6 +405,75 @@ enables Baseline's Edit/Duplicate secondary dock actions.
    instead (Baseline renders its ring in both modes). Row-selection assertions
    therefore use a received fixture.
 
+### Summary
+1. No layout exposes a test tag. Method cards are matched by contract title
+   plus a click action: Console repeats the selected method title in its
+   non-clickable `CHANNEL` cell, so title alone is ambiguous.
+2. Ledger and Console uppercase method titles, unlock labels, and the primary
+   label; every label selector matches case-insensitively.
+3. Requested-keys review never renders the unlock affordance, so no unlock test
+   exists for that section by design.
+4. Delivery and handoff tones are paired with text labels; the tests assert the
+   shared actions, not colours. Colour-only regressions are a manual review
+   item.
+### Settings
+1. Only Back exposes a content description. Every other control is matched by
+   its state-derived label.
+2. Switches and chips expose no id. The harness assumes the first
+   `Role.Switch` is `Remember email at login` and that `14d` is unique across
+   the three choice groups; reordering presenter rows or choice options moves
+   those selectors.
+3. Ledger and Console uppercase action and chip labels, so selectors match
+   case-insensitively.
+4. Preferences render below the fold inside a `verticalScroll` column, so
+   selectors `performScrollTo()` before clicking.
+5. **The dark frame is only a scheme mapping.** Every Settings variant hardcodes
+   its page and card colours, so a dark Material scheme re-tones only
+   Material-derived pieces (switches, chips, `onSurfaceVariant` text). Baseline
+   changes slightly; Ledger and Canvas are pixel-identical between `light` and
+   `dark-scheme`; Console changes by a few pixels. Production `SharyTheme` has
+   no dark scheme yet (`AppOptionalTheme` delegates to it unchanged), so a real
+   dark-mode capture needs a production theme first.
+### Connectors
+1. Per-grant Revoke renders as `Revoke` in Baseline/Ledger/Canvas and `REVOKE`
+   in Console; the selector matches case-insensitively and needs a single-grant
+   fixture so exactly one node matches.
+2. `Revoke all` is title case in Baseline/Canvas and uppercase elsewhere.
+3. Baseline renders no page title, status line, policy section, or grant badges,
+   so parity assertions stay on the switch and the two revoke actions.
+4. Grant and audit rows sit below the fold in the longer layouts, so selectors
+   `performScrollTo()` before clicking.
+5. The grant/audit formatters default to the device zone and locale. Fixtures
+   pin `UTC` + `Locale.US`; screenshots generated in another locale would still
+   be deterministic because the harness passes both explicitly.
+### Login
+1. `LoginUiState` has no error slot: authentication failures are host-chrome
+   snackbars. The matrix therefore has no error frame; `loading` is the only
+   non-idle layout state, and an error-state capture needs a contract change.
+2. **Baseline password visibility is component-local.** Its password component
+   owns a `remember` flag and never dispatches `TogglePasswordVisibility`. The
+   harness asserts that gap explicitly (the tap must not reach the contract) and
+   asserts the action for Ledger/Canvas/Console only.
+3. Fields expose no tags and their labels differ (`Passphrase` vs the baseline
+   component's `Password`), so fields are addressed by `hasSetTextAction()`
+   order: email then password.
+4. Submit and signup labels are state-derived and uppercased in Ledger/Console;
+   the submit selector also requires a click action to stay unambiguous.
+### Logup
+1. `LogupUiState` has no error slot; authentication failures are host-chrome
+   snackbars. `locked-credentials` is the only layout-visible failure state.
+2. Field labels differ (`Password`/`Confirm Password` in Baseline,
+   `Passphrase`/`Repeat passphrase` elsewhere), so fields are addressed by
+   `hasSetTextAction()` order: email, username, password, confirmation.
+3. Both passphrase fields expose the same `Show password` content description;
+   the harness uses the first node for the passphrase and the last for the
+   confirmation.
+4. Canvas/Ledger/Console render a `Create your account` header that matches the
+   submit label case-insensitively, so the submit selector requires a click
+   action.
+5. Passphrase fields stay enabled while the email/username/submit controls
+   disable; the harness does not assert that split, so it remains a manual
+   review item (matching production).
 ## Rendering limitations
 
 - **Fonts:** `OutfitFamily`, `GupterFamily`, and `JetBrainsMonoFamily` come from
@@ -282,8 +493,10 @@ enables Baseline's Edit/Duplicate secondary dock actions.
   Menus/dialogs are closed in every matrix.
 - **Time-dependent copy:** Fields' `relativeAgeLabel` reads
   `System.currentTimeMillis()`, so matrix rows use `dateAddedEpochMs = 0` and
-  the age chip stays blank. Contacts has no clock-derived copy. Requests
-  timestamps are plain state strings supplied by the fixture.
+  the age chip stays blank. Contacts, Summary, Settings, Login, and Logup have
+  no clock-derived copy. Requests timestamps are plain state strings supplied by
+  the fixture. Connectors formats epoch seconds, so its fixtures pin `UTC` and
+  `Locale.US` to stay identical on every machine.
 - **State swaps:** `applyVariantState` waits for idleness before each capture.
   Do not replace it with a bare `runOnUiThread` + frame advance, or alternating
   fixtures will duplicate the previous frame.
@@ -313,9 +526,16 @@ Add a variant:
 ## Environment note
 
 The gate was validated as **BUILD SUCCESSFUL** with
-`:app:testDebugUnitTest` executing **433 tests in 84 suites (0 failures,
-0 errors, 0 skipped)**. APK: `app/build/outputs/apk/debug/app-debug.apk`
-(~39 MB). Screenshot output: 84 PNGs (28 Fields + 28 Contacts + 28 Requests).
+`:app:testDebugUnitTest` executing **665 tests in 110 suites (0 failures,
+0 errors, 0 skipped)**, of which **136 tests** belong to the six new harness
+sections (24 screenshot matrix walks that cut 72 PNGs, plus 112 semantics
+tests). This pass ran the unit-test gate only; build the APK separately with
+`:app:assembleDebug` when needed. Screenshot output:
+**156 PNGs** (28 Fields + 28 Contacts + 28 Requests + 12 Summary field +
+12 Summary request + 12 Settings + 12 Connectors + 12 Login + 12 Logup), each
+frame 822 x 1782 px and verified non-blank by the shared capture guard plus a
+distinct-colour sample (every new frame carries more than 40 distinct sampled
+colours).
 
 Two things can make the same command fail with a JVM crash rather than a test
 failure on a busy machine:
