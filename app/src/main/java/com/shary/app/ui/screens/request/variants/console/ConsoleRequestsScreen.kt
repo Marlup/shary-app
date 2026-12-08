@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -379,6 +380,7 @@ private fun ConsoleModeTab(
 ) {
     Column(
         modifier = Modifier
+            .width(IntrinsicSize.Min)
             .heightIn(min = 48.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         verticalArrangement = Arrangement.Center
