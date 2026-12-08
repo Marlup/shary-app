@@ -254,12 +254,13 @@ Acceptance:
 - Connector policy/audit states match the actual model.
 - Auth logic untouched; only visuals and layout vary.
 
-Status (2026-12-08): Summary/review, Settings, and Connectors are complete
-(contract/hosts + Ledger/Canvas/Console). Auth remains — the last Phase 6 block.
-Full suite currently 514 tests. See
-[[docs/backlog/works/2026-12-08/ui-variant-summary.md]],
-[[docs/backlog/works/2026-12-08/ui-variant-settings.md]], and
-[[docs/backlog/works/2026-12-08/ui-variant-connectors.md]].
+Status (2026-12-08): Phase 6 is complete. Summary/review, Settings, Connectors,
+Login, and Logup all have contract/host boundaries plus Ledger/Canvas/Console
+layouts; Baseline stays the production reference. Full suite currently 529
+tests. See [[docs/backlog/works/2026-12-08/ui-variant-summary.md]],
+[[docs/backlog/works/2026-12-08/ui-variant-settings.md]],
+[[docs/backlog/works/2026-12-08/ui-variant-connectors.md]], and
+[[docs/backlog/works/2026-12-08/ui-variant-auth.md]].
 
 ## Phase 7 — Release isolation and modularization (2–4 days)
 

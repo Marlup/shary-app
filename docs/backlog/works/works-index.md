@@ -114,6 +114,15 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
     See [[docs/backlog/works/2026-12-08/ui-variant-connectors.md]].
 
+13. **UI variant architecture — Auth variants**
+    Added hosts, neutral state/actions, and Ledger/Canvas/Console layouts for
+    Login and Logup while leaving authentication, credential unlock, validation,
+    and navigation behavior untouched. Consolidated the duplicated auth visual
+    primitives into one shared package per variant and added 15 presenter/chrome
+    tests. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 6 — Summary, Settings, Connectors, Auth]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-auth.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
