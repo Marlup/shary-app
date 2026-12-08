@@ -155,6 +155,14 @@ Risks:
 - `FieldUiManagement.kt` is 62 KB; do not fork it into variants.
 - Progressive decryption and undo timing must remain unchanged.
 
+Status (2026-12-08): implemented in
+`ui/screens/field/{contract,presentation,variants/baseline}` plus `FieldsHost`,
+keeping the existing module/package convention instead of introducing
+`feature/fields` before Gradle modules are extracted. Baseline is wired to
+`LocalUiVariant`; Ledger/Canvas/Console layouts remain for the variant phase.
+Presenter/formatting tests are green. See
+[[docs/backlog/works/2026-12-08/ui-variant-phase-2.md]].
+
 ## Phase 3 — Variant selection infrastructure (1–2 days)
 
 Deliverables:

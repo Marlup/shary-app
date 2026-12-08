@@ -1,5 +1,18 @@
 # Works Index
 
+## 2026-12-08
+
+1. **UI variant architecture — Phase 2 Fields contract and host**
+   Extracted the Fields screen behind a pure `FieldsUiState`/`FieldsAction`/
+   `FieldsEffect` contract, added a presenter that owns transient state and
+   routes to the existing ViewModel, and moved dialogs, snackbar/undo,
+   biometrics, clipboard, navigation, and lifecycle into `FieldsHost`. The
+   current production layout is now `BaselineFieldsScreen`, consuming only the
+   contract. Added 24 JVM presenter/formatting tests; no business logic or
+   visual redesign changed. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 2 — Fields contract and presenter]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-phase-2.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

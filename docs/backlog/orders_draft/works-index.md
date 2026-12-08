@@ -1,5 +1,13 @@
 # Orders Draft Index
 
+## 2026-12-08
+
+1. **Raw order backup — UI variant architecture Phase 2**
+   Direct backup of the order to proceed with the Fields contract, presenter,
+   and host extraction, including the behavior-parity and presenter-test
+   expectations. See
+   [[docs/backlog/orders_draft/2026-12-08/raw-order-ui-variant-phase-2.md]].
+
 ## 2026-12-07
 
 1. **Raw order backup - UI variant architecture plan**
