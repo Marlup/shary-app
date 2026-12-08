@@ -2,7 +2,18 @@
 
 ## 2026-12-07
 
-1. **Full-app design extension for proposals 6–8**
+1. **UI variant architecture phased plan**
+   Defined a phased architecture for runtime frontend variants without
+   duplicating business logic: per-screen state/action contracts, presenter and
+   host boundaries, variant layout packages, design-system extraction, Konsist
+   dependency rules, debug-only selection, release isolation, and evaluation
+   gates. The current UI becomes the baseline alongside Ledger, Canvas, and
+   Console. Plan source:
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-ui-variant-architecture.md]].
+   See
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md]].
+
+2. **Full-app design extension for proposals 6–8**
    Extended Ledger, Canvas, and Console from the six Fields states to eighteen
    states each by adding twelve screens: sign in, contacts, contact detail,
    requests, request detail, add request, share review, send receipt, settings,
@@ -14,7 +25,7 @@
    See
    [[docs/backlog/works/2026-12-07/full-app-design-extension.md]].
 
-2. **Dependency updates to the latest compatible stable stack**
+3. **Dependency updates to the latest compatible stable stack**
    Upgraded Compose BOM 2026.12, Material 3 1.5, Firebase 35.2, Kotlin 2.4.21,
    AndroidX, Hilt 2.61, OkHttp, Ktor, protobuf, and related libraries, and moved
    compileSdk to 37.1. Consolidated Firebase on the BOM, migrated the removed
@@ -24,7 +35,7 @@
    [[docs/backlog/orders_draft/2026-12-07/raw-order-update-packages.md]]. See
    [[docs/backlog/works/2026-12-07/dependency-updates.md]].
 
-3. **Fields UI proposals 6–8 and baseline comparison**
+4. **Fields UI proposals 6–8 and baseline comparison**
    Committed the pending IDE-config cleanup, ignored local agent/Python tool
    folders, and created `frontend-design-proposals-6-7-8`. Captured the current
    Fields flow on a real API 35 build (list, empty, add, detail, search,

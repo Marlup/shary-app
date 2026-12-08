@@ -2,21 +2,29 @@
 
 ## 2026-12-07
 
-1. **Raw order backup - full-app design extension**
+1. **Raw order backup - UI variant architecture plan**
+   Direct backup of the instruction to plan the runtime UI-variant work in
+   phases, list branches, commit and push the current work, and create a
+   dedicated implementation branch. Includes the modulability constraints and
+   the baseline/Ledger/Canvas/Console scope.
+   See
+   [[docs/backlog/orders_draft/2026-12-07/raw-order-ui-variant-architecture.md]].
+
+2. **Raw order backup - full-app design extension**
    Direct backup of the instruction to extend the three frontend directions from
    Fields to every app screen, including the decision to add a twelve-screen
    page per direction and reuse extracted stylesheets.
    See
    [[docs/backlog/orders_draft/2026-12-07/raw-order-full-app-design-extension.md]].
 
-2. **Raw order backup - dependency updates**
+3. **Raw order backup - dependency updates**
    Direct backup of the instruction to update all project packages, including
    the compatibility decisions that hold AGP at 9.2.1, Gradle at 9.4.1, and
    Kotlin at 2.4.21 while raising compileSdk to 37.1.
    See
    [[docs/backlog/orders_draft/2026-12-07/raw-order-update-packages.md]].
 
-3. **Raw order backup - Fields UI comparison proposals**
+4. **Raw order backup - Fields UI comparison proposals**
    Direct backup of the instruction to commit the current branch, create a new
    branch, and build three new versions with screenshots of the Fields, add, and
    detail screens for a GUI/UX comparison against the current frontend. Includes
