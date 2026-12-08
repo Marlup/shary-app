@@ -155,7 +155,7 @@
         <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
         <div class="app">
           <div class="auth">
-            <div class="mark">S</div>
+            <!--FIX: Too much space,not informative,not relevant <div class="mark">S</div> -->
             <div class="kicker">Personal vault</div>
             <h1>Welcome back</h1>
             <p>Your passphrase unlocks the vault on this device. Nothing is sent until you choose to share it.</p>
@@ -184,7 +184,8 @@
             <div class="contact tag-Work"><span class="avatar-lg">IV</span><div><div class="name">Iker Vidal</div><div class="meta">iker@northwind.studio</div></div><div class="right"><div class="n">1 SHARED</div><div class="chev">›</div></div></div>
             <div class="contact tag-Work"><span class="avatar-lg">NS</span><div><div class="name">Northwind Studio</div><div class="meta">billing@northwind.studio</div></div><div class="right"><div class="n">1 SHARED</div><div class="chev">›</div></div></div>
             <div class="grouphead"><h2>Health</h2><span class="n">01</span></div>
-            <div class="contact tag-Health"><span class="avatar-lg">DR</span><div><div class="name">Dr. Riera</div><div class="meta">clinic@riera.es</div></div><div class="right"><div class="n">NONE</div><div class="chev">›</div></div></div>
+            <!--FIX: NONE to UNSHARED, instead (see change below) <div class="contact tag-Health"><span class="avatar-lg">DR</span><div><div class="name">Dr. Riera</div><div class="meta">clinic@riera.es</div></div><div class="right"><div class="n">NONE</div><div class="chev">›</div></div></div> -->
+            <div class="contact tag-Health"><span class="avatar-lg">DR</span><div><div class="name">Dr. Riera</div><div class="meta">clinic@riera.es</div></div><div class="right"><div class="n">UNSHARED</div><div class="chev">›</div></div></div>
           </div>
           <div class="dockwrap"><div class="dock"><span class="mini">⌕</span><span class="label">Add a recipient</span><span class="primary">+ Contact</span></div></div>
           <nav class="bottomnav"><span class="navitem"><span class="glyph">▤</span>Fields</span><span class="navitem active"><span class="glyph">◉</span>Contacts</span><span class="navitem"><span class="glyph">▦</span>Requests</span><span class="navitem"><span class="glyph">⋯</span>More</span></nav>
@@ -216,6 +217,7 @@
               <div class="kv"><span class="k">Requested</span><span class="v mono">3 fields</span></div>
             </div>
           </div></div>
+          <!--FIX: '✎' is a button for editing, but line ~ 202 already has it - is it redundant? recommend removing it and keep the existing one -->
           <div class="dfoot"><span class="edit">✎</span><span class="send">Share fields →</span></div>
         </div>
       </div>
@@ -325,6 +327,7 @@
               <div class="kv"><span class="k mono">iban</span><span class="v mono">ES91 … 1332</span></div>
             </div>
             <div class="panel"><h3>Delivery</h3>
+              <!--FIX: In Delivery, only show the relevant information and the type selected and message, not both (what dou you think?) -->
               <div class="kv"><span class="k">☁ Cloud</span><span class="v" style="color:var(--teal)">Encrypted at rest</span></div>
               <div class="kv"><span class="k">✉ Email</span><span class="v">Not encrypted</span></div>
             </div>
@@ -346,6 +349,7 @@
             <div class="kicker">Delivery receipt</div>
             <h1>Sent to Mara</h1>
             <p>2 fields delivered by Cloud at 21:14. Mara can open them from her inbox.</p>
+            <!--FIX: I'd prefer the more informative version of messages in STEPS from Proposal 6.-->
             <div class="panel" style="margin-top:0"><h3>Steps</h3>
               <div class="kv"><span class="k">Encrypted</span><span class="v mono">21:14:02</span></div>
               <div class="kv"><span class="k">Uploaded</span><span class="v mono">21:14:03</span></div>
@@ -365,10 +369,12 @@
         <div class="statusbar"><span>9:41</span><span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-battery"></span></span></div>
         <div class="app">
           <div class="dhead"><span class="back">←</span><div class="acts"><span>Done</span></div></div>
+          <!--FIX: Consider removing the line 'demo@shary.local · local vault' as it is already accounted in the 'ACCOUNT' section; (what do you think?) -->
           <div style="padding:6px 20px 0"><div class="kicker">Personal vault</div><h1 style="font-family:var(--font-serif);font-size:28px;font-weight:600;margin:3px 0 4px">Settings</h1><div class="sub" style="font-size:11px;color:var(--muted)">demo@shary.local · local vault</div></div>
           <div class="scroll"><div class="settings">
             <div class="sgroup"><h3>Account</h3><div class="spanel"><div class="srow"><span class="label">Email</span><span class="value">demo@shary.local</span></div><div class="srow"><span class="label">Session timeout</span><span class="value">10 MIN</span><span class="chev">›</span></div></div></div>
             <div class="sgroup"><h3>Security</h3><div class="spanel"><div class="srow"><span class="label">Change passphrase</span><span class="chev">›</span></div><div class="srow"><span class="label">Recovery secret</span><span class="value">SET</span><span class="chev">›</span></div></div></div>
+            <!--FIX: Consider a expandable menu of them options instead of the propose solution which can be saturated if options grow. See how proposal 6 does it. -->
             <div class="sgroup"><h3>Appearance</h3><div class="spanel"><div class="srow"><span class="label">Theme</span><span class="swatches"><i style="background:#FAF7F2"></i><i style="background:#B4552D"></i><i style="background:#1F5F5B"></i><i style="background:#23211C"></i></span></div><div class="srow"><span class="label">Compact lists</span><span class="switch on"></span></div></div></div>
             <div class="sgroup"><h3>Data</h3><div class="spanel"><div class="srow"><span class="label">Export encrypted vault</span><span class="chev">›</span></div><div class="srow"><span class="label">Import vault</span><span class="chev">›</span></div></div></div>
             <div class="sgroup"><h3>Connectors</h3><div class="spanel"><div class="srow"><span class="label">MCP access</span><span class="value">1 PAIRED</span><span class="chev">›</span></div></div></div>
@@ -430,11 +436,13 @@
           <div class="scrim"></div>
           <div class="sheet" style="height:54%">
             <div class="handle"></div>
+            <!--Fix: what if we have more than one incoming user fields? how is that shown? -->
             <div class="head"><h2>Cloud inbox</h2><div class="hint">2 new fields from Mara Solís.</div></div>
             <div class="body">
               <div class="inbox"><div class="item"><div><div class="k">Driving licence</div><div class="meta">Mara · 4 min ago · Text</div></div><div class="acts"><span class="ok">Accept</span><span class="no">Decline</span></div></div>
               <div class="item"><div><div class="k">Work email</div><div class="meta">Mara · 4 min ago · Email</div></div><div class="acts"><span class="ok">Accept</span><span class="no">Decline</span></div></div></div>
             </div>
+            <!--FIX: A 'Decline all' button might be relevant -->
             <div class="foot"><div class="btn">Accept all</div><div class="note">Accepted fields are decrypted on this device.</div></div>
           </div>
         </div>
