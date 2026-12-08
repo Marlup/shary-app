@@ -23,6 +23,15 @@
    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 4 — Fields variants]].
    See [[docs/backlog/works/2026-12-08/ui-variant-fields-layouts.md]].
 
+3. **UI variant architecture — Contacts extraction**
+   Extracted Contacts behind a neutral contract, presenter, and host while
+   preserving the legacy double selection handoff (`cacheUsers` vs
+   `persistSelectedUsers`), the contact-tag ViewModel, detail-delete selection
+   rule, and suspend/nullable request recipients. The current layout is the
+   BASELINE variant; added 29 JVM presenter/formatting tests. Plan source:
+   [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 5 — Contacts and Requests]].
+   See [[docs/backlog/works/2026-12-08/ui-variant-contacts.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**
