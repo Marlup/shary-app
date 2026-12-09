@@ -43,7 +43,6 @@ import com.shary.app.ui.connector.contract.ConnectorsGrantUi
 import com.shary.app.ui.connector.contract.ConnectorsPolicyRowUi
 import com.shary.app.ui.connector.contract.ConnectorsTone
 import com.shary.app.ui.connector.contract.ConnectorsUiState
-import com.shary.app.ui.connector.variants.connectorGrantBreakdown
 import com.shary.app.ui.connector.variants.connectorGrantMeta
 import com.shary.app.ui.connector.variants.connectorsToneGlyph
 import com.shary.app.ui.theme.JetBrainsMonoFamily
@@ -86,7 +85,6 @@ fun ConsoleConnectorsScreen(
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        ConsoleHead(state)
         ConsoleCapability(state, onAction)
         ConsoleGrants(state, onAction)
         ConsolePolicy(state.policy)
@@ -95,40 +93,6 @@ fun ConsoleConnectorsScreen(
             text = ConnectorsCopy.FOOTNOTE,
             style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.5.sp),
             color = Faint
-        )
-    }
-}
-
-@Composable
-private fun ConsoleHead(state: ConnectorsUiState) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "CONNECTIONS",
-                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.2.sp),
-                color = Faint,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = if (state.mcpEnabled) "MCP ON" else "MCP OFF",
-                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.8.sp),
-                color = if (state.mcpEnabled) Lime else Danger
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "Connect",
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-        )
-        Text(
-            text = "${state.statusLine.uppercase()} · ${connectorGrantBreakdown(state.grants)}",
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.6.sp),
-            color = Muted
         )
     }
 }
@@ -200,15 +164,13 @@ private fun ConsoleCapability(
                 )
             }
         }
-        Text(
-            text = state.capabilityExplanation,
-            style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.sp, color = Muted)
-        )
-        Text(
-            text = state.approvalSummary.uppercase(),
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.4.sp),
-            color = Muted
-        )
+        if (state.hasApprovals) {
+            Text(
+                text = state.approvalSummary.uppercase(),
+                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.4.sp),
+                color = Muted
+            )
+        }
         state.message?.let { message ->
             Text(
                 text = message,

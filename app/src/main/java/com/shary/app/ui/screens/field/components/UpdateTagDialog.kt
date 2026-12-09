@@ -18,12 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.shary.app.ui.theme.SharyRadius
-import com.shary.app.ui.theme.SurfaceLight
-import com.shary.app.ui.theme.Violet200
-import com.shary.app.ui.theme.Violet500
-import com.shary.app.ui.theme.Violet600
-import com.shary.app.ui.theme.Violet900
 import com.shary.app.core.domain.types.valueobjects.TagNameContract
 import com.shary.app.core.domain.types.valueobjects.TagNameValidation
 import com.shary.app.core.domain.types.valueobjects.defaultMessage
@@ -48,14 +42,14 @@ fun UpdateTagDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
-        shape = SharyRadius.dialog,
-        containerColor = SurfaceLight,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         title = {
             Text(
                 text = "Update tag",
                 style = MaterialTheme.typography.headlineLarge,
-                color = Violet900
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -69,10 +63,10 @@ fun UpdateTagDialog(
                     enabled = !isSaving,
                     label = { Text("Tag name") },
                     singleLine = true,
-                    shape = SharyRadius.input,
+                    shape = MaterialTheme.shapes.medium,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Violet600,
-                        unfocusedBorderColor = Violet200
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -98,7 +92,7 @@ fun UpdateTagDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isSaving) {
-                Text(text = "Cancel", color = Violet500, style = MaterialTheme.typography.labelLarge)
+                Text(text = "Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
             }
         },
         confirmButton = {
@@ -111,7 +105,7 @@ fun UpdateTagDialog(
             ) {
                 Text(
                     text = if (isSaving) "Saving..." else "Update",
-                    color = Violet600,
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge
                 )
             }

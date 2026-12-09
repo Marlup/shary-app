@@ -57,8 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shary.app.ui.theme.DestructiveBg
-import com.shary.app.ui.theme.DestructiveText
 import com.shary.app.ui.theme.SharyRadius
 import com.shary.app.ui.theme.SurfaceLight
 import kotlin.math.roundToInt
@@ -548,8 +546,8 @@ private fun SharyModalFooter(
                 onClick = onDestructiveAction,
                 enabled = action.enabled && !isBusy,
                 colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = DestructiveBg,
-                    contentColor = DestructiveText
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
                 ),
                 modifier = Modifier
                     .fillMaxWidth()

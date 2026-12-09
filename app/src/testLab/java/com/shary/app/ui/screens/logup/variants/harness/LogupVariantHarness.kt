@@ -19,8 +19,10 @@ import com.shary.app.ui.screens.logup.variants.ledger.LedgerLogupScreen
 import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import java.io.File
 import org.junit.Assert.assertEquals
+import com.shary.app.core.variants.UiVariant
 
 /** The four Create-account variants, kept in the order used by reports. */
 internal enum class LogupVariantId(val dirName: String, val displayName: String) {
@@ -42,6 +44,7 @@ internal fun LogupVariantHost(
     state: LogupUiState,
     onAction: (LogupAction) -> Unit
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -56,6 +59,7 @@ internal fun LogupVariantHost(
 
             LogupVariantId.CONSOLE -> ConsoleLogupScreen(state = state, onAction = onAction)
         }
+    }
     }
 }
 

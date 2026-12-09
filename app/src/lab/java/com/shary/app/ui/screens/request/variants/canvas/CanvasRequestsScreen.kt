@@ -83,6 +83,8 @@ import com.shary.app.ui.screens.request.variants.toSharyStatusTone
 import com.shary.app.ui.theme.GupterFamily
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Ivory = Color(0xFFFAF7F2)
 private val Card = Color(0xFFFFFFFF)
@@ -133,7 +135,18 @@ fun CanvasRequestsScreen(
                 } else {
                     CanvasShelfBar(state = state, onAction = onAction)
                 }
-                CanvasNavigationBar(onAction = onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.REQUESTS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> RequestsSectionTab.FIELDS
+                            SectionTab.CONNECT -> RequestsSectionTab.CONNECT
+                            SectionTab.USERS -> RequestsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> RequestsSectionTab.REQUESTS
+                        }
+                        onAction(RequestsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -184,11 +197,6 @@ private fun CanvasHeader(state: RequestsUiState, onAction: (RequestsAction) -> U
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "PERSONAL VAULT",
-                style = micro.copy(fontSize = 9.sp, letterSpacing = 1.7.sp),
-                color = Faint
-            )
             Text(
                 text = "Requests",
                 style = TextStyle(
@@ -764,80 +772,6 @@ private fun CanvasShelfBar(state: RequestsUiState, onAction: (RequestsAction) ->
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun CanvasNavigationBar(onAction: (RequestsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Ivory)
-            .navigationBarsPadding()
-            .height(56.dp)
-    ) {
-        CanvasNavItem(
-            label = "Fields",
-            selected = false,
-            icon = Icons.AutoMirrored.Filled.List,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = "Connect",
-            selected = false,
-            icon = Icons.Default.Link,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = "Contacts",
-            selected = false,
-            icon = Icons.Default.Person,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONTACTS)) },
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = RequestsSectionTab.REQUESTS.navigationLabel(),
-            selected = true,
-            icon = Icons.Default.Description,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun CanvasNavItem(
-    label: String,
-    selected: Boolean,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) Teal else Faint,
-            modifier = Modifier.size(17.dp)
-        )
-        Text(
-            text = label,
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 9.5.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-            ),
-            color = if (selected) Teal else Muted,
-            modifier = Modifier.padding(top = 2.dp)
-        )
     }
 }
 

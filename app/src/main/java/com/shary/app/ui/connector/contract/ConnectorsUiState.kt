@@ -26,28 +26,31 @@ data class ConnectorsUiState(
     val activityCount: Int get() = activity.size
     val hasGrants: Boolean get() = grants.isNotEmpty()
 
-    /** Top-bar subtitle: the same wording the pre-variant screen used. */
+    /** Top-bar subtitle: one short status, never a second explanation. */
     val statusLine: String
-        get() = if (mcpEnabled) "$grantCount active grant(s)" else "MCP capability disabled"
-
-    /**
-     * The explicit consequence of the current capability state. When MCP is
-     * off this is the specific reason the capability is inactive, so the toggle
-     * never looks disabled without explanation.
-     */
-    val capabilityExplanation: String
-        get() = if (mcpEnabled) {
-            ConnectorsCopy.ENABLED_EXPLANATION
-        } else {
-            ConnectorsCopy.DISABLED_EXPLANATION
+        get() {
+            if (!mcpEnabled) return "MCP capability off"
+            val noun = if (grantCount == 1) "grant" else "grants"
+            return "$grantCount active $noun"
         }
 
+    /** Only rendered when a non-zero count needs attention. */
+    val hasApprovals: Boolean get() = pendingApprovalCount > 0 || renewalRequiredCount > 0
     val approvalSummary: String
-        get() = "Pending owner approvals: $pendingApprovalCount | " +
-            "Grants near renewal: $renewalRequiredCount"
+        get() = buildString {
+            if (pendingApprovalCount > 0) {
+                append(pendingApprovalCount)
+                append(if (pendingApprovalCount == 1) " pending approval" else " pending approvals")
+            }
+            if (renewalRequiredCount > 0) {
+                if (isNotEmpty()) append(" · ")
+                append(renewalRequiredCount)
+                append(if (renewalRequiredCount == 1) " renewal due" else " renewals due")
+            }
+        }
 
-    val grantsHeadline: String get() = "Active vault grants: $grantCount"
-    val activityHeadline: String get() = "Recent MCP activity: $activityCount"
+    val grantsHeadline: String get() = "Vault grants: $grantCount"
+    val activityHeadline: String get() = "Recent activity: $activityCount"
 }
 
 /**
@@ -105,27 +108,16 @@ data class ConnectorsPolicyRowUi(
 
 /** Fixed Connectors copy, kept in one place so variants cannot drift. */
 object ConnectorsCopy {
-    const val CAPABILITY_TITLE = "Enable MCP capability"
+    const val CAPABILITY_TITLE = "MCP capability"
     const val CAPABILITY_DESCRIPTION =
-        "Allow OAuth approval links, background agent sync, and vault grant " +
-            "execution on this device."
-    const val ENDPOINT_LABEL = "Public MCP endpoint"
-    const val ENABLED_EXPLANATION =
-        "Connect from Codex, Claude, or another OAuth-capable MCP client. " +
-            "Complete OAuth there, then approve scopes in Shary."
-    const val DISABLED_EXPLANATION =
-        "MCP is currently disabled. Approval links, background sync, and grant " +
-            "execution stay inactive until you enable this capability."
-    const val EMPTY_GRANTS =
-        "No active vault grants. Start OAuth from your MCP client, then approve " +
-            "the requested scopes in Shary."
-    const val EMPTY_ACTIVITY = "No MCP activity yet."
+        "Approved agents can read only the fields you share."
+    const val ENDPOINT_LABEL = "Endpoint"
+    const val EMPTY_GRANTS = "No active grants."
+    const val EMPTY_ACTIVITY = "No activity yet."
     const val REVOKE = "Revoke"
     const val REVOKE_ALL = "Revoke all"
-    const val CAPABILITY_SWITCH_DESCRIPTION = "Enable MCP capability switch"
-    const val FOOTNOTE =
-        "Writes stay approval-gated on this device. Renewal prompts appear during " +
-            "the final 7 days of a grant when MCP capability is enabled."
+    const val CAPABILITY_SWITCH_DESCRIPTION = "MCP capability switch"
+    const val FOOTNOTE = "Writes stay approval-gated on this device."
     const val POLICY_SECTION = "Policy"
-    const val AUDIT_SECTION = "Audit"
+    const val AUDIT_SECTION = "Activity"
 }

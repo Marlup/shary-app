@@ -79,6 +79,8 @@ import com.shary.app.ui.screens.user.variants.tagFilterCount
 import com.shary.app.ui.screens.user.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Paper = Color(0xFFF7F6F2)
 private val Ink = Color(0xFF131619)
@@ -121,7 +123,18 @@ fun LedgerContactsScreen(
                 } else {
                     LedgerDock(onAction)
                 }
-                LedgerNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.USERS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> ContactsSectionTab.FIELDS
+                            SectionTab.CONNECT -> ContactsSectionTab.CONNECT
+                            SectionTab.USERS -> ContactsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> ContactsSectionTab.REQUESTS
+                        }
+                        onAction(ContactsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -154,11 +167,6 @@ private fun LedgerTopBar(state: ContactsUiState, onAction: (ContactsAction) -> U
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "SHARY / CONTACTS",
-                style = mono.copy(fontSize = 9.sp, letterSpacing = 1.6.sp),
-                color = Muted
-            )
             Text(
                 text = "Contacts",
                 style = TextStyle(
@@ -639,71 +647,6 @@ private fun LedgerDock(onAction: (ContactsAction) -> Unit) {
             text = "SELECT TO SEND",
             style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.5.sp),
             color = Faint
-        )
-    }
-}
-
-@Composable
-private fun LedgerNavBar(onAction: (ContactsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Paper)
-            .height(56.dp)
-            .navigationBarsPadding()
-    ) {
-        LedgerNavItem(
-            label = "Fields",
-            selected = false,
-            icon = { tint -> Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Connect",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Link, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Contacts",
-            selected = true,
-            icon = { tint -> Icon(Icons.Default.Person, null, Modifier.size(17.dp), tint = tint) },
-            onClick = {},
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Requests",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Inbox, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun LedgerNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Accent else Muted)
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.3.sp),
-            color = if (selected) Accent else Muted,
-            modifier = Modifier.padding(top = 1.dp)
         )
     }
 }

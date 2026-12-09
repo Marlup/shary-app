@@ -527,7 +527,7 @@ Add a variant:
 ## Environment note
 
 The gate was validated as **BUILD SUCCESSFUL** with
-`:app:testLabDebugUnitTest` executing **670 tests in 111 suites (0 failures,
+`:app:testLabDebugUnitTest` executing **671 tests in 111 suites (0 failures,
 0 errors, 0 skipped)**, of which **136 tests** belong to the six new harness
 sections (24 screenshot matrix walks that cut 72 PNGs, plus 112 semantics
 tests). This pass ran the unit-test gate only; build the APK separately with

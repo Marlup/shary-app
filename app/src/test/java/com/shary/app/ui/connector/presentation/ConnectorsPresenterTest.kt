@@ -110,7 +110,7 @@ class ConnectorsPresenterTest {
         assertEquals(listOf("new", "old"), state.grants.map { it.clientId })
         assertEquals(2, state.grantCount)
         assertTrue(state.hasGrants)
-        assertEquals("Active vault grants: 2", state.grantsHeadline)
+        assertEquals("Vault grants: 2", state.grantsHeadline)
         assertEquals("https://mcp.example.dev", state.endpoint)
     }
 
@@ -124,22 +124,20 @@ class ConnectorsPresenterTest {
 
         assertEquals(listOf("op7", "op6", "op5", "op4", "op3"), state.activity.map { it.operation })
         assertEquals(5, state.activityCount)
-        assertEquals("Recent MCP activity: 5", state.activityHeadline)
+        assertEquals("Recent activity: 5", state.activityHeadline)
         assertEquals("op7 • allowed", state.activity.first().label)
     }
 
     @Test
-    fun capabilityStateDrivesStatusLineAndDisabledReason() = runPresenterTest { env ->
+    fun capabilityStateDrivesTheShortStatusLine() = runPresenterTest { env ->
         env.source.mcpEnabled.value = false
         var state = env.presenter.state.value
-        assertEquals("MCP capability disabled", state.statusLine)
-        assertEquals(ConnectorsCopy.DISABLED_EXPLANATION, state.capabilityExplanation)
+        assertEquals("MCP capability off", state.statusLine)
         assertFalse(state.mcpEnabled)
 
         env.source.mcpEnabled.value = true
         state = env.presenter.state.value
-        assertEquals("0 active grant(s)", state.statusLine)
-        assertEquals(ConnectorsCopy.ENABLED_EXPLANATION, state.capabilityExplanation)
+        assertEquals("0 active grants", state.statusLine)
     }
 
     @Test
@@ -153,7 +151,7 @@ class ConnectorsPresenterTest {
         assertEquals(2, state.pendingApprovalCount)
         assertEquals(1, state.renewalRequiredCount)
         assertEquals(
-            "Pending owner approvals: 2 | Grants near renewal: 1",
+            "2 pending approvals · 1 renewal due",
             state.approvalSummary
         )
         assertEquals("Vault grant revoked", state.message)
@@ -195,7 +193,7 @@ class ConnectorsPresenterTest {
             val state = presenter.state.value
 
             assertEquals(1, state.grantCount)
-            assertEquals("1 active grant(s)", state.statusLine)
+            assertEquals("1 active grant", state.statusLine)
         } finally {
             scope.cancel()
         }

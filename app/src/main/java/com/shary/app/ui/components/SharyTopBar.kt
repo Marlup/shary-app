@@ -12,9 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shary.app.ui.theme.SurfaceLight
-import com.shary.app.ui.theme.TextMuted
-import com.shary.app.ui.theme.Violet200
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +22,7 @@ fun SharyTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Surface(
-        color = SurfaceLight,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -44,7 +41,7 @@ fun SharyTopBar(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextMuted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -56,7 +53,7 @@ fun SharyTopBar(
             )
             HorizontalDivider(
                 thickness = 1.dp,
-                color = Violet200
+                color = MaterialTheme.colorScheme.outlineVariant
             )
         }
     }

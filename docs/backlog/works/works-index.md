@@ -21,6 +21,17 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 8 — Evaluation and decision (continuous)]].
     See [[docs/backlog/works/2026-12-09/ui-variant-evaluation-prep.md]].
 
+3. **UI variant architecture — chrome, dialogs, and header consistency**
+    Replaced per-screen bottom bars with one fixed 60 dp variant-aware bar, added
+    `VariantTheme` so Material dialogs, sheets, menus, snackbars, and top bars
+    follow the selected palette, and made shared buttons/modal chrome theme-aware.
+    Removed repeated Fields/Contacts/Requests kickers, compacted Connect to one
+    title/status with a fixed capability description and non-zero attention
+    counts, and wrapped the screenshot harness in the same theme. Standard suite
+    443 tests, lab suite 671 tests, both green. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+    See [[docs/backlog/works/2026-12-09/ui-variant-ui-consistency.md]].
+
 ## 2026-12-08
 
 1. **UI variant architecture — Phase 2 Fields contract and host**

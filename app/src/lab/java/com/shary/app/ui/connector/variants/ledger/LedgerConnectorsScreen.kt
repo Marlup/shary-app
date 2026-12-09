@@ -43,7 +43,6 @@ import com.shary.app.ui.connector.contract.ConnectorsGrantUi
 import com.shary.app.ui.connector.contract.ConnectorsPolicyRowUi
 import com.shary.app.ui.connector.contract.ConnectorsTone
 import com.shary.app.ui.connector.contract.ConnectorsUiState
-import com.shary.app.ui.connector.variants.connectorGrantBreakdown
 import com.shary.app.ui.connector.variants.connectorGrantMeta
 import com.shary.app.ui.connector.variants.connectorsToneGlyph
 import com.shary.app.ui.theme.JetBrainsMonoFamily
@@ -84,10 +83,8 @@ fun LedgerConnectorsScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        LedgerHead(state)
-        Spacer(Modifier.height(14.dp))
         LedgerCapability(state, onAction)
-        LedgerSectionLine(label = "Connectors", trailing = connectorGrantBreakdown(state.grants))
+        LedgerSectionLine(label = "VAULT GRANTS", trailing = "${state.grantCount}")
         LedgerGrants(state, onAction)
         LedgerSectionLine(label = ConnectorsCopy.POLICY_SECTION.uppercase(), trailing = "ENFORCED")
         LedgerPolicy(state.policy)
@@ -101,45 +98,6 @@ fun LedgerConnectorsScreen(
             text = ConnectorsCopy.FOOTNOTE,
             style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.sp, color = Faint)
         )
-    }
-}
-
-@Composable
-private fun LedgerHead(state: ConnectorsUiState) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "CONNECT · MCP",
-                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.2.sp),
-                color = Faint,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = if (state.mcpEnabled) "ON" else "OFF",
-                style = mono.copy(fontSize = 9.sp, letterSpacing = 1.sp),
-                color = if (state.mcpEnabled) Accent else Danger
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "Connect",
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.Bold,
-                color = Ink
-            )
-        )
-        Text(
-            text = state.statusLine,
-            style = mono.copy(fontSize = 10.sp, letterSpacing = 0.4.sp),
-            color = Muted
-        )
-        Spacer(Modifier.height(10.dp))
-        HorizontalDivider(color = LineStrong)
     }
 }
 
@@ -203,15 +161,13 @@ private fun LedgerCapability(
                 color = Ink
             )
         }
-        Text(
-            text = state.capabilityExplanation,
-            style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.5.sp, color = Muted)
-        )
-        Text(
-            text = state.approvalSummary,
-            style = mono.copy(fontSize = 9.5.sp, letterSpacing = 0.3.sp),
-            color = Muted
-        )
+        if (state.hasApprovals) {
+            Text(
+                text = state.approvalSummary,
+                style = mono.copy(fontSize = 9.5.sp, letterSpacing = 0.3.sp),
+                color = Muted
+            )
+        }
         state.message?.let { message ->
             Text(
                 text = message,

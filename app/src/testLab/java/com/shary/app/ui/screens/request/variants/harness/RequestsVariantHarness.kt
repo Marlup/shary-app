@@ -19,8 +19,10 @@ import com.shary.app.ui.screens.request.variants.ledger.LedgerRequestsScreen
 import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import java.io.File
 import org.junit.Assert.assertEquals
+import com.shary.app.core.variants.UiVariant
 
 /** The four Requests variants, kept in the order used by reports. */
 internal enum class RequestsVariantId(val dirName: String, val displayName: String) {
@@ -42,6 +44,7 @@ internal fun RequestsVariantHost(
     state: RequestsUiState,
     onAction: (RequestsAction) -> Unit
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -73,6 +76,7 @@ internal fun RequestsVariantHost(
                 snackbarHost = snackbarHost
             )
         }
+    }
     }
 }
 

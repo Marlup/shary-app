@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.screens.user.contract.ContactsAction
 import com.shary.app.ui.screens.user.contract.ContactsUiState
 import com.shary.app.ui.screens.user.variants.baseline.BaselineContactsScreen
@@ -19,6 +20,7 @@ import com.shary.app.ui.screens.user.variants.ledger.LedgerContactsScreen
 import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import java.io.File
 import org.junit.Assert.assertEquals
 
@@ -42,6 +44,7 @@ internal fun ContactsVariantHost(
     state: ContactsUiState,
     onAction: (ContactsAction) -> Unit
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -73,6 +76,7 @@ internal fun ContactsVariantHost(
                 snackbarHost = snackbarHost
             )
         }
+    }
     }
 }
 

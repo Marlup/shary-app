@@ -81,6 +81,8 @@ import com.shary.app.ui.screens.user.variants.toVariantTagVisual
 import com.shary.app.ui.theme.GupterFamily
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Ivory = Color(0xFFFAF7F2)
 private val CardColor = Color(0xFFFFFFFF)
@@ -125,7 +127,18 @@ fun CanvasContactsScreen(
                 } else {
                     CanvasDock(onAction)
                 }
-                CanvasNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.USERS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> ContactsSectionTab.FIELDS
+                            SectionTab.CONNECT -> ContactsSectionTab.CONNECT
+                            SectionTab.USERS -> ContactsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> ContactsSectionTab.REQUESTS
+                        }
+                        onAction(ContactsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -168,11 +181,6 @@ private fun CanvasTopBar(state: ContactsUiState, onAction: (ContactsAction) -> U
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "PERSONAL DIRECTORY",
-                style = micro.copy(fontSize = 9.sp, letterSpacing = 1.7.sp),
-                color = Faint
-            )
             Text(
                 text = "Contacts",
                 style = TextStyle(
@@ -698,75 +706,6 @@ private fun CanvasMiniAction(label: String, onClick: () -> Unit) {
             ),
             color = Teal,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
-        )
-    }
-}
-
-@Composable
-private fun CanvasNavBar(onAction: (ContactsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Ivory)
-            .height(56.dp)
-            .navigationBarsPadding()
-    ) {
-        CanvasNavItem(
-            label = "Fields",
-            selected = false,
-            icon = { tint -> Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = "Connect",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Link, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = "Contacts",
-            selected = true,
-            icon = { tint -> Icon(Icons.Default.Person, null, Modifier.size(17.dp), tint = tint) },
-            onClick = {},
-            modifier = Modifier.weight(1f)
-        )
-        CanvasNavItem(
-            label = "Requests",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Inbox, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun CanvasNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Teal else Faint)
-        Text(
-            text = label,
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 9.5.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-            ),
-            color = if (selected) Teal else Muted,
-            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }

@@ -28,6 +28,7 @@ import com.shary.app.infrastructure.connector.remote.RemoteMcpCoordinator
 import com.shary.app.ui.connector.RemoteMcpDialogs
 import com.shary.app.ui.screens.home.utils.AppNavigator
 import com.shary.app.ui.theme.AppOptionalTheme
+import com.shary.app.ui.theme.VariantTheme
 import com.shary.app.ui.variants.LocalUiVariant
 import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.ui.variants.VariantRenderers
@@ -81,21 +82,23 @@ class MainActivity : AppCompatActivity() {
             val activeVariant = UiVariantPolicy.activeVariant(BuildConfig.DEBUG, debugVariant)
 
             AppOptionalTheme(theme = selectedTheme) {
-                Surface {
-                    CompositionLocalProvider(
-                        LocalUiVariant provides activeVariant,
-                        LocalVariantRenderers provides variantRenderers
-                    ) {
-                        AppNavigator(
-                            onThemeSelected = { theme ->
-                                themeViewModel.updateTheme(theme)
-                            }
-                        )
-                        RemoteMcpDialogs(
-                            activity = this@MainActivity,
-                            coordinator = remoteMcpCoordinator,
-                            enabled = settings.mcpEnabled
-                        )
+                VariantTheme(variant = activeVariant) {
+                    Surface {
+                        CompositionLocalProvider(
+                            LocalUiVariant provides activeVariant,
+                            LocalVariantRenderers provides variantRenderers
+                        ) {
+                            AppNavigator(
+                                onThemeSelected = { theme ->
+                                    themeViewModel.updateTheme(theme)
+                                }
+                            )
+                            RemoteMcpDialogs(
+                                activity = this@MainActivity,
+                                coordinator = remoteMcpCoordinator,
+                                enabled = settings.mcpEnabled
+                            )
+                        }
                     }
                 }
             }

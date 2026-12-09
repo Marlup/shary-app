@@ -157,16 +157,6 @@ private fun CanvasHead(state: SettingsUiState, onAction: (SettingsAction) -> Uni
                 )
             }
         }
-        Text(
-            text = "PERSONAL VAULT",
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 1.4.sp,
-                color = Terracotta
-            )
-        )
         Spacer(Modifier.height(3.dp))
         Text(
             text = state.title,

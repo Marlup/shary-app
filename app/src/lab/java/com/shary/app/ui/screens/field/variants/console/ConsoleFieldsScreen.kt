@@ -72,6 +72,8 @@ import com.shary.app.ui.screens.field.variants.relativeAgeLabel
 import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Bg = Color(0xFF0E1116)
 private val Panel = Color(0xFF151A20)
@@ -103,8 +105,7 @@ fun ConsoleFieldsScreen(
         containerColor = Bg,
         topBar = {
             Column(modifier = Modifier.statusBarsPadding()) {
-                ConsoleStatusRow(state)
-                ConsoleTitleRow(state, onAction)
+                        ConsoleTitleRow(state, onAction)
                 ConsoleCommand(state, onAction)
                 ConsoleModes(state, onAction)
                 ConsoleListHead(state)
@@ -117,7 +118,18 @@ fun ConsoleFieldsScreen(
                 } else {
                     ConsoleDock(state, onAction)
                 }
-                ConsoleNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.FIELDS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> FieldsSectionTab.FIELDS
+                            SectionTab.CONNECT -> FieldsSectionTab.CONNECT
+                            SectionTab.USERS -> FieldsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> FieldsSectionTab.REQUESTS
+                        }
+                        onAction(FieldsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -175,43 +187,6 @@ fun ConsoleFieldsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ConsoleStatusRow(state: FieldsUiState) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .background(
-                        if (state.cloud.ready) Color(0xFF57C58F) else Faint,
-                        RoundedCornerShape(50)
-                    )
-            )
-            Spacer(Modifier.width(7.dp))
-            Text(
-                text = if (state.cloud.ready) {
-                    "CLOUD ${state.cloud.statusLabel.uppercase()}"
-                } else {
-                    "LOCAL ONLY"
-                },
-                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-                color = if (state.cloud.ready) Color(0xFF8FCBB2) else Faint
-            )
-        }
-        Text(
-            text = "AES · LOCAL",
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-            color = Faint
-        )
     }
 }
 
@@ -730,55 +705,6 @@ private fun ConsoleSelectionBar(state: FieldsUiState, onAction: (FieldsAction) -
                 modifier = Modifier.size(18.dp)
             )
         }
-    }
-}
-
-@Composable
-private fun ConsoleNavBar(onAction: (FieldsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF0A0C10))
-            .height(54.dp)
-            .navigationBarsPadding()
-    ) {
-        ConsoleNavItem("FIELDS", true, { tint ->
-            Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(16.dp), tint = tint)
-        }, {}, Modifier.weight(1f))
-        ConsoleNavItem("CONNECT", false, { tint ->
-            Icon(Icons.Default.Link, null, Modifier.size(16.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONNECT)) }, Modifier.weight(1f))
-        ConsoleNavItem("CONTACTS", false, { tint ->
-            Icon(Icons.Default.Person, null, Modifier.size(16.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONTACTS)) }, Modifier.weight(1f))
-        ConsoleNavItem("REQUESTS", false, { tint ->
-            Icon(Icons.Default.Inbox, null, Modifier.size(16.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.REQUESTS)) }, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun ConsoleNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Lime else Faint)
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 7.5.sp, letterSpacing = 0.8.sp),
-            color = if (selected) Lime else Faint,
-            modifier = Modifier.padding(top = 1.dp)
-        )
     }
 }
 

@@ -114,21 +114,18 @@ private fun BaselineCapabilityCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = state.capabilityExplanation,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = state.approvalSummary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (state.hasApprovals) {
+                    Text(
+                        text = state.approvalSummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 state.message?.let { message ->
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Violet700
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }

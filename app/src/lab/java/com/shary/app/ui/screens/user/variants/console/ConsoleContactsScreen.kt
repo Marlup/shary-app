@@ -77,6 +77,8 @@ import com.shary.app.ui.screens.user.variants.tagFilterCount
 import com.shary.app.ui.screens.user.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Bg = Color(0xFF0E1116)
 private val Panel = Color(0xFF151A20)
@@ -108,8 +110,7 @@ fun ConsoleContactsScreen(
         containerColor = Bg,
         topBar = {
             Column(modifier = Modifier.statusBarsPadding()) {
-                ConsoleStatusRow(state)
-                ConsoleTitleRow(state, onAction)
+                        ConsoleTitleRow(state, onAction)
                 ConsoleCommand(state, onAction)
                 ConsoleModes(state, onAction)
                 ConsoleListHead(state)
@@ -123,7 +124,18 @@ fun ConsoleContactsScreen(
                 } else {
                     ConsoleDock(onAction)
                 }
-                ConsoleNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.USERS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> ContactsSectionTab.FIELDS
+                            SectionTab.CONNECT -> ContactsSectionTab.CONNECT
+                            SectionTab.USERS -> ContactsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> ContactsSectionTab.REQUESTS
+                        }
+                        onAction(ContactsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -153,28 +165,6 @@ fun ConsoleContactsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ConsoleStatusRow(state: ContactsUiState) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "RECIPIENTS · ${state.totalCount}",
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-            color = Faint
-        )
-        Text(
-            text = "${state.tagFilterCount()} TAGS",
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-            color = Faint
-        )
     }
 }
 
@@ -678,71 +668,6 @@ private fun ConsoleTextButton(label: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 8.dp)
     )
-}
-
-@Composable
-private fun ConsoleNavBar(onAction: (ContactsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF0A0C10))
-            .height(54.dp)
-            .navigationBarsPadding()
-    ) {
-        ConsoleNavItem(
-            label = "FIELDS",
-            selected = false,
-            icon = { tint -> Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(16.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = "CONNECT",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Link, null, Modifier.size(16.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = "CONTACTS",
-            selected = true,
-            icon = { tint -> Icon(Icons.Default.Person, null, Modifier.size(16.dp), tint = tint) },
-            onClick = {},
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = "REQUESTS",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Inbox, null, Modifier.size(16.dp), tint = tint) },
-            onClick = { onAction(ContactsAction.SectionSelected(ContactsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun ConsoleNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Lime else Faint)
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 7.5.sp, letterSpacing = 0.8.sp),
-            color = if (selected) Lime else Faint,
-            modifier = Modifier.padding(top = 1.dp)
-        )
-    }
 }
 
 @Composable

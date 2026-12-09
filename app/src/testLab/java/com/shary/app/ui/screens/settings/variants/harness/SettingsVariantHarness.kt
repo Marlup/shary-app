@@ -22,9 +22,11 @@ import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyShapes
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import com.shary.app.ui.theme.SharyTypography
 import java.io.File
 import org.junit.Assert.assertEquals
+import com.shary.app.core.variants.UiVariant
 
 /** The four Settings variants, kept in the order used by reports. */
 internal enum class SettingsVariantId(val dirName: String, val displayName: String) {
@@ -65,6 +67,7 @@ internal fun SettingsVariantHost(
     onAction: (SettingsAction) -> Unit,
     labSlot: @Composable () -> Unit = {}
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     val content: @Composable () -> Unit = {
         Box(
             modifier = Modifier
@@ -107,6 +110,7 @@ internal fun SettingsVariantHost(
             shapes = SharyShapes,
             content = content
         )
+    }
     }
 }
 

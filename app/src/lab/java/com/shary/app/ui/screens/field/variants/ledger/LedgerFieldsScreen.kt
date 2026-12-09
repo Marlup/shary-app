@@ -77,6 +77,8 @@ import com.shary.app.ui.screens.field.variants.relativeAgeLabel
 import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Paper = Color(0xFFF7F6F2)
 private val Ink = Color(0xFF131619)
@@ -118,7 +120,18 @@ fun LedgerFieldsScreen(
                 } else {
                     LedgerDock(state, onAction)
                 }
-                LedgerNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.FIELDS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> FieldsSectionTab.FIELDS
+                            SectionTab.CONNECT -> FieldsSectionTab.CONNECT
+                            SectionTab.USERS -> FieldsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> FieldsSectionTab.REQUESTS
+                        }
+                        onAction(FieldsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -172,11 +185,6 @@ private fun LedgerTopBar(state: FieldsUiState, onAction: (FieldsAction) -> Unit)
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "SHARY / VAULT",
-                style = mono.copy(fontSize = 9.sp, letterSpacing = 1.6.sp),
-                color = Muted
-            )
             Text(
                 text = "Fields",
                 style = MaterialTheme.typography.headlineLarge.copy(
@@ -695,71 +703,6 @@ private fun LedgerDock(state: FieldsUiState, onAction: (FieldsAction) -> Unit) {
                 color = if (state.cloud.ready) Muted else Faint
             )
         }
-    }
-}
-
-@Composable
-private fun LedgerNavBar(onAction: (FieldsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Paper)
-            .height(56.dp)
-            .navigationBarsPadding()
-    ) {
-        LedgerNavItem(
-            label = "Fields",
-            selected = true,
-            icon = { tint -> Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(17.dp), tint = tint) },
-            onClick = {},
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Connect",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Link, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Contacts",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Person, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONTACTS)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Requests",
-            selected = false,
-            icon = { tint -> Icon(Icons.Default.Inbox, null, Modifier.size(17.dp), tint = tint) },
-            onClick = { onAction(FieldsAction.SectionSelected(FieldsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun LedgerNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Accent else Muted)
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.3.sp),
-            color = if (selected) Accent else Muted,
-            modifier = Modifier.padding(top = 1.dp)
-        )
     }
 }
 

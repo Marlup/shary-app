@@ -46,7 +46,6 @@ import com.shary.app.ui.connector.contract.ConnectorsGrantUi
 import com.shary.app.ui.connector.contract.ConnectorsPolicyRowUi
 import com.shary.app.ui.connector.contract.ConnectorsTone
 import com.shary.app.ui.connector.contract.ConnectorsUiState
-import com.shary.app.ui.connector.variants.connectorGrantBreakdown
 import com.shary.app.ui.connector.variants.connectorGrantMeta
 import com.shary.app.ui.connector.variants.connectorMonogram
 import com.shary.app.ui.connector.variants.connectorsToneGlyph
@@ -84,7 +83,6 @@ fun CanvasConnectorsScreen(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        CanvasHead(state)
         CanvasCapability(state, onAction)
         CanvasGrants(state, onAction)
         CanvasPolicy(state.policy)
@@ -92,36 +90,6 @@ fun CanvasConnectorsScreen(
         Text(
             text = ConnectorsCopy.FOOTNOTE,
             style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.sp, color = Faint)
-        )
-    }
-}
-
-@Composable
-private fun CanvasHead(state: ConnectorsUiState) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "Connections",
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 1.4.sp,
-                color = Terracotta
-            )
-        )
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = "Connect",
-            style = TextStyle(
-                fontFamily = serif,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Ink
-            )
-        )
-        Text(
-            text = state.statusLine + " · " + connectorGrantBreakdown(state.grants),
-            style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.5.sp, color = Muted)
         )
     }
 }
@@ -185,14 +153,12 @@ private fun CanvasCapability(
                         style = TextStyle(fontFamily = OutfitFamily, fontSize = 12.sp, color = Teal)
                     )
                 }
-                Text(
-                    text = state.capabilityExplanation,
-                    style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.5.sp, color = Muted)
-                )
-                Text(
-                    text = state.approvalSummary,
-                    style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.sp, color = Muted)
-                )
+                if (state.hasApprovals) {
+                    Text(
+                        text = state.approvalSummary,
+                        style = TextStyle(fontFamily = OutfitFamily, fontSize = 11.sp, color = Muted)
+                    )
+                }
                 state.message?.let { message ->
                     Text(
                         text = message,

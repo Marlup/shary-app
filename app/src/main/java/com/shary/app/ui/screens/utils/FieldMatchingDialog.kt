@@ -50,13 +50,7 @@ import com.shary.app.ui.components.SharyPrimaryButton
 import com.shary.app.ui.components.SharySoftButton
 import com.shary.app.ui.screens.field.components.AddFieldDialog
 import com.shary.app.ui.theme.SelectionCardBg
-import com.shary.app.ui.theme.SharyRadius
-import com.shary.app.ui.theme.SurfaceLight
 import com.shary.app.ui.theme.SurfaceWhite
-import com.shary.app.ui.theme.Violet200
-import com.shary.app.ui.theme.Violet500
-import com.shary.app.ui.theme.Violet600
-import com.shary.app.ui.theme.Violet900
 import com.shary.app.utils.MatchingHistoryController
 
 @Composable
@@ -143,9 +137,9 @@ fun FieldMatchingDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 320.dp, max = 720.dp),
-            shape = SharyRadius.dialog,
-            color = SurfaceLight,
-            border = BorderStroke(1.dp, Violet200),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             tonalElevation = 0.dp
         ) {
             Column(
@@ -161,7 +155,7 @@ fun FieldMatchingDialog(
                     Text(
                         text = "Match fields",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = Violet900
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         SharyIconButton(
@@ -187,7 +181,7 @@ fun FieldMatchingDialog(
                 Text(
                     text = "$matchedCount/$totalToMatch matched",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Violet500,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
                 )
 
@@ -197,8 +191,8 @@ fun FieldMatchingDialog(
                         .fillMaxWidth()
                         .padding(top = 6.dp)
                         .height(8.dp),
-                    color = Violet600,
-                    trackColor = Violet200
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outline
                 )
 
                 Spacer(Modifier.height(12.dp))
@@ -227,7 +221,7 @@ fun FieldMatchingDialog(
                         modifier = Modifier
                             .heightIn(min = 120.dp)
                             .padding(horizontal = 8.dp),
-                        color = Violet200
+                        color = MaterialTheme.colorScheme.outline
                     )
 
                     Box(modifier = Modifier.weight(1f)) {
@@ -297,7 +291,7 @@ private fun MatchColumn(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = Violet500,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
         )
 
@@ -311,7 +305,7 @@ private fun MatchColumn(
                 Text(
                     text = if (isStoredColumn) "No stored fields" else "No requested fields",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Violet500
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else {
@@ -329,7 +323,7 @@ private fun MatchColumn(
                     }
                     val isMatched = match != null
                     val isSelected = selectedIndex == index
-                    val borderColor = if (isMatched || isSelected) Violet600 else Violet200
+                    val borderColor = if (isMatched || isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     val bgColor = if (isMatched || isSelected) SelectionCardBg else SurfaceWhite
 
                     Card(
@@ -337,7 +331,7 @@ private fun MatchColumn(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = bgColor),
                         border = BorderStroke(1.5.dp, borderColor),
-                        shape = SharyRadius.card,
+                        shape = MaterialTheme.shapes.large,
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
@@ -350,7 +344,7 @@ private fun MatchColumn(
                                 Text(
                                     text = field.key,
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = Violet900,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -359,7 +353,7 @@ private fun MatchColumn(
                                     Text(
                                         text = FieldValueContract.parse(field.value).plainData,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Violet500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -370,7 +364,7 @@ private fun MatchColumn(
                                 Box(
                                     modifier = Modifier
                                         .size(20.dp)
-                                        .background(Violet600, CircleShape),
+                                        .background(MaterialTheme.colorScheme.primary, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(

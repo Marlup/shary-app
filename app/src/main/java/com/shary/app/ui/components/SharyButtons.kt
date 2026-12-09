@@ -73,8 +73,8 @@ fun SharySoftButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ImageVector? = null,
-    contentColor: Color = Violet800,
-    containerColor: Color = SurfaceMid,
+    contentColor: Color? = null,
+    containerColor: Color? = null,
     minHeight: Dp = 46.dp,
     iconSize: Dp = 16.dp,
     iconSpacing: Dp = 8.dp,
@@ -83,8 +83,10 @@ fun SharySoftButton(
     onDisabledClick: (() -> Unit)? = null,
 ) {
     val receivesClick = enabled || onDisabledClick != null
-    val resolvedContainerColor = if (enabled) containerColor else containerColor.copy(alpha = 0.5f)
-    val resolvedContentColor = if (enabled) contentColor else contentColor.copy(alpha = 0.6f)
+    val themeContent = contentColor ?: MaterialTheme.colorScheme.onPrimaryContainer
+    val themeContainer = containerColor ?: MaterialTheme.colorScheme.primaryContainer
+    val resolvedContainerColor = if (enabled) themeContainer else themeContainer.copy(alpha = 0.5f)
+    val resolvedContentColor = if (enabled) themeContent else themeContent.copy(alpha = 0.6f)
     Button(
         onClick = {
             if (enabled) onClick() else onDisabledClick?.invoke()
@@ -94,8 +96,8 @@ fun SharySoftButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = resolvedContainerColor,
             contentColor = resolvedContentColor,
-            disabledContainerColor = containerColor.copy(alpha = 0.5f),
-            disabledContentColor = contentColor.copy(alpha = 0.6f)
+            disabledContainerColor = themeContainer.copy(alpha = 0.5f),
+            disabledContentColor = themeContent.copy(alpha = 0.6f)
         ),
         contentPadding = contentPadding,
         modifier = modifier
@@ -194,14 +196,14 @@ fun SharyIconButton(
 ) {
     val clickable = enabled || onDisabledClick != null
     val defaultBackground = when {
-        !enabled -> SurfaceMid.copy(alpha = 0.5f)
-        selected -> Violet200
-        else -> SurfaceMid
+        !enabled -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        selected -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val defaultTint = when {
-        !enabled -> Violet800.copy(alpha = 0.5f)
-        selected -> Violet600
-        else -> Violet800
+        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        selected -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val baseBackground = containerColor ?: defaultBackground
     val baseTint = contentColor ?: defaultTint
@@ -221,7 +223,7 @@ fun SharyIconButton(
             .minimumInteractiveComponentSize()
             .background(
                 color = resolvedBackground,
-                shape = SharyRadius.iconButton
+                shape = MaterialTheme.shapes.small
             )
     ) {
         Icon(

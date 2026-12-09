@@ -77,6 +77,8 @@ import com.shary.app.ui.screens.field.variants.toVariantTagVisual
 import com.shary.app.ui.theme.GupterFamily
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Ivory = Color(0xFFFAF7F2)
 private val Card = Color(0xFFFFFFFF)
@@ -118,7 +120,18 @@ fun CanvasFieldsScreen(
                 } else {
                     CanvasDock(state, onAction)
                 }
-                CanvasNavBar(onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.FIELDS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> FieldsSectionTab.FIELDS
+                            SectionTab.CONNECT -> FieldsSectionTab.CONNECT
+                            SectionTab.USERS -> FieldsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> FieldsSectionTab.REQUESTS
+                        }
+                        onAction(FieldsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -184,11 +197,6 @@ private fun CanvasTopBar(state: FieldsUiState, onAction: (FieldsAction) -> Unit)
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "PERSONAL VAULT",
-                style = micro.copy(fontSize = 9.sp, letterSpacing = 1.7.sp),
-                color = Faint
-            )
             Text(
                 text = "Fields",
                 style = MaterialTheme.typography.displayMedium.copy(
@@ -722,59 +730,6 @@ private fun CanvasSelectionDock(state: FieldsUiState, onAction: (FieldsAction) -
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CanvasNavBar(onAction: (FieldsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Ivory)
-            .height(56.dp)
-            .navigationBarsPadding()
-    ) {
-        CanvasNavItem("Fields", true, { tint ->
-            Icon(Icons.AutoMirrored.Filled.List, null, Modifier.size(17.dp), tint = tint)
-        }, {}, Modifier.weight(1f))
-        CanvasNavItem("Connect", false, { tint ->
-            Icon(Icons.Default.Link, null, Modifier.size(17.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONNECT)) }, Modifier.weight(1f))
-        CanvasNavItem("Contacts", false, { tint ->
-            Icon(Icons.Default.Person, null, Modifier.size(17.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.CONTACTS)) }, Modifier.weight(1f))
-        CanvasNavItem("Requests", false, { tint ->
-            Icon(Icons.Default.Inbox, null, Modifier.size(17.dp), tint = tint)
-        }, { onAction(FieldsAction.SectionSelected(FieldsSectionTab.REQUESTS)) }, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun CanvasNavItem(
-    label: String,
-    selected: Boolean,
-    icon: @Composable (Color) -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        icon(if (selected) Teal else Faint)
-        Text(
-            text = label,
-            style = TextStyle(
-                fontFamily = OutfitFamily,
-                fontSize = 9.5.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-            ),
-            color = if (selected) Teal else Muted,
-            modifier = Modifier.padding(top = 2.dp)
-        )
     }
 }
 

@@ -19,8 +19,10 @@ import com.shary.app.ui.connector.variants.ledger.LedgerConnectorsScreen
 import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import java.io.File
 import org.junit.Assert.assertEquals
+import com.shary.app.core.variants.UiVariant
 
 /** The four Connectors variants, kept in the order used by reports. */
 internal enum class ConnectorsVariantId(val dirName: String, val displayName: String) {
@@ -42,6 +44,7 @@ internal fun ConnectorsVariantHost(
     state: ConnectorsUiState,
     onAction: (ConnectorsAction) -> Unit
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -68,6 +71,7 @@ internal fun ConnectorsVariantHost(
                 onAction = onAction
             )
         }
+    }
     }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,7 +33,6 @@ import com.shary.app.ui.connector.presentation.ConnectorsPresenter
 import com.shary.app.ui.connector.presentation.ConnectorsStateSource
 import com.shary.app.ui.screens.field.components.ChangePasswordDialog
 import com.shary.app.ui.screens.home.utils.Screen
-import com.shary.app.ui.theme.Violet50
 import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.viewmodels.configuration.ConnectorSettingsViewModel
 import com.shary.app.viewmodels.field.FieldViewModel
@@ -114,11 +114,11 @@ fun ConnectorsHost(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(Violet50),
+            .background(MaterialTheme.colorScheme.background),
         topBar = {
             Column(modifier = Modifier.statusBarsPadding()) {
                 SharyTopBar(
-                    title = "",
+                    title = "Connect",
                     subtitle = state.statusLine,
                     actions = {
                         PrimaryTabOverflowMenu(
@@ -158,7 +158,7 @@ fun ConnectorsHost(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .background(Violet50)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             LocalVariantRenderers.current.connectors(
                 state = state,

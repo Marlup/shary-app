@@ -82,6 +82,8 @@ import com.shary.app.ui.screens.request.variants.receivedModeLabel
 import com.shary.app.ui.screens.request.variants.toSharyStatusTone
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Paper = Color(0xFFF7F6F2)
 private val PaperPure = Color(0xFFFFFFFF)
@@ -132,7 +134,18 @@ fun LedgerRequestsScreen(
                 } else {
                     LedgerShelfBar(state = state, onAction = onAction)
                 }
-                LedgerNavigationBar(onAction = onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.REQUESTS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> RequestsSectionTab.FIELDS
+                            SectionTab.CONNECT -> RequestsSectionTab.CONNECT
+                            SectionTab.USERS -> RequestsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> RequestsSectionTab.REQUESTS
+                        }
+                        onAction(RequestsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -173,11 +186,6 @@ private fun LedgerHeader(state: RequestsUiState, onAction: (RequestsAction) -> U
         verticalAlignment = Alignment.Top
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "SHARY / EXCHANGE",
-                style = mono.copy(fontSize = 9.sp, letterSpacing = 1.6.sp),
-                color = Muted
-            )
             Text(
                 text = "Requests",
                 style = TextStyle(
@@ -689,84 +697,6 @@ private fun LedgerShelfBar(state: RequestsUiState, onAction: (RequestsAction) ->
                 overflow = TextOverflow.Ellipsis
             )
         }
-    }
-}
-
-@Composable
-private fun LedgerNavigationBar(onAction: (RequestsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Paper)
-            .navigationBarsPadding()
-            .height(56.dp)
-            .drawBehind {
-                drawLine(
-                    color = LineStrong,
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, 0f),
-                    strokeWidth = 1.dp.toPx()
-                )
-            }
-    ) {
-        LedgerNavItem(
-            label = "Fields",
-            selected = false,
-            icon = Icons.AutoMirrored.Filled.List,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Connect",
-            selected = false,
-            icon = Icons.Default.Link,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = "Contacts",
-            selected = false,
-            icon = Icons.Default.Person,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONTACTS)) },
-            modifier = Modifier.weight(1f)
-        )
-        LedgerNavItem(
-            label = RequestsSectionTab.REQUESTS.navigationLabel(),
-            selected = true,
-            icon = Icons.Default.Description,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun LedgerNavItem(
-    label: String,
-    selected: Boolean,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) Accent else Muted,
-            modifier = Modifier.size(17.dp)
-        )
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 0.3.sp),
-            color = if (selected) Accent else Muted,
-            modifier = Modifier.padding(top = 1.dp)
-        )
     }
 }
 

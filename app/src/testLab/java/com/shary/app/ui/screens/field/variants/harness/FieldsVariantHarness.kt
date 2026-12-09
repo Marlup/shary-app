@@ -21,8 +21,10 @@ import com.shary.app.ui.screens.variants.harness.captureVariantFrame
 import com.shary.app.ui.screens.variants.harness.pauseVariantClock
 import com.shary.app.ui.screens.variants.harness.variantScreenshotRoot
 import com.shary.app.ui.theme.SharyTheme
+import com.shary.app.ui.theme.VariantTheme
 import java.io.File
 import org.junit.Assert.assertEquals
+import com.shary.app.core.variants.UiVariant
 
 /** The four Fields variants, kept in the order used by reports. */
 internal enum class FieldsVariantId(val dirName: String, val displayName: String) {
@@ -44,6 +46,7 @@ internal fun FieldsVariantHost(
     state: FieldsUiState,
     onAction: (FieldsAction) -> Unit
 ) {
+    VariantTheme(variant = UiVariant.valueOf(variant.name)) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -75,6 +78,7 @@ internal fun FieldsVariantHost(
                 snackbarHost = snackbarHost
             )
         }
+    }
     }
 }
 

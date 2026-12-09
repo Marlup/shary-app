@@ -23,12 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shary.app.ui.theme.SharyRadius
-import com.shary.app.ui.theme.SurfaceLight
-import com.shary.app.ui.theme.Violet200
-import com.shary.app.ui.theme.Violet500
-import com.shary.app.ui.theme.Violet600
-import com.shary.app.ui.theme.Violet900
 
 @Composable
 fun ChangePasswordDialog(
@@ -44,14 +38,14 @@ fun ChangePasswordDialog(
         onDismissRequest = {
             if (!isLoading) onDismiss()
         },
-        shape = SharyRadius.dialog,
-        containerColor = SurfaceLight,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         title = {
             Text(
                 text = "Change password",
                 style = MaterialTheme.typography.headlineLarge,
-                color = Violet900
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -86,7 +80,7 @@ fun ChangePasswordDialog(
                 Text(
                     text = if (isLoading) "Processing..." else "Accept",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Violet600
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         },
@@ -98,7 +92,7 @@ fun ChangePasswordDialog(
                 Text(
                     text = "Cancel",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Violet500
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -120,10 +114,10 @@ private fun PasswordInputField(
         enabled = enabled,
         onValueChange = onValueChange,
         label = { Text(label) },
-        shape = SharyRadius.input,
+        shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Violet600,
-            unfocusedBorderColor = Violet200
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline
         ),
         visualTransformation = if (isVisible) {
             VisualTransformation.None

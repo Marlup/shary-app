@@ -81,6 +81,8 @@ import com.shary.app.ui.screens.request.variants.titleLabel
 import com.shary.app.ui.screens.request.variants.toSharyStatusTone
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.SectionTab
+import com.shary.app.ui.components.SharySectionNavigationBar
 
 private val Bg = Color(0xFF0E1116)
 private val Panel = Color(0xFF151A20)
@@ -118,8 +120,7 @@ fun ConsoleRequestsScreen(
         containerColor = Bg,
         topBar = {
             Column(modifier = Modifier.statusBarsPadding()) {
-                ConsoleStatusRow(state)
-                ConsoleTitleRow(state, onAction)
+                        ConsoleTitleRow(state, onAction)
                 ConsoleCommandRow(state, onAction)
                 ConsoleModeRow(state, onAction)
                 ConsoleListHead(state)
@@ -132,7 +133,18 @@ fun ConsoleRequestsScreen(
                 } else {
                     ConsoleShelfBar(state = state, onAction = onAction)
                 }
-                ConsoleNavigationBar(onAction = onAction)
+                SharySectionNavigationBar(
+                    currentTab = SectionTab.REQUESTS,
+                    onTabSelected = { tab ->
+                        val target = when (tab) {
+                            SectionTab.FIELDS -> RequestsSectionTab.FIELDS
+                            SectionTab.CONNECT -> RequestsSectionTab.CONNECT
+                            SectionTab.USERS -> RequestsSectionTab.CONTACTS
+                            SectionTab.REQUESTS -> RequestsSectionTab.REQUESTS
+                        }
+                        onAction(RequestsAction.SectionSelected(target))
+                    }
+                )
             }
         },
         snackbarHost = snackbarHost
@@ -169,45 +181,6 @@ fun ConsoleRequestsScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ConsoleStatusRow(state: RequestsUiState) {
-    val cloud = state.cloud
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "EXCHANGE · ${state.receivedCount}",
-            style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-            color = Faint
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.semantics(mergeDescendants = true) {
-                contentDescription = cloud.contentDescription
-            }
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .background(
-                        if (cloud.ready) Color(0xFF57C58F) else Faint,
-                        RoundedCornerShape(50)
-                    )
-            )
-            Spacer(Modifier.width(7.dp))
-            Text(
-                text = if (cloud.ready) "CLOUD READY" else "LOCAL ONLY",
-                style = mono.copy(fontSize = 8.5.sp, letterSpacing = 1.1.sp),
-                color = if (cloud.ready) Color(0xFF8FCBB2) else Faint
-            )
         }
     }
 }
@@ -740,76 +713,6 @@ private fun ConsoleShelfBar(state: RequestsUiState, onAction: (RequestsAction) -
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ConsoleNavigationBar(onAction: (RequestsAction) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF0A0C10))
-            .navigationBarsPadding()
-            .height(54.dp)
-    ) {
-        ConsoleNavItem(
-            label = "FIELDS",
-            selected = false,
-            icon = Icons.AutoMirrored.Filled.List,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.FIELDS)) },
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = "CONNECT",
-            selected = false,
-            icon = Icons.Default.Link,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONNECT)) },
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = "CONTACTS",
-            selected = false,
-            icon = Icons.Default.Person,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.CONTACTS)) },
-            modifier = Modifier.weight(1f)
-        )
-        ConsoleNavItem(
-            label = RequestsSectionTab.REQUESTS.navigationLabel().uppercase(),
-            selected = true,
-            icon = Icons.Default.Description,
-            onClick = { onAction(RequestsAction.SectionSelected(RequestsSectionTab.REQUESTS)) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun ConsoleNavItem(
-    label: String,
-    selected: Boolean,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) Lime else Faint,
-            modifier = Modifier.size(16.dp)
-        )
-        Text(
-            text = label,
-            style = mono.copy(fontSize = 7.5.sp, letterSpacing = 0.8.sp),
-            color = if (selected) Lime else Faint,
-            modifier = Modifier.padding(top = 1.dp)
-        )
     }
 }
 
