@@ -133,7 +133,7 @@ fun LedgerContactsScreen(
                 .background(Paper)
         ) {
             when {
-                state.loading -> LedgerSkeleton()
+                state.loading && !state.isFiltering -> LedgerSkeleton()
                 state.rows.isEmpty() -> LedgerEmpty(state, onAction)
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(items = state.rows, key = { it.key }) { row ->

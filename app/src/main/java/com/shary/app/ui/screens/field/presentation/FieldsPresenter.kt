@@ -458,7 +458,8 @@ class FieldsPresenter(
             ),
             load = FieldsLoadUi(
                 showPartialBanner = fieldsLoading && visible.isNotEmpty(),
-                showSkeleton = fieldsLoading && visible.isEmpty()
+                showSkeleton = fieldsLoading && visible.isEmpty() &&
+                    transient.query.isBlank() && activeFilter == FIELDS_FILTER_ALL
             ),
             cloud = FieldsCloudUi(
                 ready = cloudStatus.ready,

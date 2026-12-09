@@ -135,7 +135,7 @@ fun ConsoleContactsScreen(
                 .background(Bg)
         ) {
             when {
-                state.loading -> ConsoleSkeleton()
+                state.loading && !state.isFiltering -> ConsoleSkeleton()
                 state.rows.isEmpty() -> ConsoleEmpty(state, onAction)
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),

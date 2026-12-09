@@ -87,8 +87,8 @@ fun CanvasSummaryScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CanvasRecipients(state)
             CanvasFields(state, onAction)
@@ -492,7 +492,7 @@ private fun CanvasPanel(
             .fillMaxWidth()
             .background(Card, RoundedCornerShape(18.dp))
             .border(1.dp, Line, RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(

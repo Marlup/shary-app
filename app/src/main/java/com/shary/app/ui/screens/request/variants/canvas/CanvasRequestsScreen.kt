@@ -156,7 +156,7 @@ fun CanvasRequestsScreen(
                         top = 2.dp,
                         bottom = 16.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
                         items = state.rows,
@@ -258,7 +258,7 @@ private fun CanvasSearchRow(state: RequestsUiState, onAction: (RequestsAction) -
         shadowElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 16.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp)
             .heightIn(min = 48.dp)
     ) {
         Row(
@@ -431,7 +431,7 @@ private fun CanvasRequestCard(
     val received = mode == RequestsListMode.RECEIVED
     val avatarBg = if (received) TerracottaSoft else TealSoft
     val avatarFg = if (received) Terracotta else Teal
-    val verticalPadding = if (compact) 11.dp else 14.dp
+    val verticalPadding = if (compact) 9.dp else 11.dp
 
     SharySurfaceCard(
         shape = RoundedCornerShape(16.dp),
@@ -451,12 +451,12 @@ private fun CanvasRequestCard(
                     .fillMaxWidth()
                     .clickable { onAction(RequestsAction.CardTapped(row.id)) }
                     .padding(verticalPadding)
-                    .padding(start = 14.dp, end = if (received) 48.dp else 14.dp)
+                    .padding(start = 12.dp, end = if (received) 48.dp else 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.Top) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(36.dp)
                             .background(avatarBg, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
@@ -470,13 +470,13 @@ private fun CanvasRequestCard(
                             color = avatarFg
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = row.senderName,
                             style = TextStyle(
                                 fontFamily = GupterFamily,
-                                fontSize = 18.5.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = (-0.1).sp
                             ),
@@ -505,7 +505,7 @@ private fun CanvasRequestCard(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = KeySurface,
-                        modifier = Modifier.padding(top = 10.dp)
+                        modifier = Modifier.padding(top = 7.dp)
                     ) {
                         Text(
                             text = row.fieldKeys.joinToString("  ·  "),
@@ -517,12 +517,12 @@ private fun CanvasRequestCard(
                             color = Muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SharyStatusBadge(
@@ -530,7 +530,7 @@ private fun CanvasRequestCard(
                         tone = row.statusTone.toSharyStatusTone()
                     )
                     if (row.showMatchAction) {
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = "Match →",
                             style = TextStyle(
@@ -544,7 +544,7 @@ private fun CanvasRequestCard(
                                 .clickable {
                                     onAction(RequestsAction.MatchRequested(row.id))
                                 }
-                                .padding(vertical = 15.dp)
+                                .padding(vertical = 12.dp)
                         )
                     }
                 }
@@ -846,7 +846,7 @@ private fun CanvasEmpty(state: RequestsUiState, onAction: (RequestsAction) -> Un
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Surface(
@@ -856,7 +856,7 @@ private fun CanvasEmpty(state: RequestsUiState, onAction: (RequestsAction) -> Un
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(22.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = state.empty.title.ifBlank { "No requests" },
                     style = TextStyle(

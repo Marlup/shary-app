@@ -137,7 +137,7 @@ fun CanvasContactsScreen(
                 .background(Ivory)
         ) {
             when {
-                state.loading -> CanvasSkeleton()
+                state.loading && !state.isFiltering -> CanvasSkeleton()
                 state.rows.isEmpty() -> CanvasEmpty(state, onAction)
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -145,9 +145,9 @@ fun CanvasContactsScreen(
                         start = 20.dp,
                         end = 20.dp,
                         top = 4.dp,
-                        bottom = 16.dp
+                        bottom = 12.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(items = state.rows, key = { it.key }) { row ->
                         CanvasContactCard(row = row, onAction = onAction)
@@ -239,7 +239,7 @@ private fun CanvasSearchRow(state: ContactsUiState, onAction: (ContactsAction) -
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -420,13 +420,13 @@ private fun CanvasContactCard(
                             onLongPress = { onAction(ContactsAction.CopyRequested(row.key)) }
                         )
                     }
-                    .padding(14.dp)
+                    .padding(12.dp)
                     .padding(end = 44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(38.dp)
                         .background(tagColor.copy(alpha = 0.14f), RoundedCornerShape(50))
                         .border(1.dp, tagColor.copy(alpha = 0.35f), RoundedCornerShape(50)),
                     contentAlignment = Alignment.Center
@@ -450,7 +450,7 @@ private fun CanvasContactCard(
                         text = row.name,
                         style = TextStyle(
                             fontFamily = GupterFamily,
-                            fontSize = 18.5.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = (-0.1).sp
                         ),
@@ -519,7 +519,7 @@ private fun CanvasTagPill(row: ContactRowUi) {
     Surface(
         shape = RoundedCornerShape(50),
         color = if (hasTag) tagColor.copy(alpha = 0.13f) else Line.copy(alpha = 0.45f),
-        modifier = Modifier.padding(top = 8.dp)
+        modifier = Modifier.padding(top = 5.dp)
     ) {
         Text(
             text = if (hasTag) tagName else "No group",
@@ -531,7 +531,7 @@ private fun CanvasTagPill(row: ContactRowUi) {
             color = if (hasTag) readableTagInk(tagColor) else Faint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
         )
     }
 }
@@ -776,17 +776,43 @@ private fun CanvasSkeleton() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .padding(horizontal = 20.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         repeat(4) {
-            Box(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(96.dp)
-                    .background(CardColor, RoundedCornerShape(18.dp))
+                    .height(78.dp)
+                    .background(CardColor, RoundedCornerShape(16.dp))
+                    .border(1.dp, Line, RoundedCornerShape(16.dp))
                     .shimmer()
-            )
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(Line.copy(alpha = 0.6f), RoundedCornerShape(50))
+                )
+                Column(
+                    modifier = Modifier.padding(start = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(118.dp)
+                            .height(11.dp)
+                            .background(Line.copy(alpha = 0.65f), RoundedCornerShape(50))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(176.dp)
+                            .height(9.dp)
+                            .background(Line.copy(alpha = 0.4f), RoundedCornerShape(50))
+                    )
+                }
+            }
         }
     }
 }
@@ -797,7 +823,7 @@ private fun CanvasEmpty(state: ContactsUiState, onAction: (ContactsAction) -> Un
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Surface(
@@ -807,7 +833,7 @@ private fun CanvasEmpty(state: ContactsUiState, onAction: (ContactsAction) -> Un
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(22.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = if (filtering) "No matches" else "Your directory is quiet",
                     style = TextStyle(
@@ -844,12 +870,12 @@ private fun CanvasEmpty(state: ContactsUiState, onAction: (ContactsAction) -> Un
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clickable { onAction(ContactsAction.FiltersCleared) }
-                            .padding(top = 14.dp, bottom = 4.dp)
+                            .padding(top = 10.dp, bottom = 2.dp)
                     )
                 } else {
                     Row(
                         modifier = Modifier
-                            .padding(top = 18.dp)
+                            .padding(top = 14.dp)
                             .heightIn(min = 48.dp)
                             .background(Terracotta, RoundedCornerShape(14.dp))
                             .clickable { onAction(ContactsAction.AddContactRequested) }

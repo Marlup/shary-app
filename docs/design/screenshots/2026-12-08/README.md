@@ -36,7 +36,8 @@ These are JVM renders, not device captures:
   platform sans-serif under Robolectric; widths and line breaks differ.
 - Status/navigation insets resolve to zero; Skia-on-JVM antialiasing and shadows
   differ slightly.
-- Shimmer animations are frozen on frame 0 for determinism.
+- Shimmer animations are paused after 35 frames (~560 ms), so labels float and
+  skeleton placeholders settle; the shimmer phase is deterministic.
 - Login and Logup have no layout error state: authentication failures are host
   snackbars, so the matrices use `loading` (and `locked-credentials` for Logup)
   instead of an error frame.

@@ -35,13 +35,13 @@ fun CanvasLogupScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(14.dp))
         CanvasAuthHeader(
             kicker = "Personal vault",
             title = "Create your account",
             subtitle = state.heroSubtitle
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
 
         if (state.credentialsLocked) {
             CanvasLockedNotice(
@@ -62,7 +62,7 @@ fun CanvasLogupScreen(
                 keyboardType = KeyboardType.Email,
                 imeAction = ImeAction.Next
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             CanvasAuthField(
                 label = "Username",
                 value = state.username,
@@ -71,7 +71,7 @@ fun CanvasLogupScreen(
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Next
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             CanvasPasswordField(
                 label = "Passphrase",
                 value = state.password,
@@ -80,7 +80,7 @@ fun CanvasLogupScreen(
                 onToggleVisibility = { onAction(LogupAction.TogglePasswordVisibility) },
                 imeAction = ImeAction.Next
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             CanvasPasswordField(
                 label = "Repeat passphrase",
                 value = state.passwordConfirm,
@@ -89,7 +89,7 @@ fun CanvasLogupScreen(
                 onToggleVisibility = { onAction(LogupAction.ToggleConfirmVisibility) },
                 imeAction = ImeAction.Done
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
             CanvasPrimaryAction(
                 label = state.submitLabel,
                 enabled = !state.isLoading,
@@ -102,6 +102,6 @@ fun CanvasLogupScreen(
             label = state.signInLabel,
             onClick = { onAction(LogupAction.BackToLogin) }
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(18.dp))
     }
 }

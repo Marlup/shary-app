@@ -145,6 +145,16 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 7 — Release isolation and modularization (2–4 days)]].
     See [[docs/backlog/works/2026-12-08/ui-variant-release-isolation-design.md]].
 
+16. **UI variant architecture — manual screenshot review fixes**
+    Fixed the first screenshot review: Canvas skeletons now show placeholder
+    rows instead of blank cards, filtered-empty lists bypass the skeleton in
+    every variant, auth labels no longer overlap in captures (the clock now
+    advances 35 frames), and Canvas spacing was compacted across all screens.
+    Added four contract/presenter tests and regenerated all 156 PNGs; suite is
+    669 tests green. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+    See [[docs/backlog/works/2026-12-08/ui-variant-screenshot-review-fixes.md]].
+
 ## 2026-12-07
 
 1. **UI variant architecture — Phase 1 foundation**

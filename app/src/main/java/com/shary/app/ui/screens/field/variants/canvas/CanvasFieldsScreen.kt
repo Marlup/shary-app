@@ -142,8 +142,8 @@ fun CanvasFieldsScreen(
                 state.rows.isEmpty() -> CanvasEmpty(state, onAction)
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(items = state.rows, key = { it.key }) { row ->
                         CanvasCard(row = row, selecting = state.hasSelection, onAction = onAction)
@@ -261,7 +261,7 @@ private fun CanvasSearchRow(state: FieldsUiState, onAction: (FieldsAction) -> Un
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -455,7 +455,7 @@ private fun CanvasCard(row: FieldRowUi, selecting: Boolean, onAction: (FieldsAct
                             onLongPress = { onAction(FieldsAction.CopyRequested(row.key)) }
                         )
                     }
-                    .padding(13.dp)
+                    .padding(11.dp)
                     .padding(end = if (selecting) 44.dp else 0.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -783,17 +783,43 @@ private fun CanvasSkeleton() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .padding(horizontal = 20.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         repeat(4) {
-            Box(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(92.dp)
+                    .height(78.dp)
                     .background(Card, RoundedCornerShape(15.dp))
+                    .border(1.dp, Line, RoundedCornerShape(15.dp))
                     .shimmer()
-            )
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(Line.copy(alpha = 0.6f), RoundedCornerShape(9.dp))
+                )
+                Column(
+                    modifier = Modifier.padding(start = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(154.dp)
+                            .height(11.dp)
+                            .background(Line.copy(alpha = 0.65f), RoundedCornerShape(50))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(104.dp)
+                            .height(9.dp)
+                            .background(Line.copy(alpha = 0.4f), RoundedCornerShape(50))
+                    )
+                }
+            }
         }
     }
 }
@@ -803,7 +829,7 @@ private fun CanvasEmpty(state: FieldsUiState, onAction: (FieldsAction) -> Unit) 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Surface(
@@ -813,7 +839,7 @@ private fun CanvasEmpty(state: FieldsUiState, onAction: (FieldsAction) -> Unit) 
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(22.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = if (state.query.isBlank()) "Your vault is quiet" else "No matches",
                     style = TextStyle(

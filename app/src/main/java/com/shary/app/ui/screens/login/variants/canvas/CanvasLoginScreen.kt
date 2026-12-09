@@ -35,13 +35,13 @@ fun CanvasLoginScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(14.dp))
         CanvasAuthHeader(
             kicker = "Personal vault",
             title = "Welcome back",
             subtitle = state.heroSubtitle
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
 
         CanvasAuthCard {
             CanvasAuthField(
@@ -52,7 +52,7 @@ fun CanvasLoginScreen(
                 keyboardType = KeyboardType.Email,
                 imeAction = ImeAction.Next
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             CanvasPasswordField(
                 label = "Passphrase",
                 value = state.password,
@@ -62,7 +62,7 @@ fun CanvasLoginScreen(
                 enabled = state.fieldsEnabled,
                 imeAction = ImeAction.Done
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
             CanvasPrimaryAction(
                 label = state.submitLabel,
                 enabled = !state.isLoading,
@@ -75,6 +75,6 @@ fun CanvasLoginScreen(
             label = state.signupLabel,
             onClick = { onAction(LoginAction.OpenSignup) }
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(18.dp))
     }
 }

@@ -26,9 +26,9 @@ fun Modifier.shimmer(): Modifier = composed {
     background(
         brush = Brush.linearGradient(
             colors = listOf(
-                Color(0xFFECE8F8),
-                Color(0xFFF7F4FF),
-                Color(0xFFECE8F8),
+                Color(0xFFE7E2F4),
+                Color(0xFFFDFBFF),
+                Color(0xFFE7E2F4),
             ),
             start = androidx.compose.ui.geometry.Offset(x.value, 0f),
             end = androidx.compose.ui.geometry.Offset(x.value + 300f, 300f)

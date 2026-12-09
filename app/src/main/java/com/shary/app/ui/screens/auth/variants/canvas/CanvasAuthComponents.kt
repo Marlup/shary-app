@@ -70,7 +70,7 @@ internal fun CanvasAuthHeader(
             color = CanvasTerracotta
         )
     )
-    Spacer(Modifier.height(5.dp))
+    Spacer(Modifier.height(4.dp))
     Text(
         text = title,
         style = TextStyle(
@@ -81,7 +81,7 @@ internal fun CanvasAuthHeader(
             color = CanvasInk
         )
     )
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(5.dp))
     Text(
         text = subtitle,
         style = TextStyle(
@@ -102,7 +102,7 @@ internal fun CanvasAuthCard(
             .fillMaxWidth()
             .background(CanvasCard, RoundedCornerShape(18.dp))
             .border(1.dp, CanvasLine, RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         content = content
     )
 }
@@ -286,7 +286,7 @@ internal fun CanvasLockedNotice(
             .fillMaxWidth()
             .background(CanvasTerracottaSoft, RoundedCornerShape(14.dp))
             .border(1.dp, CanvasDanger.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Text(
             text = "Locked credentials",

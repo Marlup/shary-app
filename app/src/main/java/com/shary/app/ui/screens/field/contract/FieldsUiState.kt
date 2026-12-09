@@ -25,6 +25,7 @@ data class FieldsUiState(
     val layout: FieldsLayoutUi = FieldsLayoutUi()
 ) {
     val hasSelection: Boolean get() = selectedCount > 0
+    val isFiltering: Boolean get() = query.isNotBlank() || activeFilter != FIELDS_FILTER_ALL
 }
 
 const val FIELDS_FILTER_ALL = "All"

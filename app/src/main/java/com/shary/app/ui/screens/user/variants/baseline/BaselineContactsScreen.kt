@@ -215,7 +215,7 @@ fun BaselineContactsScreen(
                 .fillMaxSize()
                 .background(Violet50)
         ) {
-            if (state.rows.isEmpty() && !state.loading) {
+            if (state.rows.isEmpty() && (!state.loading || state.isFiltering)) {
                 val isFiltering = state.query.isNotBlank() || state.activeFilter != CONTACTS_FILTER_ALL
                 EmptyState(
                     title = if (isFiltering) "No matching contacts" else "No contacts yet",

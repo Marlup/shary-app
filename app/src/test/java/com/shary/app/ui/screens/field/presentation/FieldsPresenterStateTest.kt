@@ -69,6 +69,20 @@ class FieldsPresenterStateTest {
     }
 
     @Test
+    fun hidesSkeletonWhenSearchHasNoMatches() = runPresenterTest { env ->
+        env.source.sessionDataState.value = SessionDataState(
+            started = true,
+            fieldsComplete = false
+        )
+        assertTrue(env.presenter.state.value.load.showSkeleton)
+
+        env.presenter.onAction(FieldsAction.QueryChanged("zzz"))
+
+        assertTrue(env.presenter.state.value.isFiltering)
+        assertFalse(env.presenter.state.value.load.showSkeleton)
+    }
+
+    @Test
     fun resetsFilterWhenItsTagDisappears() = runPresenterTest { env ->
         env.publishFields(env.field("a", tag = workTag()))
         env.presenter.onAction(FieldsAction.TagFilterChanged("Work"))

@@ -229,7 +229,7 @@ key names, not values, so the row values are aliases or `-`.
 | `request-empty` | No recipient and no keys, cloud channel blocked with an explicit notice |
 | `request-partial` | Partial receipt with one failed recipient and a retry action |
 ## Settings matrix
-Three frames per variant (12 images). Real presenter output drives every row, so
+Three states per variant (12 images). Real presenter output drives every row, so
 labels and selections match production wording exactly.
 | State | What it proves |
 |---|---|
@@ -488,9 +488,10 @@ presenter row ids and ordering they depend on.
   than on a device.
 - **Graphics:** native Skia rasterization on the JVM differs slightly in
   anti-aliasing and elevation shadows from device rendering.
-- **Animations:** screenshot tests pause the test clock, so the infinite
-  shimmer is frozen on its first frame and finite transitions do not run.
-  Menus/dialogs are closed in every matrix.
+- **Animations:** screenshot tests pause the test clock and advance 35 frames
+  (~560 ms) before each capture, so text-field labels float and skeleton
+  placeholders settle while the infinite shimmer stops at a deterministic
+  phase. Menus/dialogs are closed in every matrix.
 - **Time-dependent copy:** Fields' `relativeAgeLabel` reads
   `System.currentTimeMillis()`, so matrix rows use `dateAddedEpochMs = 0` and
   the age chip stays blank. Contacts, Summary, Settings, Login, and Logup have
@@ -526,7 +527,7 @@ Add a variant:
 ## Environment note
 
 The gate was validated as **BUILD SUCCESSFUL** with
-`:app:testDebugUnitTest` executing **665 tests in 110 suites (0 failures,
+`:app:testDebugUnitTest` executing **669 tests in 111 suites (0 failures,
 0 errors, 0 skipped)**, of which **136 tests** belong to the six new harness
 sections (24 screenshot matrix walks that cut 72 PNGs, plus 112 semantics
 tests). This pass ran the unit-test gate only; build the APK separately with

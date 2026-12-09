@@ -24,6 +24,7 @@ data class ContactsUiState(
 ) {
     val hasSelection: Boolean get() = selectedCount > 0
     val hasSingleSelection: Boolean get() = singleSelectedKey != null
+    val isFiltering: Boolean get() = query.isNotBlank() || activeFilter != CONTACTS_FILTER_ALL
 }
 
 const val CONTACTS_FILTER_ALL = "All"

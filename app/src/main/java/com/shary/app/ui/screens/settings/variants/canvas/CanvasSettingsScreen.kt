@@ -98,8 +98,8 @@ fun CanvasSettingsScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             state.sections.forEach { section ->
                 CanvasSection(section = section, onAction = onAction)
@@ -218,7 +218,7 @@ private fun CanvasSection(
                     color = if (danger) Danger.copy(alpha = 0.45f) else Line,
                     shape = RoundedCornerShape(16.dp)
                 )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             section.description?.let { description ->
@@ -252,7 +252,7 @@ private fun CanvasRow(row: SettingsRowUi, onAction: (SettingsAction) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(TerracottaSoft, RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             Text(
                 text = "Recovery secret",
@@ -293,7 +293,7 @@ private fun CanvasToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -486,7 +486,7 @@ private fun CanvasActionButton(
             .clickable(enabled = action.enabled, role = Role.Button) {
                 onAction(action.action)
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
