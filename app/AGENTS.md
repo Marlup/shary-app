@@ -27,8 +27,13 @@ active plan is relevant. Source `TODO` searches do not replace that index.
 | `src/main/java/com/shary/app/core/` | Domain models, value contracts, repository interfaces | Pure JVM tests; keep Android and infrastructure dependencies out |
 | `src/main/java/com/shary/app/infrastructure/` | Persistence, cloud, connector transport, MCP, Android services | Unit/integration tests and contract docs; inspect the backend repo for shared contracts |
 | `src/main/java/com/shary/app/utils/` | Small reusable controllers and helpers | Focused JVM tests |
-| `src/test/java/com/shary/app/` | Host-side unit tests | `:app:testDebugUnitTest` |
+| `src/test/java/com/shary/app/` | Host-side unit tests shared by both flavors | `:app:testStandardDebugUnitTest` |
+| `src/testLab/java/com/shary/app/` | Variant screenshot/semantics harness (lab only) | `:app:testLabDebugUnitTest` |
 | `src/androidTest/java/com/shary/app/` | Compose, device, storage, and UI Automator tests | Android-test compile, then targeted instrumentation |
+
+The app uses `standard`/`lab` product flavors. `standard` contains only the
+baseline UI; `lab` adds Ledger/Canvas/Console under `src/lab` and is the flavor
+used for visual variant work. `labRelease` is disabled.
 
 ## Change-routing rules
 
@@ -53,7 +58,8 @@ active plan is relevant. Source `TODO` searches do not replace that index.
 Use the narrowest meaningful command first:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest --tests "fully.qualified.TestClass"
+.\gradlew.bat :app:testStandardDebugUnitTest --tests "fully.qualified.TestClass"
+.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.screens.user.variants.ContactsVariantScreenshotTest"
 .\gradlew.bat :app:compileDebugKotlin
 .\gradlew.bat :app:compileDebugAndroidTestKotlin
 .\gradlew.bat :app:lintDebug

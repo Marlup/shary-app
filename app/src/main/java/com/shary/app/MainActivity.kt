@@ -29,6 +29,8 @@ import com.shary.app.ui.connector.RemoteMcpDialogs
 import com.shary.app.ui.screens.home.utils.AppNavigator
 import com.shary.app.ui.theme.AppOptionalTheme
 import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
+import com.shary.app.ui.variants.VariantRenderers
 import com.shary.app.utils.AppConfig
 import com.shary.app.utils.loadAppConfig
 import com.shary.app.viewmodels.configuration.ThemeViewModel
@@ -44,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var config: AppConfig
     @Inject lateinit var remoteMcpCoordinator: RemoteMcpCoordinator
     @Inject lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var variantRenderers: VariantRenderers
 
     private val themeViewModel by viewModels<ThemeViewModel> {
         ThemeViewModelFactory(ThemeRepositoryImpl(this))
@@ -79,7 +82,10 @@ class MainActivity : AppCompatActivity() {
 
             AppOptionalTheme(theme = selectedTheme) {
                 Surface {
-                    CompositionLocalProvider(LocalUiVariant provides activeVariant) {
+                    CompositionLocalProvider(
+                        LocalUiVariant provides activeVariant,
+                        LocalVariantRenderers provides variantRenderers
+                    ) {
                         AppNavigator(
                             onThemeSelected = { theme ->
                                 themeViewModel.updateTheme(theme)

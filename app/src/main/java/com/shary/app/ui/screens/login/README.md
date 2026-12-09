@@ -46,9 +46,9 @@ submit. Variant headings are composition copy only and add no security claims.
 ## Verification
 
 - Contract/presenter/chrome tests:
-  `.\gradlew.bat :app:testDebugUnitTest --tests "com.shary.app.ui.screens.login.*"`
+  `.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.screens.login.*"`
 - Full gate:
-  `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
+  `.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
 
 Manual device checks still required: keyboard/IME behaviour, password
 visibility, remembered-email prefill on a cold start, snackbar placement, the

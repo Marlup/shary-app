@@ -11,18 +11,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.shary.app.BuildConfig
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.screens.settings.contract.SettingsAction
 import com.shary.app.ui.screens.settings.contract.SettingsChoiceGroup
 import com.shary.app.ui.screens.settings.contract.SettingsToggle
 import com.shary.app.ui.screens.settings.presentation.SettingsScreenInput
 import com.shary.app.ui.screens.settings.presentation.buildSettingsUiState
-import com.shary.app.ui.screens.settings.variants.baseline.BaselineSettingsScreen
-import com.shary.app.ui.screens.settings.variants.canvas.CanvasSettingsScreen
-import com.shary.app.ui.screens.settings.variants.console.ConsoleSettingsScreen
-import com.shary.app.ui.screens.settings.variants.ledger.LedgerSettingsScreen
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.viewmodels.configuration.SettingsViewModel
 import com.shary.app.viewmodels.configuration.VaultTransferMode
 import com.shary.app.viewmodels.user.UserViewModel
@@ -125,31 +120,11 @@ internal fun SettingsHost(navController: NavHostController) {
         }
     }
 
-    when (LocalUiVariant.current) {
-        UiVariant.BASELINE -> BaselineSettingsScreen(
-            state = state,
-            onAction = onAction,
-            labSlot = labSlot
-        )
-
-        UiVariant.LEDGER -> LedgerSettingsScreen(
-            state = state,
-            onAction = onAction,
-            labSlot = labSlot
-        )
-
-        UiVariant.CANVAS -> CanvasSettingsScreen(
-            state = state,
-            onAction = onAction,
-            labSlot = labSlot
-        )
-
-        UiVariant.CONSOLE -> ConsoleSettingsScreen(
-            state = state,
-            onAction = onAction,
-            labSlot = labSlot
-        )
-    }
+    LocalVariantRenderers.current.settings(
+        state = state,
+        onAction = onAction,
+        labSlot = labSlot
+    )
 
     VaultPassphraseDialog(
         state = transfer,

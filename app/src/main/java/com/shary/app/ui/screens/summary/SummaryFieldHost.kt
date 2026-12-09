@@ -22,19 +22,14 @@ import com.shary.app.application.cloud.CloudDeliveryState
 import com.shary.app.application.cloud.CloudDeliverySummary
 import com.shary.app.application.email.EmailShareState
 import com.shary.app.core.domain.interfaces.events.RequestEvent
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.screens.summary.contract.SummaryEffect
 import com.shary.app.ui.screens.summary.contract.SummaryMethodKind
 import com.shary.app.ui.screens.summary.contract.SummaryUiState
 import com.shary.app.ui.screens.summary.presentation.SummaryReviewPresenter
 import com.shary.app.ui.screens.summary.presentation.summaryFieldReviewPresenter
-import com.shary.app.ui.screens.summary.variants.baseline.BaselineSummaryScreen
-import com.shary.app.ui.screens.summary.variants.canvas.CanvasSummaryScreen
-import com.shary.app.ui.screens.summary.variants.console.ConsoleSummaryScreen
-import com.shary.app.ui.screens.summary.variants.ledger.LedgerSummaryScreen
 import com.shary.app.ui.screens.utils.cloudErrorMessage
 import com.shary.app.ui.utils.isOnWifiNetwork
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.utils.log.AppLogger
 import com.shary.app.viewmodels.communication.CloudViewModel
 import com.shary.app.viewmodels.communication.EmailViewModel
@@ -217,31 +212,11 @@ internal fun SummaryFieldHost(
     }
 
     val state = snapshot.state
-    when (LocalUiVariant.current) {
-        UiVariant.BASELINE -> BaselineSummaryScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.LEDGER -> LedgerSummaryScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CANVAS -> CanvasSummaryScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CONSOLE -> ConsoleSummaryScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-    }
+    LocalVariantRenderers.current.summary(
+        state = state,
+        onAction = presenter::onAction,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    )
 }
 
 /**

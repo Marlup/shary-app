@@ -279,6 +279,13 @@ Acceptance:
 - `lab` APK contains all variants and the debug selector.
 - R8/build time impact is measured and documented.
 
+Status (2026-12-09): implemented with `standard`/`lab` flavors. `labRelease` is
+disabled; standard release contains zero research classes; lab debug is the
+comparison build. Sizes: standard debug 38.82 MB, lab debug 39.75 MB, standard
+release 28.42 MB. Standard tests 442, lab tests 670. R8 is still disabled, and
+cold-start/Baseline Profiles need a device. See
+[[docs/backlog/works/2026-12-09/ui-variant-release-isolation.md]].
+
 ## Phase 8 — Evaluation and decision (continuous)
 
 Deliverables:

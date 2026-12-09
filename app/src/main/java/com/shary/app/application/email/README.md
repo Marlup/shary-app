@@ -36,7 +36,7 @@ each recipient. UI copy must disclose both facts.
 ## Validation
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest `
+.\gradlew.bat :app:testStandardDebugUnitTest `
   --tests "com.shary.app.application.email.EmailShareControllerTest" `
   --tests "com.shary.app.infrastructure.services.email.EmailAttachmentStoreTest" `
   --tests "com.shary.app.infrastructure.services.email.EmailAttachmentCleanupCoordinatorTest"

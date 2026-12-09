@@ -49,9 +49,9 @@ add no security claims.
 ## Verification
 
 - Contract/presenter tests:
-  `.\gradlew.bat :app:testDebugUnitTest --tests "com.shary.app.ui.screens.logup.*"`
+  `.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.screens.logup.*"`
 - Full gate:
-  `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
+  `.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
 
 Manual device checks still required: keyboard/IME behaviour, both password
 visibility controls, locked-credentials retry success/failure, email

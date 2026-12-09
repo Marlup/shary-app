@@ -1,5 +1,26 @@
 # Works Index
 
+## 2026-12-09
+
+1. **UI variant architecture — Phase 7 release isolation**
+    Added `standard`/`lab` product flavors, a neutral `VariantRenderers`
+    composition local, and per-flavor Hilt bindings. Research screens and their
+    harness tests moved to `src/lab` / `src/testLab`; `labRelease` is disabled,
+    and the standard release APK contains zero research variant classes.
+    Standard tests run 442 cases, the lab suite 670, and the architecture
+    guardrail now scans both source sets. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 7 — Release isolation and modularization (2–4 days)]].
+    See [[docs/backlog/works/2026-12-09/ui-variant-release-isolation.md]].
+
+2. **UI variant architecture — Phase 8 evaluation preparation**
+    Added the moderated evaluation pack: counterbalanced session design, five
+    seeded tasks, completion/time/SEQ/SUS/preference metrics, a local no-PII
+    session schema, privacy and accessibility hard gates, a decision record
+    template, and a losing-variant removal plan. Blocked on participants,
+    consent, and a device for representative timings. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Phase 8 — Evaluation and decision (continuous)]].
+    See [[docs/backlog/works/2026-12-09/ui-variant-evaluation-prep.md]].
+
 ## 2026-12-08
 
 1. **UI variant architecture — Phase 2 Fields contract and host**

@@ -93,6 +93,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += "channel"
+    productFlavors {
+        create("standard") {
+            dimension = "channel"
+        }
+        create("lab") {
+            dimension = "channel"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -240,4 +250,28 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+androidComponents {
+    beforeVariants { variantBuilder ->
+        if (variantBuilder.productFlavors.any { it.second == "lab" } &&
+            variantBuilder.buildType == "release"
+        ) {
+            variantBuilder.enable = false
+        }
+    }
+}
+
+// Flavor-independent aliases for the narrow compile/lint commands used in docs.
+tasks.register("compileDebugKotlin") {
+    group = "build"
+    dependsOn("compileStandardDebugKotlin", "compileLabDebugKotlin")
+}
+tasks.register("compileDebugAndroidTestKotlin") {
+    group = "build"
+    dependsOn("compileStandardDebugAndroidTestKotlin", "compileLabDebugAndroidTestKotlin")
+}
+tasks.register("lintDebug") {
+    group = "verification"
+    dependsOn("lintStandardDebug", "lintLabDebug")
 }

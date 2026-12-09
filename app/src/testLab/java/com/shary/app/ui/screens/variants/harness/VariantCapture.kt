@@ -90,7 +90,7 @@ internal fun assertRenderedContent(bitmap: Bitmap, label: String) {
  * Advances a fixed number of frames on a paused test clock. Keeps shimmer and
  * animated content deterministic without letting infinite animations block.
  */
-internal fun ComposeTestRule.advanceVariantFrames(frames: Int = 3) {
+internal fun ComposeTestRule.advanceVariantFrames(frames: Int = 35) {
     repeat(frames) { mainClock.advanceTimeByFrame() }
 }
 

@@ -48,7 +48,7 @@ vault later.
 ## Validation
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest `
+.\gradlew.bat :app:testStandardDebugUnitTest `
   --tests "com.shary.app.infrastructure.security.backup.VaultBackupCipherTest" `
   --tests "com.shary.app.core.domain.types.valueobjects.VaultBackupPayloadTest" `
   --tests "com.shary.app.application.backup.VaultBackupManagerTest"

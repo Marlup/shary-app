@@ -82,7 +82,7 @@ existing path in searches and changes unless a dedicated migration is approved.
 | Connectors and MCP | `ui/connector/` (entry, `ConnectorsHost`, contract, presentation, variants) | `viewmodels/configuration/ConnectorSettingsViewModel.kt`, `application/connector/README.md`, connector infrastructure, remote MCP design | `ConnectorsPresenterTest`, `ConnectorUiFormattingTest`, `ConnectorsPolicyProjectionTest`, connector application and MCP transport/server tests |
 | Theme | `ui/theme/`, `viewmodels/configuration/ThemeViewModel.kt` | theme repository and settings | JVM persistence test plus preview/device visual checks |
 | Design system | `core/designsystem/` (tokens, tag/status/card primitives) | `ui/theme/` token values; `ui/components/TagVisualAdapter.kt` is the only domain↔neutral bridge | `DesignSystemPolicyTest`, `TagVisualAdapterTest`, `UiVariantArchitectureTest` |
-| UI variant selection | `core/variants/`, `ui/variants/LocalUiVariant.kt`, `viewmodels/variants/UiVariantViewModel.kt` | DataStore repository in `infrastructure/persistance/repositories/UiVariantRepositoryImpl.kt`, debug lab in `SettingsScreen.kt`, provider in `MainActivity.kt` | `UiVariantTest`, `UiVariantPolicyTest`, `UiVariantArchitectureTest` |
+| UI variant selection | `core/variants/`, `ui/variants/` (`VariantRenderers`, `BaselineRenderers`), `src/lab/java/.../ui/**/variants/` (research layouts), `src/lab/java/.../ui/variants/LabVariantRenderers.kt` | DataStore repository in `infrastructure/persistance/repositories/UiVariantRepositoryImpl.kt`, flavor Hilt modules in `src/{standard,lab}/java/.../di/`, debug lab in `SettingsScreen.kt`, provider in `MainActivity.kt` | `UiVariantTest`, `UiVariantPolicyTest`, `UiVariantArchitectureTest`; lab screenshot/semantics suite |
 | App launch and navigation | `MainActivity.kt`, `AppNavigator.kt`, `Screen.kt` | auth/session owners and route callers | targeted navigation test; UI Automator only for device/app boundaries |
 
 Paths in the table are relative to
@@ -180,7 +180,8 @@ git diff -- app/src/main/java/com/shary/app/ui/screens/request/RequestScreen.kt
 
 | Risk | Suggested first proof |
 |---|---|
-| Pure policy/controller/value contract | `.\gradlew.bat :app:testDebugUnitTest --tests "fully.qualified.TestClass"` |
+| Pure policy/controller/value contract | `.\gradlew.bat :app:testStandardDebugUnitTest --tests "fully.qualified.TestClass"` |
+| Variant screenshot/semantics harness | `.\gradlew.bat :app:testLabDebugUnitTest --tests "fully.qualified.TestClass"` |
 | Kotlin production wiring | `.\gradlew.bat :app:compileDebugKotlin` |
 | Compose/device test source | `.\gradlew.bat :app:compileDebugAndroidTestKotlin` |
 | Manifest, API level, resources, or static correctness | `.\gradlew.bat :app:lintDebug` |

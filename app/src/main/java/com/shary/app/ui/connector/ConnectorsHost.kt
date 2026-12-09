@@ -23,7 +23,6 @@ import com.shary.app.BuildConfig
 import com.shary.app.core.domain.interfaces.events.FieldEvent
 import com.shary.app.core.domain.types.valueobjects.ConnectorAuditEvent
 import com.shary.app.core.domain.types.valueobjects.ConnectorClient
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.components.PrimaryTabOverflowMenu
 import com.shary.app.ui.components.SectionTab
 import com.shary.app.ui.components.SharySectionNavigationBar
@@ -31,14 +30,10 @@ import com.shary.app.ui.components.SharyTopBar
 import com.shary.app.ui.connector.presentation.ConnectorsCommandSink
 import com.shary.app.ui.connector.presentation.ConnectorsPresenter
 import com.shary.app.ui.connector.presentation.ConnectorsStateSource
-import com.shary.app.ui.connector.variants.baseline.BaselineConnectorsScreen
-import com.shary.app.ui.connector.variants.canvas.CanvasConnectorsScreen
-import com.shary.app.ui.connector.variants.console.ConsoleConnectorsScreen
-import com.shary.app.ui.connector.variants.ledger.LedgerConnectorsScreen
 import com.shary.app.ui.screens.field.components.ChangePasswordDialog
 import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.theme.Violet50
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.viewmodels.configuration.ConnectorSettingsViewModel
 import com.shary.app.viewmodels.field.FieldViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -165,27 +160,10 @@ fun ConnectorsHost(
                 .fillMaxSize()
                 .background(Violet50)
         ) {
-            when (LocalUiVariant.current) {
-                UiVariant.BASELINE -> BaselineConnectorsScreen(
-                    state = state,
-                    onAction = presenter::onAction
-                )
-
-                UiVariant.LEDGER -> LedgerConnectorsScreen(
-                    state = state,
-                    onAction = presenter::onAction
-                )
-
-                UiVariant.CANVAS -> CanvasConnectorsScreen(
-                    state = state,
-                    onAction = presenter::onAction
-                )
-
-                UiVariant.CONSOLE -> ConsoleConnectorsScreen(
-                    state = state,
-                    onAction = presenter::onAction
-                )
-            }
+            LocalVariantRenderers.current.connectors(
+                state = state,
+                onAction = presenter::onAction
+            )
         }
     }
 

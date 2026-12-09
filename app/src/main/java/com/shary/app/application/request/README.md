@@ -81,7 +81,7 @@ the route ID ahead of durable workflow identity.
 Run the pure reducer test before changing Request or Summary screen composition:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest `
+.\gradlew.bat :app:testStandardDebugUnitTest `
   --tests "com.shary.app.application.request.*" `
   --tests "com.shary.app.ui.screens.summary.SummaryFieldReviewStateTest"
 ```

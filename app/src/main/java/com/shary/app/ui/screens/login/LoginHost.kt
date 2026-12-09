@@ -21,19 +21,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import com.shary.app.core.domain.interfaces.viewmodels.AuthenticationEvent
 import com.shary.app.core.domain.types.enums.AppTheme
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.screens.login.contract.LoginAction
 import com.shary.app.ui.screens.login.presentation.ApplyAuthWindowChrome
 import com.shary.app.ui.screens.login.presentation.LoginScreenInput
 import com.shary.app.ui.screens.login.presentation.buildLoginUiState
 import com.shary.app.ui.screens.login.presentation.resolveLoginEmail
-import com.shary.app.ui.screens.login.variants.baseline.BaselineLoginScreen
-import com.shary.app.ui.screens.login.variants.canvas.CanvasLoginScreen
-import com.shary.app.ui.screens.login.variants.console.ConsoleLoginScreen
-import com.shary.app.ui.screens.login.variants.ledger.LedgerLoginScreen
 import com.shary.app.ui.screens.utils.LoadingOverlay
 import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.viewmodels.authentication.AuthenticationMode
 import com.shary.app.viewmodels.authentication.AuthenticationViewModel
 import com.shary.app.viewmodels.configuration.SettingsViewModel
@@ -65,7 +61,6 @@ internal fun LoginHost(
     val loading by authenticationViewModel.loading.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val variant = LocalUiVariant.current
-
     LaunchedEffect(Unit, settings.rememberEmailAtLogin, settings.rememberedEmail) {
         authenticationViewModel.setMode(AuthenticationMode.LOGIN)
         val email = resolveLoginEmail(loginForm.email, settings.rememberedEmail)
@@ -136,12 +131,7 @@ internal fun LoginHost(
 
     LoadingOverlay(isLoading = loading) {
         Box(modifier = Modifier.fillMaxSize()) {
-            when (variant) {
-                UiVariant.BASELINE -> BaselineLoginScreen(state = state, onAction = onAction)
-                UiVariant.LEDGER -> LedgerLoginScreen(state = state, onAction = onAction)
-                UiVariant.CANVAS -> CanvasLoginScreen(state = state, onAction = onAction)
-                UiVariant.CONSOLE -> ConsoleLoginScreen(state = state, onAction = onAction)
-            }
+            LocalVariantRenderers.current.login(state = state, onAction = onAction)
             SnackbarHost(hostState = snackbarHostState)
         }
     }

@@ -72,37 +72,37 @@ From the repository root (`shary-app`):
 
 ```bat
 :: everything (same gate as the plan)
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 
 :: Fields screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*FieldsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*FieldsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*FieldsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*FieldsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 
 :: Contacts screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*ContactsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*ContactsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*ContactsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*ContactsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 
 :: Requests screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*RequestsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*RequestsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*RequestsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*RequestsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Summary field review screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryFieldVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryFieldVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SummaryFieldVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SummaryFieldVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Summary request review screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryRequestVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*SummaryRequestVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SummaryRequestVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SummaryRequestVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Settings screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*SettingsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*SettingsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SettingsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*SettingsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Connectors screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*ConnectorsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*ConnectorsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*ConnectorsVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*ConnectorsVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Login screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*LoginVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*LoginVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*LoginVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*LoginVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 :: Logup screenshots / semantics
-.\gradlew.bat :app:testDebugUnitTest --tests "*LogupVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
-.\gradlew.bat :app:testDebugUnitTest --tests "*LogupVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*LogupVariantScreenshotTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+.\gradlew.bat :app:testLabDebugUnitTest --tests "*LogupVariantSemanticsTest" --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 ```
 
 Output:
@@ -527,7 +527,7 @@ Add a variant:
 ## Environment note
 
 The gate was validated as **BUILD SUCCESSFUL** with
-`:app:testDebugUnitTest` executing **669 tests in 111 suites (0 failures,
+`:app:testLabDebugUnitTest` executing **670 tests in 111 suites (0 failures,
 0 errors, 0 skipped)**, of which **136 tests** belong to the six new harness
 sections (24 screenshot matrix walks that cut 72 PNGs, plus 112 semantics
 tests). This pass ran the unit-test gate only; build the APK separately with

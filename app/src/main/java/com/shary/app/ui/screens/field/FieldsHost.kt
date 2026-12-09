@@ -40,7 +40,6 @@ import com.shary.app.core.domain.types.valueobjects.AppSettings
 import com.shary.app.core.domain.types.valueobjects.CloudInboxItem
 import com.shary.app.core.domain.types.valueobjects.FieldValueContract
 import com.shary.app.core.domain.types.valueobjects.FieldValueTypes
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.infrastructure.security.helper.SecurityUtils.hashMessageB64
 import com.shary.app.ui.screens.field.components.AddCopiedFieldDialog
 import com.shary.app.ui.screens.field.components.AddFieldDialog
@@ -60,14 +59,10 @@ import com.shary.app.ui.screens.field.presentation.FieldsPresenter
 import com.shary.app.ui.screens.field.presentation.FieldsStateSource
 import com.shary.app.ui.screens.field.presentation.typedValueItems
 import com.shary.app.ui.screens.field.presentation.typedValueLabel
-import com.shary.app.ui.screens.field.variants.baseline.BaselineFieldsScreen
-import com.shary.app.ui.screens.field.variants.canvas.CanvasFieldsScreen
-import com.shary.app.ui.screens.field.variants.console.ConsoleFieldsScreen
-import com.shary.app.ui.screens.field.variants.ledger.LedgerFieldsScreen
 import com.shary.app.ui.screens.home.utils.Screen
 import com.shary.app.ui.utils.CopyFeedback
 import com.shary.app.ui.utils.isOnWifiNetwork
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.utils.BiometricAuthManager
 import com.shary.app.viewmodels.clipboard.ClipboardViewModel
 import com.shary.app.viewmodels.communication.CloudViewModel
@@ -192,31 +187,11 @@ fun FieldsHost(
         }
     }
 
-    when (LocalUiVariant.current) {
-        UiVariant.BASELINE -> BaselineFieldsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.LEDGER -> LedgerFieldsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CANVAS -> CanvasFieldsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CONSOLE -> ConsoleFieldsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-    }
+    LocalVariantRenderers.current.fields(
+        state = state,
+        onAction = presenter::onAction,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    )
 
     RenderFieldsDialogs(
         hostState = hostState,

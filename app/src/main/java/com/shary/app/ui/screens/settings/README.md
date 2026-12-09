@@ -47,9 +47,9 @@ duplicate the switcher.
 ## Verification
 
 - Contract/presenter/formatting tests:
-  `.\gradlew.bat :app:testDebugUnitTest --tests "com.shary.app.ui.screens.settings.*"`
+  `.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.screens.settings.*"`
 - Full gate:
-  `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
+  `.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
 
 Manual device checks still required: export/import file pickers, passphrase
 validation, recovery-secret copy, rotation and deletion confirmations, biometric

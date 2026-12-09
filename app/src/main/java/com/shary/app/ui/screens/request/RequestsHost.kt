@@ -35,7 +35,6 @@ import com.shary.app.core.domain.models.UserDomain
 import com.shary.app.core.domain.types.enums.RequestListMode
 import com.shary.app.core.domain.types.valueobjects.AppSettings
 import com.shary.app.core.domain.types.valueobjects.CloudInboxItem
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.infrastructure.security.helper.SecurityUtils.hashMessageB64
 import com.shary.app.ui.components.SharyModalAction
 import com.shary.app.ui.screens.field.components.ChangePasswordDialog
@@ -51,13 +50,9 @@ import com.shary.app.ui.screens.request.presentation.RequestsStateSource
 import com.shary.app.ui.screens.request.utils.AddRequestDialog
 import com.shary.app.ui.screens.request.utils.RequestDetailDialog
 import com.shary.app.ui.screens.request.utils.RequestInboxReviewDialog
-import com.shary.app.ui.screens.request.variants.baseline.BaselineRequestsScreen
-import com.shary.app.ui.screens.request.variants.canvas.CanvasRequestsScreen
-import com.shary.app.ui.screens.request.variants.console.ConsoleRequestsScreen
-import com.shary.app.ui.screens.request.variants.ledger.LedgerRequestsScreen
 import com.shary.app.ui.screens.utils.FieldMatchingDialog
 import com.shary.app.ui.utils.isOnWifiNetwork
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.utils.BiometricAuthManager
 import com.shary.app.viewmodels.communication.CloudViewModel
 import com.shary.app.viewmodels.configuration.SettingsViewModel
@@ -187,31 +182,11 @@ fun RequestsHost(
         }
     }
 
-    when (LocalUiVariant.current) {
-        UiVariant.BASELINE -> BaselineRequestsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.LEDGER -> LedgerRequestsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CANVAS -> CanvasRequestsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CONSOLE -> ConsoleRequestsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-    }
+    LocalVariantRenderers.current.requests(
+        state = state,
+        onAction = presenter::onAction,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    )
 
     RenderRequestsDialogs(
         hostState = hostState,

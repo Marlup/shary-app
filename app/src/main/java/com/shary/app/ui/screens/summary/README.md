@@ -49,9 +49,9 @@ four layouts instead of eight and prevents behavioral drift between reviews.
 ## Verification
 
 - Contract/presenter/resolver/formatting tests:
-  `.\gradlew.bat :app:testDebugUnitTest --tests "com.shary.app.ui.screens.summary.*"`
+  `.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.screens.summary.*"`
 - Full gate:
-  `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
+  `.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
 
 Manual checks still required on device/emulator because no Compose screenshot
 harness covers these screens yet: biometric unlock relock on stop, email share

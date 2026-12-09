@@ -21,11 +21,12 @@ class UiVariantArchitectureTest {
 
     @Test
     fun uiVariantsDoNotImportViewModelsInfrastructureOrHilt() {
-        val root = projectDirectory(UI_VARIANTS_ROOT)
+        val files = sourceFiles(projectDirectory(UI_VARIANTS_ROOT)) +
+            sourceFiles(projectDirectory(LAB_VARIANTS_ROOT))
         assertNoForbiddenImports(
             rule = "ui/variants must stay free of host state and infrastructure",
             sourceRoot = projectDirectory(SOURCE_ROOT),
-            files = sourceFiles(root),
+            files = files,
             forbiddenPackages = UI_VARIANT_FORBIDDEN
         )
     }
@@ -39,6 +40,27 @@ class UiVariantArchitectureTest {
             sourceRoot = projectDirectory(SOURCE_ROOT),
             files = variantDirectories.flatMap(::sourceFiles),
             forbiddenPackages = NESTED_UI_VARIANT_FORBIDDEN
+        )
+    }
+
+    @Test
+    fun standardSourcesDoNotImportResearchVariantScreens() {
+        val files = sourceFiles(projectDirectory(SOURCE_ROOT)) +
+            sourceFiles(projectDirectory(STANDARD_SOURCE_ROOT))
+        val violations = files.flatMap { file ->
+            file.readLines().mapIndexedNotNull { index, line ->
+                val imported = importedName(line) ?: return@mapIndexedNotNull null
+                if (RESEARCH_VARIANT_IMPORT.containsMatchIn(imported)) {
+                    "${relativePath(file, projectDirectory(SOURCE_ROOT))}:${index + 1} imports $imported"
+                } else {
+                    null
+                }
+            }
+        }
+        assertTrue(
+            "standard sources must not reference ledger/canvas/console screens — " +
+                "${violations.size} violation(s):\n  ${violations.joinToString("\n  ")}",
+            violations.isEmpty()
         )
     }
 
@@ -198,14 +220,17 @@ class UiVariantArchitectureTest {
             .toList()
     }
 
-    /** Covers future `ui/<feature>/variants/...` layouts; `ui/variants` has its own rule. */
-    private fun nestedUiVariantDirectories(): List<File> {
-        val uiRoot = projectDirectory(UI_ROOT) ?: return emptyList()
-        val topLevelVariants = File(uiRoot, "variants")
-        return uiRoot.walkTopDown()
-            .filter { it.isDirectory && it.name == "variants" && it != topLevelVariants }
-            .toList()
-    }
+    /** Covers `ui/<feature>/variants/...` layouts in main and lab; top-level `ui/variants` has its own rule. */
+    private fun nestedUiVariantDirectories(): List<File> =
+        listOfNotNull(
+            projectDirectory(UI_ROOT),
+            projectDirectory(LAB_UI_ROOT)
+        ).flatMap { uiRoot ->
+            val topLevelVariants = File(uiRoot, "variants")
+            uiRoot.walkTopDown()
+                .filter { it.isDirectory && it.name == "variants" && it != topLevelVariants }
+                .toList()
+        }
 
     private fun isExcluded(file: File): Boolean {
         if (file.name == ARCHITECTURE_TEST_FILE_NAME) return true
@@ -231,9 +256,16 @@ class UiVariantArchitectureTest {
         private const val SOURCE_ROOT = "$APP_MAIN_JAVA/com/shary/app"
         private const val UI_ROOT = "$SOURCE_ROOT/ui"
         private const val UI_VARIANTS_ROOT = "$SOURCE_ROOT/ui/variants"
+        private const val LAB_SOURCE_ROOT = "app/src/lab/java/com/shary/app"
+        private const val LAB_UI_ROOT = "$LAB_SOURCE_ROOT/ui"
+        private const val LAB_VARIANTS_ROOT = "$LAB_UI_ROOT/variants"
+        private const val STANDARD_SOURCE_ROOT = "app/src/standard/java/com/shary/app"
         private const val CORE_VARIANTS_ROOT = "$SOURCE_ROOT/core/variants"
         private const val DESIGN_SYSTEM_ROOT = "$SOURCE_ROOT/core/designsystem"
         private const val ARCHITECTURE_TEST_FILE_NAME = "UiVariantArchitectureTest.kt"
+
+        private val RESEARCH_VARIANT_IMPORT =
+            Regex("""\.variants\.(ledger|canvas|console)(\.|$)""")
 
         private val SOURCE_EXTENSIONS = setOf("kt", "java")
         private val EXCLUDED_PATH_SEGMENTS = setOf("build", "generated")

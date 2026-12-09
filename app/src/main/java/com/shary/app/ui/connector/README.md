@@ -61,9 +61,9 @@ policy, and audit surfaces.
 ## Verification
 
 - Connector contract/presenter/formatting/variant tests:
-  `.\gradlew.bat :app:testDebugUnitTest --tests "com.shary.app.ui.connector.*"`
+  `.\gradlew.bat :app:testLabDebugUnitTest --tests "com.shary.app.ui.connector.*"`
 - Full gate:
-  `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
+  `.\gradlew.bat :app:assembleDebug :app:testLabDebugUnitTest --console=plain --no-daemon -Pkotlin.compiler.execution.strategy=in-process`
 
 Manual checks still required on device/emulator because no Compose screenshot
 harness covers this screen yet: OAuth approval and renewal dialogs, pending

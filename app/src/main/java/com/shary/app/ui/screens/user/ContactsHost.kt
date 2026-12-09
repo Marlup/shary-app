@@ -25,7 +25,6 @@ import com.shary.app.core.domain.models.UserDomain
 import com.shary.app.core.domain.types.enums.ContactSortByParameter
 import com.shary.app.core.domain.types.enums.Tag
 import com.shary.app.core.domain.types.valueobjects.AppSettings
-import com.shary.app.core.variants.UiVariant
 import com.shary.app.ui.components.SharyModalAction
 import com.shary.app.ui.screens.field.components.ChangePasswordDialog
 import com.shary.app.ui.screens.home.utils.Screen
@@ -43,12 +42,8 @@ import com.shary.app.ui.screens.user.presentation.ContactsHostGateway
 import com.shary.app.ui.screens.user.presentation.ContactsHostUiState
 import com.shary.app.ui.screens.user.presentation.ContactsPresenter
 import com.shary.app.ui.screens.user.presentation.ContactsStateSource
-import com.shary.app.ui.screens.user.variants.baseline.BaselineContactsScreen
-import com.shary.app.ui.screens.user.variants.canvas.CanvasContactsScreen
-import com.shary.app.ui.screens.user.variants.console.ConsoleContactsScreen
-import com.shary.app.ui.screens.user.variants.ledger.LedgerContactsScreen
 import com.shary.app.ui.utils.CopyFeedback
-import com.shary.app.ui.variants.LocalUiVariant
+import com.shary.app.ui.variants.LocalVariantRenderers
 import com.shary.app.viewmodels.clipboard.ClipboardViewModel
 import com.shary.app.viewmodels.configuration.SettingsViewModel
 import com.shary.app.viewmodels.field.FieldViewModel
@@ -176,31 +171,11 @@ fun ContactsHost(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    when (LocalUiVariant.current) {
-        UiVariant.BASELINE -> BaselineContactsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.LEDGER -> LedgerContactsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CANVAS -> CanvasContactsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-
-        UiVariant.CONSOLE -> ConsoleContactsScreen(
-            state = state,
-            onAction = presenter::onAction,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-        )
-    }
+    LocalVariantRenderers.current.contacts(
+        state = state,
+        onAction = presenter::onAction,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    )
 
     RenderContactsDialogs(
         hostState = hostState,
