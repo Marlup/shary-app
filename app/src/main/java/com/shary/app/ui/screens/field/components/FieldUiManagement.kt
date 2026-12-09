@@ -12,8 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.shary.app.core.domain.types.enums.PredefinedKey
 import com.shary.app.core.domain.types.enums.Tag
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,8 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,8 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Category
@@ -58,13 +51,11 @@ import com.shary.app.core.domain.types.valueobjects.TaskStatus
 import com.shary.app.core.domain.types.valueobjects.TaskValueContract
 import com.shary.app.core.domain.types.valueobjects.TaskValueEncodingResult
 import com.shary.app.core.domain.types.valueobjects.TaskValueValidationIssue
-import com.shary.app.ui.components.SharyPrimaryButton
+import com.shary.app.ui.components.SharyModalAction
+import com.shary.app.ui.components.SharyModalComplexity
+import com.shary.app.ui.components.SharyModalOperationState
+import com.shary.app.ui.components.SharyModalScaffold
 import com.shary.app.ui.components.SharySoftButton
-import com.shary.app.ui.theme.SharyRadius
-import com.shary.app.ui.theme.SurfaceLight
-import com.shary.app.ui.theme.Violet200
-import com.shary.app.ui.theme.Violet500
-import com.shary.app.ui.theme.Violet900
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -791,33 +782,6 @@ private fun CompactValueTypeSelector(
     }
 }
 
-@Composable
-private fun FieldMetadataSelectors(
-    draft: ValueSpecDraft,
-    onDraftChange: (ValueSpecDraft) -> Unit,
-    selectedTag: Tag,
-    onTagSelected: (Tag) -> Unit,
-    availableTags: List<Tag>?
-) {
-    Column(
-        modifier = Modifier.width(132.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        CompactValueTypeSelector(
-            draft = draft,
-            onChange = onDraftChange,
-            modifier = Modifier.fillMaxWidth()
-        )
-        CompactTagSelector(
-            selectedTag = selectedTag,
-            onTagSelected = onTagSelected,
-            availableTags = availableTags,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-
 /**
  * Thin wrapper over FieldEditorDialog to create a brand-new field.
  * Keeps UI consistent and reuse the same editor as "copy" flow.
@@ -903,10 +867,6 @@ fun EditorAddFieldDialog(
     errorMessage: String? = null
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
-    val windowInfo = LocalWindowInfo.current
-    val sheetMaxHeight = with(density) { (windowInfo.containerSize.height.toDp() * 0.7f) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     // Seed empty domain model (dateAdded set on confirm inside FieldEditorDialog)
     var editingField by remember { mutableStateOf<FieldDomain>(FieldDomain.initialize()) }
@@ -994,71 +954,78 @@ fun EditorAddFieldDialog(
         valueSpecDraft = updatedDraft
     }
 
-    ModalBottomSheet(
-        onDismissRequest = { if (!isSaving) onDismiss() },
-        sheetState = sheetState,
-        shape = SharyRadius.sheet,
-        containerColor = SurfaceLight,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 8.dp, bottom = 8.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .background(Violet200, RoundedCornerShape(99.dp))
-            )
-        }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = sheetMaxHeight)
-                .padding(horizontal = 18.dp, vertical = 20.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Add New Field",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Violet900,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp)
-                )
-                FieldMetadataSelectors(
-                    draft = valueSpecDraft,
-                    onDraftChange = ::onSpecDraftChange,
-                    selectedTag = editingField.tag,
-                    onTagSelected = { selectedTag ->
-                        editingField = editingField.copy(tag = selectedTag)
-                    },
-                    availableTags = availableTags
-                )
+    fun submit() {
+        showErrors = true
+        if (!isValid() || isSaving) return
+        val persistedPlainValue = currentValueToPersist() ?: return
+        val draftToPersist =
+            if (!typedSpecTouched && !valueSpecDraft.typedEnabled) {
+                autoDetectValueSpec(persistedPlainValue) ?: valueSpecDraft
+            } else {
+                valueSpecDraft
             }
+        val normalizedField = editingField.copy(
+            key = editingField.key.trim(),
+            value = encodeValueFromDraft(
+                plainValue = persistedPlainValue,
+                draft = draftToPersist
+            ),
+            keyAlias = editingField.keyAlias.trim(),
+            tag = editingField.tag,
+            dateAdded = if (editingField.dateAdded == Instant.EPOCH) {
+                Instant.now()
+            } else {
+                editingField.dateAdded
+            },
+            isMcpShareable = valueSpecDraft.type == ValueTypeOption.Sensitive &&
+                editingField.isMcpShareable
+        )
+        onConfirm(normalizedField)
+    }
 
-            Spacer(Modifier.height(12.dp))
+    val operationState = when {
+        isSaving -> SharyModalOperationState.Saving
+        !errorMessage.isNullOrBlank() -> SharyModalOperationState.Error(errorMessage)
+        else -> SharyModalOperationState.Idle
+    }
 
-            Text(
-                "Category.${valueSpecDraft.type.label}",
-                style = MaterialTheme.typography.labelSmall,
-                color = Violet500
-            )
+    SharyModalScaffold(
+        title = "Add New Field",
+        subtitle = "Encrypted field",
+        onDismissRequest = onDismiss,
+        complexity = SharyModalComplexity.Compact,
+        operationState = operationState,
+        isDirty = editingField.key.isNotBlank() ||
+            editingField.value.isNotBlank() ||
+            editingField.keyAlias.isNotBlank() ||
+            valueSpecDraft != ValueSpecDraft() ||
+            listItems.isNotEmpty() ||
+            taskItems.isNotEmpty(),
+        primaryAction = SharyModalAction(
+            label = if (isSaving) "Saving..." else confirmLabel,
+            onClick = ::submit,
+            enabled = !isSaving && (!showErrors || isValid())
+        )
+    ) {
+        Text(
+            text = "Required",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp))
 
-            // --- Key with suggestions (same component you already use) ---
-            InputWithSuggestions(
-                key = editingField.key,
-                onKeyChange = { editingField = editingField.copy(key = it) },
-                predefinedKeys = PredefinedKey.entries.map { it.key },
-                label = "(required) Enter key",
-                showError = showErrors
-            )
+        // --- Key with suggestions (same component you already use) ---
+        InputWithSuggestions(
+            key = editingField.key,
+            onKeyChange = { editingField = editingField.copy(key = it) },
+            predefinedKeys = PredefinedKey.entries.map { it.key },
+            label = "Key *",
+            showError = showErrors,
+            supportingText = {
+                Text("Shown as the field name")
+            }
+        )
 
             // --- Value (required) ---
             FieldValueInput(
@@ -1100,98 +1067,94 @@ fun EditorAddFieldDialog(
                 onBrowseFile = { filePickerLauncher.launch(arrayOf("*/*")) }
             )
 
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Category",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        CompactValueTypeSelector(
+            draft = valueSpecDraft,
+            onChange = ::onSpecDraftChange,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Group",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        CompactTagSelector(
+            selectedTag = editingField.tag,
+            onTagSelected = { selectedTag ->
+                editingField = editingField.copy(tag = selectedTag)
+            },
+            availableTags = availableTags,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Optional",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = editingField.keyAlias,
+            onValueChange = { editingField = editingField.copy(keyAlias = it) },
+            label = { Text("Alias") },
+            supportingText = { Text("Optional display name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (valueSpecDraft.type == ValueTypeOption.Sensitive) {
             Spacer(Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = editingField.keyAlias,
-                onValueChange = { editingField = editingField.copy(keyAlias = it) },
-                label = { Text("(Optional) Alias") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (valueSpecDraft.type == ValueTypeOption.Sensitive) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Allow MCP access")
-                        Text(
-                            "Off by default. Local authentication is still required.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = editingField.isMcpShareable,
-                        onCheckedChange = {
-                            editingField = editingField.copy(isMcpShareable = it)
-                        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Allow MCP access")
+                    Text(
+                        "Off by default. Local authentication is still required.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            if (valueSpecDraft.type != ValueTypeOption.Text) {
-                Spacer(Modifier.height(8.dp))
-                TypeSpecificOptions(
-                    draft = valueSpecDraft,
-                    onChange = ::onSpecDraftChange
+                Switch(
+                    checked = editingField.isMcpShareable,
+                    onCheckedChange = {
+                        editingField = editingField.copy(isMcpShareable = it)
+                    }
                 )
             }
+        }
 
-            Spacer(Modifier.height(20.dp))
+        if (valueSpecDraft.type != ValueTypeOption.Text) {
+            Spacer(Modifier.height(12.dp))
+            TypeSpecificOptions(
+                draft = valueSpecDraft,
+                onChange = ::onSpecDraftChange
+            )
+        }
 
-            errorMessage?.let { message ->
-                Text(
-                    text = message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                SharySoftButton(
-                    text = "Cancel",
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                    enabled = !isSaving
-                )
-                SharyPrimaryButton(
-                    text = if (isSaving) "Saving..." else confirmLabel,
-                    onClick = {
-                        showErrors = true
-                        if (!isValid()) return@SharyPrimaryButton
-                        val persistedPlainValue = currentValueToPersist()
-                            ?: return@SharyPrimaryButton
-                        val draftToPersist =
-                            if (!typedSpecTouched && !valueSpecDraft.typedEnabled) {
-                                autoDetectValueSpec(persistedPlainValue) ?: valueSpecDraft
-                            } else {
-                                valueSpecDraft
-                            }
-                        val normalizedField = editingField.copy(
-                            key = editingField.key.trim(),
-                            value = encodeValueFromDraft(
-                                plainValue = persistedPlainValue,
-                                draft = draftToPersist
-                            ),
-                            keyAlias = editingField.keyAlias.trim(),
-                            tag = editingField.tag,
-                            dateAdded = if (editingField.dateAdded == Instant.EPOCH) Instant.now() else editingField.dateAdded,
-                            isMcpShareable = valueSpecDraft.type == ValueTypeOption.Sensitive &&
-                                editingField.isMcpShareable
-                        )
-                        onConfirm(normalizedField)
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = !isSaving && (!showErrors || isValid())
-                )
-            }
+        errorMessage?.let { message ->
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
@@ -1211,10 +1174,6 @@ fun EditorUpdateFieldDialog(
     errorMessage: String? = null
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
-    val windowInfo = LocalWindowInfo.current
-    val sheetMaxHeight = with(density) { (windowInfo.containerSize.height.toDp() * 0.7f) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val parsedDraft = remember(initialField) { parseValueDraft(initialField.value) }
 
@@ -1331,72 +1290,73 @@ fun EditorUpdateFieldDialog(
         valueSpecDraft = updatedDraft
     }
 
-
-    ModalBottomSheet(
-        onDismissRequest = { if (!isSaving) onDismiss() },
-        sheetState = sheetState,
-        shape = SharyRadius.sheet,
-        containerColor = SurfaceLight,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 8.dp, bottom = 8.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .background(Violet200, RoundedCornerShape(99.dp))
-            )
-        }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = sheetMaxHeight)
-                .padding(horizontal = 18.dp, vertical = 20.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Violet900,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp)
-                )
-                FieldMetadataSelectors(
-                    draft = valueSpecDraft,
-                    onDraftChange = ::onSpecDraftChange,
-                    selectedTag = editingField.tag,
-                    onTagSelected = { selectedTag ->
-                        editingField = editingField.copy(tag = selectedTag)
-                    },
-                    availableTags = availableTags
-                )
+    fun submit() {
+        showErrors = true
+        if (!isValid() || isSaving) return
+        val persistedPlainValue = currentValueToPersist() ?: return
+        val draftToPersist =
+            if (!typedSpecTouched && !valueSpecDraft.typedEnabled) {
+                autoDetectValueSpec(persistedPlainValue) ?: valueSpecDraft
+            } else {
+                valueSpecDraft
             }
+        val normalizedField = editingField.copy(
+            key = editingField.key.trim(),
+            value = encodeValueFromDraft(
+                plainValue = persistedPlainValue,
+                draft = draftToPersist
+            ),
+            keyAlias = editingField.keyAlias.trim(),
+            tag = editingField.tag,
+            dateAdded = if (editingField.dateAdded == Instant.EPOCH) {
+                Instant.now()
+            } else {
+                editingField.dateAdded
+            },
+            isMcpShareable = valueSpecDraft.type == ValueTypeOption.Sensitive &&
+                editingField.isMcpShareable
+        )
+        onConfirm(normalizedField)
+    }
 
-            Spacer(Modifier.height(12.dp))
+    val operationState = when {
+        isSaving -> SharyModalOperationState.Saving
+        !errorMessage.isNullOrBlank() -> SharyModalOperationState.Error(errorMessage)
+        else -> SharyModalOperationState.Idle
+    }
 
-            Text(
-                "Category.${valueSpecDraft.type.label}",
-                style = MaterialTheme.typography.labelSmall,
-                color = Violet500
-            )
+    SharyModalScaffold(
+        title = title,
+        subtitle = "Encrypted field",
+        onDismissRequest = onDismiss,
+        complexity = SharyModalComplexity.Compact,
+        operationState = operationState,
+        isDirty = editingField != initialField || valueSpecDraft != parsedDraft.specDraft,
+        primaryAction = SharyModalAction(
+            label = if (isSaving) "Saving..." else confirmLabel,
+            onClick = ::submit,
+            enabled = !isSaving && (!showErrors || isValid())
+        )
+    ) {
+        Text(
+            text = "Required",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp))
 
-            // --- Key with suggestions (same component you already use) ---
-            InputWithSuggestions(
-                key = editingField.key,
-                onKeyChange = { editingField = editingField.copy(key = it) },
-                predefinedKeys = PredefinedKey.entries.map { it.key },
-                label = "(required) Enter key",
-                showError = showErrors
-            )
+        // --- Key with suggestions (same component you already use) ---
+        InputWithSuggestions(
+            key = editingField.key,
+            onKeyChange = { editingField = editingField.copy(key = it) },
+            predefinedKeys = PredefinedKey.entries.map { it.key },
+            label = "Key *",
+            showError = showErrors,
+            supportingText = {
+                Text("Shown as the field name")
+            }
+        )
 
             // --- Value (required) ---
             FieldValueInput(
@@ -1438,108 +1398,104 @@ fun EditorUpdateFieldDialog(
                 onBrowseFile = { filePickerLauncher.launch(arrayOf("*/*")) }
             )
 
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Category",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        CompactValueTypeSelector(
+            draft = valueSpecDraft,
+            onChange = ::onSpecDraftChange,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Group",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        CompactTagSelector(
+            selectedTag = editingField.tag,
+            onTagSelected = { selectedTag ->
+                editingField = editingField.copy(tag = selectedTag)
+            },
+            availableTags = availableTags,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Optional",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = editingField.keyAlias,
+            onValueChange = { editingField = editingField.copy(keyAlias = it) },
+            label = { Text("Alias") },
+            supportingText = { Text("Optional display name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (valueSpecDraft.type == ValueTypeOption.Sensitive) {
             Spacer(Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = editingField.keyAlias,
-                onValueChange = { editingField = editingField.copy(keyAlias = it) },
-                label = { Text("(Optional) Alias") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (valueSpecDraft.type == ValueTypeOption.Sensitive) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Allow MCP access")
-                        Text(
-                            "Off by default. Local authentication is still required.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = editingField.isMcpShareable,
-                        onCheckedChange = {
-                            editingField = editingField.copy(isMcpShareable = it)
-                        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Allow MCP access")
+                    Text(
+                        "Off by default. Local authentication is still required.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            if (valueSpecDraft.type != ValueTypeOption.Text) {
-                Spacer(Modifier.height(8.dp))
-                TypeSpecificOptions(
-                    draft = valueSpecDraft,
-                    onChange = ::onSpecDraftChange
+                Switch(
+                    checked = editingField.isMcpShareable,
+                    onCheckedChange = {
+                        editingField = editingField.copy(isMcpShareable = it)
+                    }
                 )
             }
+        }
 
-            Spacer(Modifier.height(20.dp))
+        if (valueSpecDraft.type != ValueTypeOption.Text) {
+            Spacer(Modifier.height(12.dp))
+            TypeSpecificOptions(
+                draft = valueSpecDraft,
+                onChange = ::onSpecDraftChange
+            )
+        }
 
-            if (canRecoverPreviousValue && onRecoverPreviousValue != null) {
-                SharySoftButton(
-                    text = "Recover value",
-                    onClick = onRecoverPreviousValue,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isSaving
-                )
-                Spacer(Modifier.height(8.dp))
-            }
+        if (canRecoverPreviousValue && onRecoverPreviousValue != null) {
+            Spacer(Modifier.height(12.dp))
+            SharySoftButton(
+                text = "Recover value",
+                onClick = onRecoverPreviousValue,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isSaving
+            )
+        }
 
-            errorMessage?.let { message ->
-                Text(
-                    text = message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                SharySoftButton(
-                    text = "Cancel",
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                    enabled = !isSaving
-                )
-                SharyPrimaryButton(
-                    text = if (isSaving) "Saving..." else confirmLabel,
-                    onClick = {
-                        showErrors = true
-                        if (!isValid()) return@SharyPrimaryButton
-                        val persistedPlainValue = currentValueToPersist()
-                            ?: return@SharyPrimaryButton
-                        val draftToPersist =
-                            if (!typedSpecTouched && !valueSpecDraft.typedEnabled) {
-                                autoDetectValueSpec(persistedPlainValue) ?: valueSpecDraft
-                            } else {
-                                valueSpecDraft
-                            }
-                        val normalizedField = editingField.copy(
-                            key = editingField.key.trim(),
-                            value = encodeValueFromDraft(
-                                plainValue = persistedPlainValue,
-                                draft = draftToPersist
-                            ),
-                            keyAlias = editingField.keyAlias.trim(),
-                            tag = editingField.tag,
-                            dateAdded = if (editingField.dateAdded == Instant.EPOCH) Instant.now() else editingField.dateAdded,
-                            isMcpShareable = valueSpecDraft.type == ValueTypeOption.Sensitive &&
-                                editingField.isMcpShareable
-                        )
-                        onConfirm(normalizedField)
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = !isSaving && (!showErrors || isValid())
-                )
-            }
+        errorMessage?.let { message ->
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

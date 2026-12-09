@@ -2,13 +2,16 @@ package com.shary.app.ui.connector
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,7 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.shary.app.BuildConfig
@@ -27,7 +33,6 @@ import com.shary.app.core.domain.types.valueobjects.ConnectorClient
 import com.shary.app.ui.components.PrimaryTabOverflowMenu
 import com.shary.app.ui.components.SectionTab
 import com.shary.app.ui.components.SharySectionNavigationBar
-import com.shary.app.ui.components.SharyTopBar
 import com.shary.app.ui.connector.presentation.ConnectorsCommandSink
 import com.shary.app.ui.connector.presentation.ConnectorsPresenter
 import com.shary.app.ui.connector.presentation.ConnectorsStateSource
@@ -116,22 +121,15 @@ fun ConnectorsHost(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
         topBar = {
-            Column(modifier = Modifier.statusBarsPadding()) {
-                SharyTopBar(
-                    title = "Connect",
-                    subtitle = state.statusLine,
-                    actions = {
-                        PrimaryTabOverflowMenu(
-                            onOpenSettings = { navController.navigate(Screen.Settings.route) },
-                            onChangePassword = { openChangePasswordDialog = true },
-                            onLogout = {
-                                fieldViewModel.clearSelectedFields()
-                                onLogout()
-                            }
-                        )
-                    }
-                )
-            }
+            ConnectorsTopBar(
+                statusLine = state.statusLine,
+                onOpenSettings = { navController.navigate(Screen.Settings.route) },
+                onChangePassword = { openChangePasswordDialog = true },
+                onLogout = {
+                    fieldViewModel.clearSelectedFields()
+                    onLogout()
+                }
+            )
         },
         bottomBar = {
             SharySectionNavigationBar(
@@ -181,6 +179,54 @@ fun ConnectorsHost(
                 )
             }
         )
+    }
+}
+
+/**
+ * Connect uses the same header geometry as the other primary tabs: the page
+ * background runs edge to edge, the title/status sit at the variant type scale,
+ * and the overflow trigger is a borderless icon instead of a filled pill.
+ */
+@Composable
+private fun ConnectorsTopBar(
+    statusLine: String,
+    onOpenSettings: () -> Unit,
+    onChangePassword: () -> Unit,
+    onLogout: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 8.dp, top = 10.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Connect",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = statusLine,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            PrimaryTabOverflowMenu(
+                onOpenSettings = onOpenSettings,
+                onChangePassword = onChangePassword,
+                onLogout = onLogout,
+                iconContainerColor = Color.Transparent,
+                iconContentColor = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 

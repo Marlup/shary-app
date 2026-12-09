@@ -30,11 +30,11 @@ class SettingsPresenterTest {
 
         assertEquals(
             listOf(
+                SettingsSectionIds.PREFERENCES,
                 SettingsSectionIds.CONNECTORS,
                 SettingsSectionIds.VAULT,
                 SettingsSectionIds.RECOVERY,
-                SettingsSectionIds.DANGER,
-                SettingsSectionIds.PREFERENCES
+                SettingsSectionIds.DANGER
             ),
             state.sections.map { it.id }
         )
@@ -45,10 +45,10 @@ class SettingsPresenterTest {
     }
 
     @Test
-    fun debugBuildExposesTheVariantLabAfterRecovery() {
+    fun debugBuildExposesTheVariantLabBelowPreferences() {
         val state = buildSettingsUiState(SettingsScreenInput(showVariantLab = true))
 
-        assertEquals(SettingsSectionIds.RECOVERY, state.labSlotAfterSectionId)
+        assertEquals(SettingsSectionIds.PREFERENCES, state.labSlotAfterSectionId)
     }
 
     @Test

@@ -104,7 +104,19 @@ fun CanvasSettingsScreen(
             state.sections.forEach { section ->
                 CanvasSection(section = section, onAction = onAction)
                 if (state.labSlotAfterSectionId == section.id) {
-                    labSlot()
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "UI variant lab",
+                            style = TextStyle(
+                                fontFamily = serif,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Ink
+                            )
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        labSlot()
+                    }
                 }
             }
             Text(

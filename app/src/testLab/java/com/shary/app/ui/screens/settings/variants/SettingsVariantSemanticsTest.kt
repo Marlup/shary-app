@@ -92,28 +92,28 @@ class SettingsVariantSemanticsTest {
     @Test
     fun baselineOpenConnectorsDispatchesOpenConnectors() {
         render(SettingsVariantId.BASELINE)
-        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performClick()
+        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performScrollTo().performClick()
         assertSettingsAction(actions, SettingsAction.OpenConnectors, "Baseline open connectors")
     }
 
     @Test
     fun ledgerOpenConnectorsDispatchesOpenConnectors() {
         render(SettingsVariantId.LEDGER)
-        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performClick()
+        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performScrollTo().performClick()
         assertSettingsAction(actions, SettingsAction.OpenConnectors, "Ledger open connectors")
     }
 
     @Test
     fun canvasOpenConnectorsDispatchesOpenConnectors() {
         render(SettingsVariantId.CANVAS)
-        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performClick()
+        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performScrollTo().performClick()
         assertSettingsAction(actions, SettingsAction.OpenConnectors, "Canvas open connectors")
     }
 
     @Test
     fun consoleOpenConnectorsDispatchesOpenConnectors() {
         render(SettingsVariantId.CONSOLE)
-        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performClick()
+        SettingsVariantControls.action(compose, OPEN_CONNECTORS_LABEL).performScrollTo().performClick()
         assertSettingsAction(actions, SettingsAction.OpenConnectors, "Console open connectors")
     }
 

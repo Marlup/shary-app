@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shary.app.core.designsystem.SharySurfaceCard
 import com.shary.app.core.designsystem.displayColor
+import com.shary.app.ui.components.PrimaryTabOverflowItems
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.field.contract.FIELDS_FILTER_ALL
 import com.shary.app.ui.screens.field.contract.FieldRowUi
@@ -232,30 +233,16 @@ private fun CanvasOverflow(onAction: (FieldsAction) -> Unit) {
             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Muted)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Fields info") },
-                onClick = {
-                    expanded = false
-                    onAction(FieldsAction.StatsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Settings") },
-                onClick = {
+            PrimaryTabOverflowItems(
+                onOpenSettings = {
                     expanded = false
                     onAction(FieldsAction.SettingsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Change password") },
-                onClick = {
+                },
+                onChangePassword = {
                     expanded = false
                     onAction(FieldsAction.ChangePasswordRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Log out") },
-                onClick = {
+                },
+                onLogout = {
                     expanded = false
                     onAction(FieldsAction.LogoutRequested)
                 }

@@ -1,5 +1,14 @@
 # Orders Draft Index
 
+## 2026-12-09
+
+1. **Raw order backup — UI variant third screenshot review**
+   Direct backup of the twelve-image review covering the tag editor, field and
+   contact editor alignment, Connect chrome, disabling Fields info, bottom-tab
+   order, overflow-menu icons, and the Settings section order and lab styling.
+   See
+   [[docs/backlog/orders_draft/2026-12-09/raw-order-ui-variant-third-review.md]].
+
 ## 2026-12-08
 
 1. **Raw order backup — UI variant architecture Phase 2**

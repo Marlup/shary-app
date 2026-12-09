@@ -62,6 +62,7 @@ import com.shary.app.core.designsystem.SharyStatusBadge
 import com.shary.app.core.designsystem.SharySurfaceCard
 import com.shary.app.core.designsystem.displayColor
 import com.shary.app.core.designsystem.displayName
+import com.shary.app.ui.components.PrimaryTabOverflowItems
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.user.contract.CONTACTS_FILTER_ALL
 import com.shary.app.ui.screens.user.contract.ContactRowUi
@@ -216,23 +217,16 @@ private fun ConsoleOverflow(onAction: (ContactsAction) -> Unit) {
                 .padding(start = 10.dp, top = 4.dp, bottom = 4.dp)
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Settings") },
-                onClick = {
+            PrimaryTabOverflowItems(
+                onOpenSettings = {
                     expanded = false
                     onAction(ContactsAction.SettingsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Change password") },
-                onClick = {
+                },
+                onChangePassword = {
                     expanded = false
                     onAction(ContactsAction.ChangePasswordRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Log out") },
-                onClick = {
+                },
+                onLogout = {
                     expanded = false
                     onAction(ContactsAction.LogoutRequested)
                 }

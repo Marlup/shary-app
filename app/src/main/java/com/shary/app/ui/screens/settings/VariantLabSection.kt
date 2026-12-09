@@ -1,5 +1,6 @@
 package com.shary.app.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,10 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.shary.app.core.variants.UiVariant
 
 /**
- * Debug-only switcher for the frontend variant.
+ * Debug-only switcher content for the frontend variant.
  *
- * Callers must gate this section behind `BuildConfig.DEBUG`; release builds
- * resolve `UiVariant.BASELINE` and never expose the lab.
+ * The section heading and outer spacing are supplied by the selected Settings
+ * layout so the lab reads as one more section. This card only owns the rows.
+ * Callers must gate it behind `BuildConfig.DEBUG`; release builds resolve
+ * `UiVariant.BASELINE` and never expose the lab.
  */
 @Composable
 fun VariantLabSection(
@@ -35,8 +38,9 @@ fun VariantLabSection(
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
@@ -44,10 +48,6 @@ fun VariantLabSection(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "UI variant lab",
-                style = MaterialTheme.typography.bodyLarge
-            )
             Text(
                 text = "Debug build only. Switch the full frontend without reinstalling.",
                 style = MaterialTheme.typography.bodySmall,

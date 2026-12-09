@@ -32,6 +32,19 @@
     [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
     See [[docs/backlog/works/2026-12-09/ui-variant-ui-consistency.md]].
 
+4. **UI variant architecture — third screenshot review**
+    Reworked the tag editor into a shared preview-first dialog, moved the Fields
+    add/update editors onto `SharyModalScaffold` to match Add Contact, aligned
+    Connect's background and borderless overflow trigger, disabled the Fields
+    info entry point, moved Connect to the far right of the bottom bar, and gave
+    every primary-tab overflow menu the same leading icons. Settings now starts
+    with Preferences, places the UI variant lab directly below it as a normal
+    section, keeps the remaining sections after it, and ends with Delete cloud
+    account. Standard suite 443 tests, lab suite 671 tests, both green; 156
+    screenshots regenerated. Plan source:
+    [[docs/backlog/works/2026-12-07/ui-variant-architecture-plan.md#Testing strategy]].
+    See [[docs/backlog/works/2026-12-09/ui-variant-third-review.md]].
+
 ## 2026-12-08
 
 1. **UI variant architecture — Phase 2 Fields contract and host**

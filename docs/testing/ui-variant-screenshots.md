@@ -3,7 +3,9 @@
 Test-only harness that renders the four layout variants of Fields, Contacts,
 Requests, Summary (field and request review), Settings, Connectors, Login, and
 Logup on the JVM, writes PNGs for visual review, and locks the shared action
-contracts with semantics tests.
+contracts with semantics tests. Captures use the current shared bottom-bar order
+(Fields, Contacts, Requests, Connect) and the shared primary-tab overflow menu
+items with leading icons.
 
 - Scope: `ui/screens/{field,user,request}/variants/{baseline,ledger,canvas,console}`
 - Test sources only; no production dependency, Gradle plugin, or layout change.

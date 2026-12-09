@@ -16,13 +16,47 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+
+/**
+ * The account actions shared by every primary tab overflow.
+ *
+ * Keeping this list in one place guarantees that Fields, Contacts, Requests,
+ * and Connect expose the same labels and leading icons.
+ */
+@Composable
+fun PrimaryTabOverflowItems(
+    onOpenSettings: () -> Unit,
+    onChangePassword: () -> Unit,
+    onLogout: () -> Unit
+) {
+    DropdownMenuItem(
+        text = { Text("Settings") },
+        onClick = onOpenSettings,
+        leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) }
+    )
+    DropdownMenuItem(
+        text = { Text("Change password") },
+        onClick = onChangePassword,
+        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) }
+    )
+    DropdownMenuItem(
+        text = { Text("Log out") },
+        onClick = onLogout,
+        leadingIcon = {
+            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+        }
+    )
+}
 
 @Composable
 fun PrimaryTabOverflowMenu(
     onOpenSettings: () -> Unit,
     onChangePassword: () -> Unit,
     onLogout: () -> Unit,
-    extraItems: (@Composable (dismissMenu: () -> Unit) -> Unit)? = null
+    extraItems: (@Composable (dismissMenu: () -> Unit) -> Unit)? = null,
+    iconContainerColor: Color? = null,
+    iconContentColor: Color? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
     val dismissMenu = { expanded = false }
@@ -31,7 +65,9 @@ fun PrimaryTabOverflowMenu(
         SharyIconButton(
             icon = Icons.Default.MoreVert,
             contentDescription = "More options",
-            onClick = { expanded = true }
+            onClick = { expanded = true },
+            containerColor = iconContainerColor,
+            contentColor = iconContentColor
         )
         DropdownMenu(
             expanded = expanded,
@@ -41,30 +77,18 @@ fun PrimaryTabOverflowMenu(
             if (extraItems != null) {
                 HorizontalDivider()
             }
-            DropdownMenuItem(
-                text = { Text("Settings") },
-                onClick = {
+            PrimaryTabOverflowItems(
+                onOpenSettings = {
                     dismissMenu()
                     onOpenSettings()
                 },
-                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) }
-            )
-            DropdownMenuItem(
-                text = { Text("Change password") },
-                onClick = {
+                onChangePassword = {
                     dismissMenu()
                     onChangePassword()
                 },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) }
-            )
-            DropdownMenuItem(
-                text = { Text("Logout") },
-                onClick = {
+                onLogout = {
                     dismissMenu()
                     onLogout()
-                },
-                leadingIcon = {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 }
             )
         }

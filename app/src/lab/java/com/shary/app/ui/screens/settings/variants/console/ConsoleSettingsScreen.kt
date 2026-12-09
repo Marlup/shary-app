@@ -102,7 +102,15 @@ fun ConsoleSettingsScreen(
             state.sections.forEachIndexed { index, section ->
                 ConsoleSection(index = index, section = section, onAction = onAction)
                 if (state.labSlotAfterSectionId == section.id) {
-                    labSlot()
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "UI VARIANT LAB",
+                            style = mono.copy(fontSize = 8.sp, letterSpacing = 0.8.sp),
+                            color = Cyan
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        labSlot()
+                    }
                 }
             }
             Text(

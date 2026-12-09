@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -83,6 +82,7 @@ import com.shary.app.ui.screens.request.variants.toSharyStatusTone
 import com.shary.app.ui.theme.GupterFamily
 import com.shary.app.ui.theme.JetBrainsMonoFamily
 import com.shary.app.ui.theme.OutfitFamily
+import com.shary.app.ui.components.PrimaryTabOverflowItems
 import com.shary.app.ui.components.SectionTab
 import com.shary.app.ui.components.SharySectionNavigationBar
 
@@ -232,23 +232,16 @@ private fun CanvasOverflowMenu(onAction: (RequestsAction) -> Unit) {
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Settings") },
-                onClick = {
+            PrimaryTabOverflowItems(
+                onOpenSettings = {
                     expanded = false
                     onAction(RequestsAction.SettingsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Change password") },
-                onClick = {
+                },
+                onChangePassword = {
                     expanded = false
                     onAction(RequestsAction.ChangePasswordRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Log out") },
-                onClick = {
+                },
+                onLogout = {
                     expanded = false
                     onAction(RequestsAction.LogoutRequested)
                 }

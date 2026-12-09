@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
@@ -67,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shary.app.core.designsystem.displayColor
+import com.shary.app.ui.components.PrimaryTabOverflowItems
 import com.shary.app.ui.components.shimmer
 import com.shary.app.ui.screens.field.contract.FIELDS_FILTER_ALL
 import com.shary.app.ui.screens.field.contract.FieldRowUi
@@ -203,9 +203,6 @@ private fun LedgerTopBar(state: FieldsUiState, onAction: (FieldsAction) -> Unit)
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
-        IconButton(onClick = { onAction(FieldsAction.StatsRequested) }) {
-            Icon(Icons.Default.Info, contentDescription = "Fields info", tint = Muted)
-        }
         LedgerOverflow(onAction)
     }
 }
@@ -232,30 +229,16 @@ private fun LedgerOverflow(onAction: (FieldsAction) -> Unit) {
             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Ink)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Fields info") },
-                onClick = {
-                    expanded = false
-                    onAction(FieldsAction.StatsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Settings") },
-                onClick = {
+            PrimaryTabOverflowItems(
+                onOpenSettings = {
                     expanded = false
                     onAction(FieldsAction.SettingsRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Change password") },
-                onClick = {
+                },
+                onChangePassword = {
                     expanded = false
                     onAction(FieldsAction.ChangePasswordRequested)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Log out") },
-                onClick = {
+                },
+                onLogout = {
                     expanded = false
                     onAction(FieldsAction.LogoutRequested)
                 }

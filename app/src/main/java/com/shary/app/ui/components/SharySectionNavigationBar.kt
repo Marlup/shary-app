@@ -74,13 +74,6 @@ fun SharySectionNavigationBar(
                 modifier = Modifier.weight(1f)
             )
             SectionTabItem(
-                label = "Connect",
-                icon = Icons.Default.Link,
-                selected = currentTab == SectionTab.CONNECT,
-                onClick = { onTabSelected(SectionTab.CONNECT) },
-                modifier = Modifier.weight(1f)
-            )
-            SectionTabItem(
                 label = "Contacts",
                 icon = Icons.Default.Person,
                 selected = currentTab == SectionTab.USERS,
@@ -92,6 +85,13 @@ fun SharySectionNavigationBar(
                 icon = Icons.Default.Inbox,
                 selected = currentTab == SectionTab.REQUESTS,
                 onClick = { onTabSelected(SectionTab.REQUESTS) },
+                modifier = Modifier.weight(1f)
+            )
+            SectionTabItem(
+                label = "Connect",
+                icon = Icons.Default.Link,
+                selected = currentTab == SectionTab.CONNECT,
+                onClick = { onTabSelected(SectionTab.CONNECT) },
                 modifier = Modifier.weight(1f)
             )
         }

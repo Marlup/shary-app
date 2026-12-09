@@ -104,7 +104,15 @@ fun LedgerSettingsScreen(
                     onAction = onAction
                 )
                 if (state.labSlotAfterSectionId == section.id) {
-                    labSlot()
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "UI VARIANT LAB",
+                            style = mono.copy(fontSize = 9.sp),
+                            color = Faint
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        labSlot()
+                    }
                 }
             }
             Text(

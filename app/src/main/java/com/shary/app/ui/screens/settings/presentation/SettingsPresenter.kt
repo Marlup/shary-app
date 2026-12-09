@@ -183,7 +183,7 @@ internal fun buildSettingsUiState(input: SettingsScreenInput): SettingsUiState {
 
     val preferences = SettingsSectionUi(
         id = SettingsSectionIds.PREFERENCES,
-        title = "",
+        title = "Preferences",
         rows = listOf(
             SettingsToggleRowUi(
                 id = "remember_email",
@@ -281,10 +281,10 @@ internal fun buildSettingsUiState(input: SettingsScreenInput): SettingsUiState {
         title = "Settings",
         subtitle = "Privacy, cloud and local preferences",
         accountEmail = accountEmail,
-        sections = listOf(connectors, vault, recovery, danger, preferences),
+        sections = listOf(preferences, connectors, vault, recovery, danger),
         footerNote = SETTINGS_FOOTER_NOTE,
         labSlotAfterSectionId = if (input.showVariantLab) {
-            SettingsSectionIds.RECOVERY
+            SettingsSectionIds.PREFERENCES
         } else {
             null
         }

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.DropdownMenu
@@ -138,22 +137,7 @@ fun BaselineFieldsScreen(
                         PrimaryTabOverflowMenu(
                             onOpenSettings = { onAction(FieldsAction.SettingsRequested) },
                             onChangePassword = { onAction(FieldsAction.ChangePasswordRequested) },
-                            onLogout = { onAction(FieldsAction.LogoutRequested) },
-                            extraItems = { dismissMenu ->
-                                DropdownMenuItem(
-                                    text = { Text("Fields info") },
-                                    onClick = {
-                                        dismissMenu()
-                                        onAction(FieldsAction.StatsRequested)
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Info,
-                                            contentDescription = null
-                                        )
-                                    }
-                                )
-                            }
+                            onLogout = { onAction(FieldsAction.LogoutRequested) }
                         )
                     }
                 )

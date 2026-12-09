@@ -45,10 +45,7 @@ enum class SettingsSectionTone {
 
 data class SettingsSectionUi(
     val id: String,
-    /**
-     * Section heading. Empty for the preferences block, which the current
-     * production layout renders as an unlabelled list card.
-     */
+    /** Section heading rendered by the selected Settings layout. */
     val title: String,
     val description: String? = null,
     val tone: SettingsSectionTone = SettingsSectionTone.STANDARD,

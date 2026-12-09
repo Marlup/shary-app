@@ -25,8 +25,8 @@ import androidx.compose.ui.test.onNodeWithText
  *   presenter rows moves that selector.
  * - Choice chips expose no id; the harness picks `14d` because it is unique
  *   across all three choice groups.
- * - Preferences render below the fold inside a `verticalScroll` column, so
- *   selectors must `performScrollTo()` before clicking.
+ * - Preferences render first in the `verticalScroll` column; selectors may
+ *   still call `performScrollTo()` so the control is fully visible.
  */
 internal object SettingsVariantControls {
 

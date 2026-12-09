@@ -111,6 +111,10 @@ fun BaselineSettingsScreen(
                     BaselineSectionCard(section = section, onAction = onAction)
                 }
                 if (state.labSlotAfterSectionId == section.id) {
+                    Text(
+                        text = "UI variant lab",
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     labSlot()
                 }
             }
@@ -191,6 +195,13 @@ private fun BaselinePreferencesCard(
         color = SurfaceMid
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            if (section.title.isNotBlank()) {
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                )
+            }
             section.rows.forEachIndexed { index, row ->
                 when (row) {
                     is SettingsToggleRowUi -> BaselinePreferenceRow(
